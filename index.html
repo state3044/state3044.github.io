@@ -95,6 +95,70 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .sw:checked::after{transform:translateX(18px);}
 .role-chg{font-size:11px;font-weight:700;color:var(--gold);margin-left:8px;}
 
+
+/* CALCULATORS */
+.cx-cols{display:grid;gap:12px;}
+.cx-cols>div{display:flex;flex-direction:column;gap:12px;min-width:0;}
+@media(min-width:900px){.cx-cols{grid-template-columns:1fr 1fr;align-items:start;}.cx-cols>div:last-child{position:sticky;top:70px;}}
+.cx-card{padding:16px;}
+.cx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.cx-title{font-size:15px;font-weight:700;color:var(--t);}
+.cx-link{background:none;border:none;color:var(--t2);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:8px 4px;min-height:36px;}
+.cx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cx-two .sel{padding:11px 30px 11px 12px;font-size:13px;}
+.cx-fixed{background:var(--input);border:1px dashed var(--b2);border-radius:11px;padding:11px 12px;font-size:13px;font-weight:700;color:var(--t);}
+.cx-auto{border-style:dashed;}
+.cx-tag{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#c9a45a;background:rgba(201,164,90,.12);border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:middle;}
+.cx-note{font-size:12px;color:#c9a45a;margin-top:8px;}
+.cx-help{font-size:12px;color:var(--t2);line-height:1.45;margin-top:8px;}
+.cx-sw{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t);margin-top:6px;cursor:pointer;}
+.cx-res{border-color:rgba(127,166,201,.3);}
+.cx-res-t{margin-bottom:12px;}
+.cx-res-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.cx-res-h small{font-size:12px;color:var(--t2);}
+.cx-empty{font-size:13px;color:var(--t2);padding:6px 0;}
+.cx-tot{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cx-tot-i{background:var(--surface2);border:1px solid var(--b);border-radius:11px;padding:10px 12px;min-width:0;}
+.cx-tot-i span{display:block;font-size:11px;color:var(--t2);font-weight:700;}
+.cx-tot-i b{display:block;font-size:16px;color:var(--t);font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere;}
+.cx-tot-i.zero{opacity:.45;}
+.cx-line{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--t2);margin-top:10px;}
+.cx-line b{color:var(--t);font-variant-numeric:tabular-nums;text-align:right;}
+.cx-line+.cx-line:has(.cx-plus){margin-top:2px;}
+.cx-plus{color:var(--green);font-weight:700;font-size:12px;}
+.cx-det{margin-top:12px;border-top:1px solid var(--b);padding-top:10px;}
+.cx-det summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ac);padding:6px 0;min-height:32px;}
+.cx-steps{list-style:none;margin:6px 0 0;padding:0;max-height:420px;overflow:auto;}
+.cx-steps li{padding:8px 0;border-bottom:1px solid var(--b);font-size:12px;color:var(--t2);}
+.cx-steps li div{display:flex;justify-content:space-between;gap:10px;}
+.cx-steps li span{color:var(--t);}
+.cx-steps li b{text-align:right;color:var(--t);font-weight:600;}
+.cx-steps small{color:var(--t3);}
+.cx-owned{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.cx-owned .inp{padding:10px 12px;}
+.cx-miss{font-size:11px;font-weight:700;margin-top:4px;min-height:0;display:block;}
+.cx-miss.short{color:#d98a7f;}
+.cx-miss.ok{color:#a6cf9c;}
+.cx-tier{margin-bottom:12px;}
+.cx-tier-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:13px;}
+.cx-tier-h small{color:var(--t3);font-size:11px;}
+.cx-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.cx-chip{min-height:38px;padding:8px 12px;border-radius:10px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.cx-chip.on{color:var(--t);background:rgba(127,166,201,.16);border-color:rgba(127,166,201,.6);}
+.cx-lvf{margin-bottom:12px;}
+.cx-stepper{display:flex;gap:8px;align-items:center;}
+.cx-stepper .icon-btn{width:44px;height:44px;font-size:20px;color:var(--t);}
+.cx-stepper .icon-btn:disabled{opacity:.35;}
+.cx-stepper .inp{text-align:center;font-size:16px;font-weight:700;padding:10px;flex:1;min-width:0;}
+.cx-stepper .btn-sm{height:44px;}
+.cx-big{font-family:'Marcellus SC',serif;font-size:26px;color:var(--t);margin:4px 0;}
+.cx-big.none{font-family:'Manrope',sans-serif;font-size:14px;color:var(--t2);}
+.cx-next{margin-top:12px;font-size:13px;color:var(--t2);}
+.cx-next ul{margin:6px 0 0;padding-left:18px;}
+.cx-next b{color:var(--t);}
+.cx-next em{color:#d98a7f;font-style:normal;font-weight:700;margin-left:4px;}
+.cx-sub{font-size:13px;font-weight:700;color:var(--t);margin:14px 0 8px;}
+
 /* CONTENT */
 .content{padding:2px 16px calc(36px + var(--safe-b));position:relative;z-index:1;}
 
@@ -690,6 +754,1478 @@ body.auth-intro #authFx{opacity:.9;}
 <body>
 <aside id="rail"></aside>
 <div id="app"></div>
+<script>/* calculator data: buildings (generated from Masa-st-yedek kutuphane/veri/buildings.ts) */
+var CALC_BUILDINGS = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // ../../../../../../home/user/Masa-st-yedek/kutuphane/veri/buildings.ts
+  var buildings_exports = {};
+  __export(buildings_exports, {
+    BUILDINGS: () => BUILDINGS,
+    LEVEL_KEYS: () => LEVEL_KEYS,
+    NONE: () => NONE,
+    RES_KEYS: () => RES_KEYS,
+    ZERO: () => ZERO,
+    firstLevel: () => firstLevel,
+    lastLevel: () => lastLevel,
+    levelParts: () => levelParts,
+    levelsOf: () => levelsOf,
+    planCost: () => planCost
+  });
+  var LEVEL_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "30-1", "30-2", "30-3", "30-4", "FC 1", "FC 1-1", "FC 1-2", "FC 1-3", "FC 1-4", "FC 2", "FC 2-1", "FC 2-2", "FC 2-3", "FC 2-4", "FC 3", "FC 3-1", "FC 3-2", "FC 3-3", "FC 3-4", "FC 4", "FC 4-1", "FC 4-2", "FC 4-3", "FC 4-4", "FC 5", "FC 5-1", "FC 5-2", "FC 5-3", "FC 5-4", "FC 6", "FC 6-1", "FC 6-2", "FC 6-3", "FC 6-4", "FC 7", "FC 7-1", "FC 7-2", "FC 7-3", "FC 7-4", "FC 8", "FC 8-1", "FC 8-2", "FC 8-3", "FC 8-4", "FC 9", "FC 9-1", "FC 9-2", "FC 9-3", "FC 9-4", "FC 10"];
+  var RAW = {
+    furnace: { start: 0, rows: [
+      [0, 0, 0, 0, 0, 0, 0, 2e3, []],
+      [0, 180, 0, 0, 0, 0, 6, 3800, [["sawmill", 0]]],
+      [0, 805, 0, 0, 0, 0, 60, 6500, ["Shelter 1 (Lv 2)"]],
+      [0, 1800, 360, 0, 0, 0, 180, 10100, [["coal", 2]]],
+      [0, 7600, 1500, 0, 0, 0, 600, 15500, ["Hero Hall", "Shelter 3 (Lv 3)"]],
+      [0, 19e3, 3800, 960, 0, 0, 1800, 23600, [["iron", 4]]],
+      [0, 69e3, 13e3, 3400, 0, 0, 3600, 35300, [["hunter", 5]]],
+      [0, 12e4, 25e3, 6300, 0, 0, 9e3, 47e3, [["infantry", 6]]],
+      [0, 26e4, 52e3, 13e3, 0, 0, 16200, 58700, [["embassy", 7], ["infirmary", 0]]],
+      [0, 46e4, 92e3, 23e3, 0, 0, 21600, 75700, [["marksman", 8], ["research", 0]]],
+      [13e5, 13e5, 26e4, 65e3, 0, 0, 27e3, 92700, [["embassy", 9], ["lancer", 9]]],
+      [16e5, 16e5, 33e4, 84e3, 0, 0, 32400, 109700, [["embassy", 10], ["command", 0]]],
+      [23e5, 23e5, 47e4, 11e4, 0, 0, 39600, 138400, [["embassy", 11], ["infantry", 11]]],
+      [31e5, 31e5, 63e4, 15e4, 0, 0, 50400, 167100, [["embassy", 12], ["marksman", 12]]],
+      [46e5, 46e5, 93e4, 23e4, 0, 0, 64800, 195800, [["embassy", 13], ["lancer", 13]]],
+      [59e5, 59e5, 11e5, 29e4, 0, 0, 109680, 236200, [["embassy", 14], ["research", 14]]],
+      [93e5, 93e5, 18e5, 46e4, 0, 0, 131640, 276600, [["embassy", 15], ["infantry", 15]]],
+      [12e6, 12e6, 25e5, 62e4, 0, 0, 157980, 317e3, [["embassy", 16], ["marksman", 16]]],
+      [15e6, 15e6, 31e5, 78e4, 0, 0, 237e3, 374400, [["embassy", 17], ["lancer", 17]]],
+      [21e6, 21e6, 43e5, 1e6, 0, 0, 296280, 431800, [["embassy", 18], ["research", 18]]],
+      [27e6, 27e6, 54e5, 13e5, 0, 0, 385140, 489200, [["embassy", 19], ["infantry", 19]]],
+      [36e6, 36e6, 72e5, 18e5, 0, 0, 577740, 575300, [["embassy", 20], ["marksman", 20]]],
+      [44e6, 44e6, 89e5, 22e5, 0, 0, 808800, 661400, [["embassy", 21], ["lancer", 21]]],
+      [6e7, 6e7, 12e6, 3e6, 0, 0, 1132380, 747500, [["embassy", 22], ["research", 22]]],
+      [81e6, 81e6, 16e6, 4e6, 0, 0, 1585320, 833600, [["embassy", 23], ["infantry", 23]]],
+      [1e8, 1e8, 21e6, 52e5, 0, 0, 1823160, 960100, [["embassy", 24], ["marksman", 24]]],
+      [14e7, 14e7, 24e6, 74e5, 0, 0, 2187780, 1086600, [["embassy", 25], ["lancer", 25]]],
+      [19e7, 19e7, 39e6, 99e5, 0, 0, 2515920, 1213100, [["embassy", 26], ["research", 26]]],
+      [24e7, 24e7, 49e6, 12e6, 0, 0, 2893320, 1339600, [["embassy", 27], ["infantry", 27]]],
+      [3e8, 3e8, 6e7, 15e6, 0, 0, 3472020, 1523500, [["embassy", 28], ["marksman", 28]]],
+      [67e6, 67e6, 13e6, 33e5, 132, 0, 604800, 1580900, [["embassy", 29], ["research", 29]]],
+      [67e6, 67e6, 13e6, 33e5, 132, 0, 604800, 1638300, [["embassy", 29], ["research", 29]]],
+      [67e6, 67e6, 13e6, 33e5, 132, 0, 604800, 1695700, [["embassy", 29], ["research", 29]]],
+      [67e6, 67e6, 13e6, 33e5, 132, 0, 604800, 1753100, [["embassy", 29], ["research", 29]]],
+      [67e6, 67e6, 13e6, 33e5, 132, 0, 604800, 1810500, [["embassy", 29], ["research", 29]]],
+      [72e6, 72e6, 14e6, 36e5, 158, 0, 777600, 1867900, [["embassy", 34], ["lancer", 34]]],
+      [72e6, 72e6, 14e6, 36e5, 158, 0, 777600, 1925300, [["embassy", 34], ["lancer", 34]]],
+      [72e6, 72e6, 14e6, 36e5, 158, 0, 777600, 1982700, [["embassy", 34], ["lancer", 34]]],
+      [72e6, 72e6, 14e6, 36e5, 158, 0, 777600, 2040100, [["embassy", 34], ["lancer", 34]]],
+      [72e6, 72e6, 14e6, 36e5, 158, 0, 777600, 2097500, [["embassy", 34], ["lancer", 34]]],
+      [79e6, 79e6, 15e6, 39e5, 238, 0, 950400, 2154900, [["embassy", 39], ["infantry", 39]]],
+      [79e6, 79e6, 15e6, 39e5, 238, 0, 950400, 2212300, [["embassy", 39], ["infantry", 39]]],
+      [79e6, 79e6, 15e6, 39e5, 238, 0, 950400, 2269700, [["embassy", 39], ["infantry", 39]]],
+      [79e6, 79e6, 15e6, 39e5, 238, 0, 950400, 2327100, [["embassy", 39], ["infantry", 39]]],
+      [79e6, 79e6, 15e6, 39e5, 238, 0, 950400, 2384500, [["embassy", 39], ["infantry", 39]]],
+      [82e6, 82e6, 16e6, 41e5, 280, 0, 1036800, 2447700, [["embassy", 44], ["marksman", 44]]],
+      [82e6, 82e6, 16e6, 41e5, 280, 0, 1036800, 2510900, [["embassy", 44], ["marksman", 44]]],
+      [82e6, 82e6, 16e6, 41e5, 280, 0, 1036800, 2574100, [["embassy", 44], ["marksman", 44]]],
+      [82e6, 82e6, 16e6, 41e5, 280, 0, 1036800, 2637300, [["embassy", 44], ["marksman", 44]]],
+      [82e6, 82e6, 16e6, 41e5, 280, 0, 1036800, 2700500, [["embassy", 44], ["marksman", 44]]],
+      [84e6, 84e6, 16e6, 42e5, 335, 0, 1209600, 2763700, [["embassy", 49], ["lancer", 49]]],
+      [84e6, 84e6, 16e6, 42e5, 335, 0, 1209600, 2826900, [["embassy", 49], ["lancer", 49]]],
+      [84e6, 84e6, 16e6, 42e5, 335, 0, 1209600, 2890100, [["embassy", 49], ["lancer", 49]]],
+      [84e6, 84e6, 16e6, 42e5, 335, 0, 1209600, 2953300, [["embassy", 49], ["lancer", 49]]],
+      [84e6, 84e6, 16e6, 42e5, 335, 0, 1209600, 3016500, [["embassy", 49], ["lancer", 49]]],
+      [96e6, 96e6, 19e6, 48e5, 200, 10, 1296e3, 3084100, [["embassy", 54], ["infantry", 54]]],
+      [96e6, 96e6, 19e6, 48e5, 200, 10, 1296e3, 3151700, [["embassy", 54], ["infantry", 54]]],
+      [96e6, 96e6, 19e6, 48e5, 200, 10, 1296e3, 3219300, [["embassy", 54], ["infantry", 54]]],
+      [96e6, 96e6, 19e6, 48e5, 200, 10, 1296e3, 3286900, [["embassy", 54], ["infantry", 54]]],
+      [96e6, 96e6, 19e6, 48e5, 100, 20, 1296e3, 3354500, [["embassy", 54], ["infantry", 54]]],
+      [1e8, 1e8, 21e6, 54e5, 240, 15, 1555200, 3422100, [["embassy", 59], ["marksman", 59]]],
+      [1e8, 1e8, 21e6, 54e5, 240, 15, 1555200, 3489700, [["embassy", 59], ["marksman", 59]]],
+      [1e8, 1e8, 21e6, 54e5, 240, 15, 1555200, 3557300, [["embassy", 59], ["marksman", 59]]],
+      [1e8, 1e8, 21e6, 54e5, 240, 15, 1555200, 3624900, [["embassy", 59], ["marksman", 59]]],
+      [1e8, 1e8, 21e6, 54e5, 120, 30, 1555200, 3692500, [["embassy", 59], ["marksman", 59]]],
+      [13e7, 13e7, 26e6, 66e5, 240, 20, 1728e3, 3760100, [["embassy", 64], ["lancer", 64]]],
+      [13e7, 13e7, 26e6, 66e5, 240, 20, 1728e3, 3827700, [["embassy", 64], ["lancer", 64]]],
+      [13e7, 13e7, 26e6, 66e5, 240, 20, 1728e3, 3895300, [["embassy", 64], ["lancer", 64]]],
+      [13e7, 13e7, 26e6, 66e5, 240, 20, 1728e3, 3962900, [["embassy", 64], ["lancer", 64]]],
+      [13e7, 13e7, 26e6, 66e5, 120, 40, 1728e3, 4030500, [["embassy", 64], ["lancer", 64]]],
+      [14e7, 14e7, 29e6, 72e5, 280, 30, 1123200, 4102900, [["embassy", 69], ["infantry", 69]]],
+      [14e7, 14e7, 29e6, 72e5, 280, 30, 1123200, 4175300, [["embassy", 69], ["infantry", 69]]],
+      [14e7, 14e7, 29e6, 72e5, 280, 30, 1123200, 4247700, [["embassy", 69], ["infantry", 69]]],
+      [14e7, 14e7, 29e6, 72e5, 280, 30, 1123200, 4320100, [["embassy", 69], ["infantry", 69]]],
+      [14e7, 14e7, 29e6, 72e5, 140, 60, 1123200, 4392500, [["embassy", 69], ["infantry", 69]]],
+      [16e7, 16e7, 33e6, 84e5, 350, 70, 1728e3, 4464900, [["embassy", 74], ["marksman", 74]]],
+      [16e7, 16e7, 33e6, 84e5, 350, 70, 1728e3, 4537300, [["embassy", 74], ["marksman", 74]]],
+      [16e7, 16e7, 33e6, 84e5, 350, 70, 1728e3, 4609700, [["embassy", 74], ["marksman", 74]]],
+      [16e7, 16e7, 33e6, 84e5, 350, 70, 1728e3, 4682100, [["embassy", 74], ["marksman", 74]]],
+      [16e7, 16e7, 33e6, 84e5, 175, 140, 1728e3, 4754500, [["embassy", 74], ["marksman", 74]]]
+    ] },
+    infantry: { start: 0, rows: [
+      [0, 0, 0, 0, 0, 0, 2, 400, [["furnace", 6]]],
+      [0, 140, 0, 0, 0, 0, 9, 760, [["furnace", 6]]],
+      [0, 645, 0, 0, 0, 0, 45, 1300, [["furnace", 6]]],
+      [0, 1400, 285, 0, 0, 0, 135, 2020, [["furnace", 6]]],
+      [0, 6e3, 1200, 0, 0, 0, 270, 3100, [["furnace", 6]]],
+      [0, 15e3, 3e3, 765, 0, 0, 540, 4720, [["furnace", 6]]],
+      [0, 55e3, 11e3, 2700, 0, 0, 1080, 7060, [["furnace", 6]]],
+      [0, 1e5, 2e4, 5e3, 0, 0, 1620, 9400, [["furnace", 7]]],
+      [0, 2e5, 41e3, 1e4, 0, 0, 2430, 11740, [["furnace", 8]]],
+      [0, 36e4, 73e3, 18e3, 0, 0, 3240, 15140, [["furnace", 9]]],
+      [46e4, 46e4, 92e3, 23e3, 0, 0, 4050, 18540, [["furnace", 10]]],
+      [58e4, 58e4, 11e4, 29e3, 0, 0, 4860, 21940, [["furnace", 11]]],
+      [83e4, 83e4, 16e4, 41e3, 0, 0, 5940, 27680, [["furnace", 12]]],
+      [11e5, 11e5, 22e4, 55e3, 0, 0, 7560, 33420, [["furnace", 13]]],
+      [16e5, 16e5, 32e4, 81e3, 0, 0, 9720, 39160, [["furnace", 14]]],
+      [2e6, 2e6, 41e4, 1e5, 0, 0, 16440, 47240, [["furnace", 15]]],
+      [32e5, 32e5, 65e4, 16e4, 0, 0, 19740, 55320, [["furnace", 16]]],
+      [43e5, 43e5, 87e4, 21e4, 0, 0, 23700, 63400, [["furnace", 17]]],
+      [54e5, 54e5, 1e6, 27e4, 0, 0, 35550, 74880, [["furnace", 18]]],
+      [75e5, 75e5, 15e5, 37e4, 0, 0, 44430, 86360, [["furnace", 19]]],
+      [95e5, 95e5, 19e5, 47e4, 0, 0, 57750, 97840, [["furnace", 20]]],
+      [12e6, 12e6, 25e5, 63e4, 0, 0, 86640, 115060, [["furnace", 21]]],
+      [15e6, 15e6, 31e5, 49e4, 0, 0, 121320, 132280, [["furnace", 22]]],
+      [21e6, 21e6, 42e5, 1e6, 0, 0, 169860, 149500, [["furnace", 23]]],
+      [28e6, 28e6, 57e5, 14e5, 0, 0, 237780, 166720, [["furnace", 24]]],
+      [36e6, 36e6, 73e5, 18e5, 0, 0, 273420, 192020, [["furnace", 25]]],
+      [52e6, 52e6, 1e7, 26e5, 0, 0, 328140, 217320, [["furnace", 26]]],
+      [69e6, 69e6, 13e6, 34e5, 0, 0, 377340, 242620, [["furnace", 27]]],
+      [86e6, 86e6, 17e6, 43e5, 0, 0, 433980, 267920, [["furnace", 28]]],
+      [1e8, 1e8, 21e6, 52e5, 0, 0, 520800, 304700, [["furnace", 29]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 316180, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 327660, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 339140, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 350620, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 362100, [["furnace", 34]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 373580, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 385060, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 396540, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 408020, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 419500, [["furnace", 39]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 430980, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 442460, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 453940, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 465420, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 476900, [["furnace", 44]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 489540, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 502180, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 514820, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 527460, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 540100, [["furnace", 49]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 552740, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 565380, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 578020, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 590660, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 603300, [["furnace", 54]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 616820, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 630340, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 643860, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 657380, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 45, 9, 194400, 670990, [["furnace", 59]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 684420, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 697940, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 711460, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 724980, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 54, 13, 233280, 738500, [["furnace", 64]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 752020, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 765540, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 779060, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 792580, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 54, 19, 259200, 806100, [["furnace", 69]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 820580, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 835060, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 849540, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 864020, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 63, 27, 168480, 878500, [["furnace", 74]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 892980, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 907460, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 921940, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 936420, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 78, 63, 259200, 950900, [["furnace", 79]]]
+    ] },
+    marksman: { start: 0, rows: [
+      [0, 95, 0, 0, 0, 0, 2, 400, [["furnace", 7]]],
+      [0, 140, 0, 0, 0, 0, 9, 760, [["furnace", 7]]],
+      [0, 645, 0, 0, 0, 0, 45, 1300, [["furnace", 7]]],
+      [0, 1400, 285, 0, 0, 0, 135, 2020, [["furnace", 7]]],
+      [0, 6e3, 1200, 0, 0, 0, 270, 3100, [["furnace", 7]]],
+      [0, 15e3, 3e3, 765, 0, 0, 540, 4720, [["furnace", 7]]],
+      [0, 55e3, 11e3, 2700, 0, 0, 1080, 7060, [["furnace", 7]]],
+      [0, 1e5, 2e4, 5e3, 0, 0, 1620, 9400, [["furnace", 7]]],
+      [0, 2e5, 41e3, 1e4, 0, 0, 2430, 11740, [["furnace", 8]]],
+      [0, 36e4, 73e3, 18e3, 0, 0, 3240, 15140, [["furnace", 9]]],
+      [46e4, 46e4, 92e3, 23e3, 0, 0, 4050, 18540, [["furnace", 10]]],
+      [58e4, 58e4, 11e4, 29e3, 0, 0, 4860, 21940, [["furnace", 11]]],
+      [83e4, 83e4, 16e4, 41e3, 0, 0, 5940, 27680, [["furnace", 12]]],
+      [11e5, 11e5, 22e4, 55e3, 0, 0, 7560, 33420, [["furnace", 13]]],
+      [16e5, 16e5, 32e4, 81e3, 0, 0, 9720, 39160, [["furnace", 14]]],
+      [2e6, 2e6, 41e4, 1e5, 0, 0, 16440, 47240, [["furnace", 15]]],
+      [32e5, 32e5, 65e4, 16e4, 0, 0, 19740, 55320, [["furnace", 16]]],
+      [43e5, 43e5, 87e4, 21e4, 0, 0, 23700, 63400, [["furnace", 17]]],
+      [54e5, 54e5, 1e6, 27e4, 0, 0, 35550, 74880, [["furnace", 18]]],
+      [75e5, 75e5, 15e5, 37e4, 0, 0, 44430, 86360, [["furnace", 19]]],
+      [95e5, 95e5, 19e5, 47e4, 0, 0, 57750, 97840, [["furnace", 20]]],
+      [12e6, 12e6, 25e5, 63e4, 0, 0, 86640, 115060, [["furnace", 21]]],
+      [15e6, 15e6, 31e5, 49e4, 0, 0, 121320, 132280, [["furnace", 22]]],
+      [21e6, 21e6, 42e5, 1e6, 0, 0, 169860, 149500, [["furnace", 23]]],
+      [28e6, 28e6, 57e5, 14e5, 0, 0, 237780, 166720, [["furnace", 24]]],
+      [36e6, 36e6, 73e5, 18e5, 0, 0, 273420, 192020, [["furnace", 25]]],
+      [52e6, 52e6, 1e7, 26e5, 0, 0, 328140, 217320, [["furnace", 26]]],
+      [69e6, 69e6, 13e6, 34e5, 0, 0, 377340, 242620, [["furnace", 27]]],
+      [86e6, 86e6, 17e6, 43e5, 0, 0, 433980, 267920, [["furnace", 28]]],
+      [1e8, 1e8, 21e6, 52e5, 0, 0, 520800, 304700, [["furnace", 29]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 316180, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 327660, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 339140, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 350620, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 362100, [["furnace", 34]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 373580, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 385060, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 396540, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 408020, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 419500, [["furnace", 39]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 430980, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 442460, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 453940, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 465420, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 476900, [["furnace", 44]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 489540, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 502180, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 514820, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 527460, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 540100, [["furnace", 49]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 552740, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 565380, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 578020, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 590660, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 603300, [["furnace", 54]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 616820, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 630340, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 643860, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 657380, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 45, 9, 194400, 670990, [["furnace", 59]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 684420, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 697940, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 711460, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 724980, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 54, 13, 233280, 738500, [["furnace", 64]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 752020, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 765540, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 779060, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 792580, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 54, 19, 259200, 806100, [["furnace", 69]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 820580, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 835060, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 849540, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 864020, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 63, 27, 168480, 878500, [["furnace", 74]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 892980, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 907460, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 921940, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 936420, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 78, 63, 259200, 950900, [["furnace", 79]]]
+    ] },
+    lancer: { start: 0, rows: [
+      [0, 95, 0, 0, 0, 0, 2, 400, [["furnace", 8]]],
+      [0, 140, 0, 0, 0, 0, 9, 760, [["furnace", 8]]],
+      [0, 645, 0, 0, 0, 0, 45, 1300, [["furnace", 8]]],
+      [0, 1400, 285, 0, 0, 0, 135, 2020, [["furnace", 8]]],
+      [0, 6e3, 1200, 0, 0, 0, 270, 3100, [["furnace", 8]]],
+      [0, 15e3, 3e3, 765, 0, 0, 540, 4720, [["furnace", 8]]],
+      [0, 55e3, 11e3, 2700, 0, 0, 1080, 7060, [["furnace", 8]]],
+      [0, 1e5, 2e4, 5e3, 0, 0, 1620, 9400, [["furnace", 8]]],
+      [0, 2e5, 41e3, 1e4, 0, 0, 2430, 11740, [["furnace", 8]]],
+      [0, 36e4, 73e3, 18e3, 0, 0, 3240, 15140, [["furnace", 9]]],
+      [46e4, 46e4, 92e3, 23e3, 0, 0, 4050, 18540, [["furnace", 10]]],
+      [58e4, 58e4, 11e4, 29e3, 0, 0, 4860, 21940, [["furnace", 11]]],
+      [83e4, 83e4, 16e4, 41e3, 0, 0, 5940, 27680, [["furnace", 12]]],
+      [11e5, 11e5, 22e4, 55e3, 0, 0, 7560, 33420, [["furnace", 13]]],
+      [16e5, 16e5, 32e4, 81e3, 0, 0, 9720, 39160, [["furnace", 14]]],
+      [2e6, 2e6, 41e4, 1e5, 0, 0, 16440, 47240, [["furnace", 15]]],
+      [32e5, 32e5, 65e4, 16e4, 0, 0, 19740, 55320, [["furnace", 16]]],
+      [43e5, 43e5, 87e4, 21e4, 0, 0, 23700, 63400, [["furnace", 17]]],
+      [54e5, 54e5, 1e6, 27e4, 0, 0, 35550, 74880, [["furnace", 18]]],
+      [75e5, 75e5, 15e5, 37e4, 0, 0, 44430, 86360, [["furnace", 19]]],
+      [95e5, 95e5, 19e5, 47e4, 0, 0, 57750, 97840, [["furnace", 20]]],
+      [12e6, 12e6, 25e5, 63e4, 0, 0, 86640, 115060, [["furnace", 21]]],
+      [15e6, 15e6, 31e5, 49e4, 0, 0, 121320, 132280, [["furnace", 22]]],
+      [21e6, 21e6, 42e5, 1e6, 0, 0, 169860, 149500, [["furnace", 23]]],
+      [28e6, 28e6, 57e5, 14e5, 0, 0, 237780, 166720, [["furnace", 24]]],
+      [36e6, 36e6, 73e5, 18e5, 0, 0, 273420, 192020, [["furnace", 25]]],
+      [52e6, 52e6, 1e7, 26e5, 0, 0, 328140, 217320, [["furnace", 26]]],
+      [69e6, 69e6, 13e6, 34e5, 0, 0, 377340, 242620, [["furnace", 27]]],
+      [86e6, 86e6, 17e6, 43e5, 0, 0, 433980, 267920, [["furnace", 28]]],
+      [1e8, 1e8, 21e6, 52e5, 0, 0, 520800, 304700, [["furnace", 29]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 316180, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 327660, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 339140, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 350620, [["furnace", 34]]],
+      [23e6, 23e6, 47e5, 11e5, 59, 0, 90720, 362100, [["furnace", 34]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 373580, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 385060, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 396540, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 408020, [["furnace", 39]]],
+      [25e6, 25e6, 5e6, 12e5, 71, 0, 116640, 419500, [["furnace", 39]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 430980, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 442460, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 453940, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 465420, [["furnace", 44]]],
+      [27e6, 27e6, 55e5, 13e5, 107, 0, 142560, 476900, [["furnace", 44]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 489540, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 502180, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 514820, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 527460, [["furnace", 49]]],
+      [28e6, 28e6, 57e5, 14e5, 126, 0, 155520, 540100, [["furnace", 49]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 552740, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 565380, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 578020, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 590660, [["furnace", 54]]],
+      [29e6, 29e6, 59e5, 14e5, 150, 0, 181440, 603300, [["furnace", 54]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 616820, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 630340, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 643860, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 90, 4, 194400, 657380, [["furnace", 59]]],
+      [33e6, 33e6, 67e5, 16e5, 45, 9, 194400, 670990, [["furnace", 59]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 684420, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 697940, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 711460, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 108, 6, 233280, 724980, [["furnace", 64]]],
+      [38e6, 38e6, 76e5, 19e5, 54, 13, 233280, 738500, [["furnace", 64]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 752020, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 765540, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 779060, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 108, 9, 259200, 792580, [["furnace", 69]]],
+      [46e6, 46e6, 93e5, 23e5, 54, 19, 259200, 806100, [["furnace", 69]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 820580, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 835060, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 849540, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 126, 13, 168480, 864020, [["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 63, 27, 168480, 878500, [["furnace", 74]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 892980, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 907460, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 921940, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 157, 31, 259200, 936420, [["furnace", 79]]],
+      [59e6, 59e6, 11e6, 29e5, 78, 63, 259200, 950900, [["furnace", 79]]]
+    ] },
+    embassy: { start: 0, rows: [
+      [0, 60, 0, 0, 0, 0, 2, 440, [["furnace", 7]]],
+      [0, 90, 0, 0, 0, 0, 10, 836, [["furnace", 7]]],
+      [0, 400, 0, 0, 0, 0, 60, 1430, [["furnace", 7]]],
+      [0, 900, 180, 0, 0, 0, 120, 2222, [["furnace", 7]]],
+      [0, 3800, 760, 0, 0, 0, 400, 3410, [["furnace", 7]]],
+      [0, 9600, 1900, 480, 0, 0, 800, 5192, [["furnace", 7]]],
+      [0, 34e3, 6900, 1700, 0, 0, 1500, 7766, [["furnace", 7]]],
+      [0, 63e3, 12e3, 3100, 0, 0, 2700, 10340, [["furnace", 7]]],
+      [0, 13e4, 26e3, 6500, 0, 0, 7200, 12914, [["furnace", 8]]],
+      [0, 23e4, 46e3, 11e3, 0, 0, 14250, 16654, [["furnace", 9]]],
+      [26e4, 26e4, 52e3, 13e3, 0, 0, 17820, 20394, [["furnace", 10]]],
+      [33e4, 33e4, 67e3, 16e3, 0, 0, 21360, 24134, [["furnace", 11]]],
+      [47e4, 47e4, 95e3, 23e3, 0, 0, 26130, 30448, [["furnace", 12]]],
+      [63e4, 63e4, 12e4, 31e3, 0, 0, 33240, 36762, [["furnace", 13]]],
+      [93e4, 93e4, 18e4, 46e3, 0, 0, 42750, 43076, [["furnace", 14]]],
+      [11e5, 11e5, 23e4, 59e3, 0, 0, 72420, 51964, [["furnace", 15]]],
+      [18e5, 18e5, 37e4, 93e3, 0, 0, 86880, 60852, [["furnace", 16]]],
+      [25e5, 25e5, 5e5, 12e4, 0, 0, 104280, 69740, [["furnace", 17]]],
+      [31e5, 31e5, 62e4, 15e4, 0, 0, 156420, 82368, [["furnace", 18]]],
+      [43e5, 43e5, 86e4, 21e4, 0, 0, 195540, 94996, [["furnace", 19]]],
+      [54e5, 54e5, 1e6, 27e4, 0, 0, 254160, 107624, [["furnace", 20]]],
+      [72e5, 72e5, 14e5, 36e4, 0, 0, 381300, 126566, [["furnace", 21]]],
+      [89e5, 89e5, 17e5, 44e4, 0, 0, 533820, 145508, [["furnace", 22]]],
+      [12e6, 12e6, 24e5, 6e5, 0, 0, 747360, 164450, [["furnace", 23]]],
+      [16e6, 16e6, 32e5, 81e4, 0, 0, 1046280, 183392, [["furnace", 24]]],
+      [21e6, 21e6, 42e5, 1e6, 0, 0, 1203240, 211222, [["furnace", 25]]],
+      [29e6, 29e6, 59e5, 14e5, 0, 0, 1443900, 239052, [["furnace", 26]]],
+      [39e6, 39e6, 79e5, 19e5, 0, 0, 1660500, 266882, [["furnace", 27]]],
+      [49e6, 49e6, 98e5, 24e5, 0, 0, 1909560, 294712, [["furnace", 28]]],
+      [6e7, 6e7, 12e6, 3e6, 0, 0, 2291520, 335170, [["furnace", 29]]],
+      [13e6, 13e6, 27e5, 67e4, 33, 0, 399120, 347798, [["furnace", 34]]],
+      [13e6, 13e6, 27e5, 67e4, 33, 0, 399120, 360426, [["furnace", 34]]],
+      [13e6, 13e6, 27e5, 67e4, 33, 0, 399120, 373054, [["furnace", 34]]],
+      [13e6, 13e6, 27e5, 67e4, 33, 0, 399120, 385682, [["furnace", 34]]],
+      [13e6, 13e6, 27e5, 67e4, 33, 0, 399120, 398310, [["furnace", 34]]],
+      [14e6, 14e6, 29e5, 72e4, 39, 0, 513180, 410938, [["furnace", 39]]],
+      [14e6, 14e6, 29e5, 72e4, 39, 0, 513180, 423566, [["furnace", 39]]],
+      [14e6, 14e6, 29e5, 72e4, 39, 0, 513180, 436194, [["furnace", 39]]],
+      [14e6, 14e6, 29e5, 72e4, 39, 0, 513180, 448822, [["furnace", 39]]],
+      [14e6, 14e6, 29e5, 72e4, 39, 0, 513180, 461450, [["furnace", 39]]],
+      [15e6, 15e6, 31e5, 79e4, 59, 0, 627240, 474087, [["furnace", 44]]],
+      [15e6, 15e6, 31e5, 79e4, 59, 0, 627240, 486706, [["furnace", 44]]],
+      [15e6, 15e6, 31e5, 79e4, 59, 0, 627240, 499334, [["furnace", 44]]],
+      [15e6, 15e6, 31e5, 79e4, 59, 0, 627240, 511962, [["furnace", 44]]],
+      [15e6, 15e6, 31e5, 79e4, 59, 0, 627240, 524590, [["furnace", 44]]],
+      [16e6, 16e6, 32e5, 82e4, 70, 0, 684240, 538494, [["furnace", 49]]],
+      [16e6, 16e6, 32e5, 82e4, 70, 0, 684240, 552398, [["furnace", 49]]],
+      [16e6, 16e6, 32e5, 82e4, 70, 0, 684240, 566302, [["furnace", 49]]],
+      [16e6, 16e6, 32e5, 82e4, 70, 0, 684240, 580206, [["furnace", 49]]],
+      [16e6, 16e6, 32e5, 82e4, 70, 0, 684240, 594110, [["furnace", 49]]],
+      [16e6, 16e6, 33e5, 84e4, 83, 0, 798300, 608014, [["furnace", 54]]],
+      [16e6, 16e6, 33e5, 84e4, 83, 0, 798300, 621918, [["furnace", 54]]],
+      [16e6, 16e6, 33e5, 84e4, 83, 0, 798300, 635822, [["furnace", 54]]],
+      [16e6, 16e6, 33e5, 84e4, 83, 0, 798300, 649726, [["furnace", 54]]],
+      [16e6, 16e6, 33e5, 84e4, 83, 0, 798300, 663630, [["furnace", 54]]],
+      [19e6, 19e6, 38e5, 96e4, 50, 2, 855360, 678502, [["furnace", 59]]],
+      [19e6, 19e6, 38e5, 96e4, 50, 2, 855360, 693374, [["furnace", 59]]],
+      [19e6, 19e6, 38e5, 96e4, 50, 2, 855360, 708246, [["furnace", 59]]],
+      [19e6, 19e6, 38e5, 96e4, 50, 2, 855360, 723118, [["furnace", 59]]],
+      [19e6, 19e6, 38e5, 96e4, 25, 5, 855360, 737990, [["furnace", 59]]],
+      [21e6, 21e6, 43e5, 1e6, 60, 3, 1026420, 752862, [["furnace", 64]]],
+      [21e6, 21e6, 43e5, 1e6, 60, 3, 1026420, 767734, [["furnace", 64]]],
+      [21e6, 21e6, 43e5, 1e6, 60, 3, 1026420, 782606, [["furnace", 64]]],
+      [21e6, 21e6, 43e5, 1e6, 60, 3, 1026420, 797478, [["furnace", 64]]],
+      [21e6, 21e6, 43e5, 1e6, 30, 7, 1026420, 812350, [["furnace", 64]]],
+      [26e6, 26e6, 53e5, 13e5, 60, 5, 1140480, 827222, [["furnace", 69]]],
+      [26e6, 26e6, 53e5, 13e5, 60, 5, 1140480, 842094, [["furnace", 69]]],
+      [26e6, 26e6, 53e5, 13e5, 60, 5, 1140480, 856966, [["furnace", 69]]],
+      [26e6, 26e6, 53e5, 13e5, 60, 5, 1140480, 871838, [["furnace", 69]]],
+      [26e6, 26e6, 53e5, 13e5, 30, 10, 1140480, 886710, [["furnace", 69]]],
+      [29e6, 29e6, 58e5, 14e5, 70, 7, 741300, 902638, [["furnace", 74]]],
+      [29e6, 29e6, 58e5, 14e5, 70, 7, 741300, 918566, [["furnace", 74]]],
+      [29e6, 29e6, 58e5, 14e5, 70, 7, 741300, 934494, [["furnace", 74]]],
+      [29e6, 29e6, 58e5, 14e5, 70, 7, 741300, 950422, [["furnace", 74]]],
+      [29e6, 29e6, 58e5, 14e5, 35, 15, 741300, 966350, [["furnace", 74]]],
+      [33e6, 33e6, 67e5, 16e5, 87, 17, 1140480, 982278, [["furnace", 79]]],
+      [33e6, 33e6, 67e5, 16e5, 87, 17, 1140480, 998206, [["furnace", 79]]],
+      [33e6, 33e6, 67e5, 16e5, 87, 17, 1140480, 1014134, [["furnace", 79]]],
+      [33e6, 33e6, 67e5, 16e5, 87, 17, 1140480, 1030062, [["furnace", 79]]],
+      [33e6, 33e6, 67e5, 16e5, 43, 35, 1140480, 1045990, [["furnace", 79]]]
+    ] },
+    research: { start: 0, rows: [
+      [0, 105, 0, 0, 0, 0, 2, 440, [["furnace", 8]]],
+      [0, 160, 0, 0, 0, 0, 9, 836, [["furnace", 8]]],
+      [0, 725, 0, 0, 0, 0, 45, 1430, [["furnace", 8]]],
+      [0, 1600, 320, 0, 0, 0, 135, 2222, [["furnace", 8]]],
+      [0, 6800, 1300, 0, 0, 0, 270, 3410, [["furnace", 8]]],
+      [0, 17e3, 3400, 860, 0, 0, 540, 5192, [["furnace", 8]]],
+      [0, 62e3, 12e3, 3100, 0, 0, 1080, 7766, [["furnace", 8]]],
+      [0, 11e4, 22e3, 5600, 0, 0, 1620, 10340, [["furnace", 8]]],
+      [0, 23e4, 47e3, 11e3, 0, 0, 2430, 12914, [["furnace", 8]]],
+      [0, 41e4, 82e3, 2e4, 0, 0, 3240, 16654, [["furnace", 9]]],
+      [52e4, 52e4, 1e5, 26e3, 0, 0, 4050, 20394, [["furnace", 10]]],
+      [67e4, 670, 13e4, 33e3, 0, 0, 4860, 24134, [["furnace", 11]]],
+      [95e4, 95e4, 19e4, 47e3, 0, 0, 5940, 30448, [["furnace", 12]]],
+      [12e5, 12e5, 25e4, 63e3, 0, 0, 7560, 36762, [["furnace", 13]]],
+      [18e5, 18e5, 37e4, 93e3, 0, 0, 9720, 43076, [["furnace", 14]]],
+      [23e5, 23e5, 47e4, 11e4, 0, 0, 16440, 51964, [["furnace", 15]]],
+      [37e5, 37e5, 74e4, 18e4, 0, 0, 19740, 60852, [["furnace", 16]]],
+      [5e6, 5e6, 1e6, 25e4, 0, 0, 23700, 69740, [["furnace", 17]]],
+      [62e5, 62e5, 12e5, 31e4, 0, 0, 35550, 82368, [["furnace", 18]]],
+      [86e5, 86e5, 17e5, 43e4, 0, 0, 44430, 94996, [["furnace", 19]]],
+      [1e7, 1e7, 21e5, 54e4, 0, 0, 57750, 107624, [["furnace", 20]]],
+      [14e6, 14e6, 28e5, 72e4, 0, 0, 86640, 126566, [["furnace", 21]]],
+      [17e6, 17e6, 35e5, 89e4, 0, 0, 121320, 145508, [["furnace", 22]]],
+      [24e6, 24e6, 48e5, 12e5, 0, 0, 169860, 164450, [["furnace", 23]]],
+      [32e6, 32e6, 65e5, 16e5, 0, 0, 237780, 183392, [["furnace", 24]]],
+      [42e6, 42e6, 84e5, 21e5, 0, 0, 273420, 211222, [["furnace", 25]]],
+      [59e6, 59e6, 11e6, 29e5, 0, 0, 328140, 239052, [["furnace", 26]]],
+      [79e6, 79e6, 15e6, 39e5, 0, 0, 377340, 266882, [["furnace", 27]]],
+      [98e6, 98e6, 19e6, 49e5, 0, 0, 433980, 294712, [["furnace", 28]]],
+      [12e7, 12e7, 24e6, 6e6, 0, 0, 520800, 335170, [["furnace", 29]]]
+    ] },
+    command: { start: 0, rows: [
+      [0, 80, 0, 0, 0, 0, 2, 280, [["furnace", 9], ["embassy", 0]]],
+      [0, 125, 0, 0, 0, 0, 8, 532, [["furnace", 9], ["embassy", 1]]],
+      [0, 565, 0, 0, 0, 0, 35, 910, [["furnace", 9], ["embassy", 2]]],
+      [0, 1200, 250, 0, 0, 0, 105, 1414, [["furnace", 9], ["embassy", 3]]],
+      [0, 5300, 1e3, 0, 0, 0, 215, 2170, [["furnace", 9], ["embassy", 4]]],
+      [0, 13e3, 2600, 670, 0, 0, 430, 3304, [["furnace", 9], ["embassy", 5]]],
+      [0, 48e3, 9600, 2400, 0, 0, 840, 4942, [["furnace", 9], ["embassy", 6]]],
+      [0, 88e3, 17e3, 4400, 0, 0, 1260, 6580, [["furnace", 9], ["embassy", 7]]],
+      [0, 18e4, 36e3, 9100, 0, 0, 1920, 8218, [["furnace", 9], ["embassy", 8]]],
+      [0, 32e4, 64e3, 16e3, 0, 0, 2580, 10598, [["furnace", 9], ["embassy", 9]]],
+      [39e4, 39e4, 79e3, 19e3, 0, 0, 3240, 12978, [["furnace", 10], ["embassy", 10]]],
+      [5e5, 5e5, 1e5, 25e3, 0, 0, 3870, 15358, [["furnace", 11], ["embassy", 11]]],
+      [71e4, 71e4, 14e4, 35e3, 0, 0, 4740, 19376, [["furnace", 12], ["embassy", 12]]],
+      [94e4, 94e4, 18e4, 47e3, 0, 0, 6030, 23394, [["furnace", 13], ["embassy", 13]]],
+      [13e5, 13e5, 27e4, 69e3, 0, 0, 7770, 27412, [["furnace", 14], ["embassy", 14]]],
+      [17e5, 17e5, 35e4, 89e3, 0, 0, 13140, 33068, [["furnace", 15], ["embassy", 15]]],
+      [27e5, 27e5, 55e4, 13e4, 0, 0, 15780, 38724, [["furnace", 16], ["embassy", 16]]],
+      [37e5, 37e5, 75e4, 18e4, 0, 0, 18960, 44380, [["furnace", 17], ["embassy", 17]]],
+      [47e5, 47e5, 94e4, 23e4, 0, 0, 28440, 52416, [["furnace", 18], ["embassy", 18]]],
+      [64e5, 64e5, 12e5, 32e4, 0, 0, 35550, 60452, [["furnace", 19], ["embassy", 19]]],
+      [81e5, 81e5, 16e5, 4e5, 0, 0, 46200, 68488, [["furnace", 20], ["embassy", 20]]],
+      [1e7, 1e7, 21e5, 54e4, 0, 0, 69330, 80542, [["furnace", 21], ["embassy", 21]]],
+      [13e6, 13e6, 26e5, 67e4, 0, 0, 97020, 92596, [["furnace", 22], ["embassy", 22]]],
+      [18e6, 18e6, 36e5, 9e5, 0, 0, 135840, 104650, [["furnace", 23], ["embassy", 23]]],
+      [24e6, 24e6, 49e5, 12e5, 0, 0, 190200, 116704, [["furnace", 24], ["embassy", 24]]],
+      [31e6, 31e6, 63e5, 15e5, 0, 0, 218760, 134414, [["furnace", 25], ["embassy", 25]]],
+      [44e6, 44e6, 89e5, 22e5, 0, 0, 262500, 152124, [["furnace", 26], ["embassy", 26]]],
+      [59e6, 59e6, 11e6, 29e5, 0, 0, 301860, 169834, [["furnace", 27], ["embassy", 27]]],
+      [73e6, 73e6, 18e6, 45e5, 0, 0, 347160, 187544, [["furnace", 28], ["embassy", 28]]],
+      [9e7, 9e7, 18e6, 45e5, 0, 0, 416640, 213290, [["furnace", 29], ["embassy", 29]]],
+      [2e7, 2e7, 4e6, 1e6, 26, 0, 72570, 221326, [["embassy", 34], ["furnace", 34]]],
+      [2e7, 2e7, 4e6, 1e6, 26, 0, 72570, 229362, [["embassy", 34], ["furnace", 34]]],
+      [2e7, 2e7, 4e6, 1e6, 26, 0, 72570, 237398, [["embassy", 34], ["furnace", 34]]],
+      [2e7, 2e7, 4e6, 1e6, 26, 0, 72570, 245434, [["embassy", 34], ["furnace", 34]]],
+      [2e7, 2e7, 4e6, 1e6, 26, 0, 72570, 253470, [["embassy", 34], ["furnace", 34]]],
+      [21e6, 21e6, 43e5, 1e6, 31, 0, 93300, 261506, [["embassy", 39], ["furnace", 39]]],
+      [21e6, 21e6, 43e5, 1e6, 31, 0, 93300, 269542, [["embassy", 39], ["furnace", 39]]],
+      [21e6, 21e6, 43e5, 1e6, 31, 0, 93300, 277578, [["embassy", 39], ["furnace", 39]]],
+      [21e6, 21e6, 43e5, 1e6, 31, 0, 93300, 285614, [["embassy", 39], ["furnace", 39]]],
+      [21e6, 21e6, 43e5, 1e6, 31, 0, 93300, 293650, [["embassy", 39], ["furnace", 39]]],
+      [23e6, 23e6, 47e5, 11e5, 47, 0, 114e3, 301686, [["embassy", 44], ["furnace", 44]]],
+      [23e6, 23e6, 47e5, 11e5, 47, 0, 114e3, 309722, [["embassy", 44], ["furnace", 44]]],
+      [23e6, 23e6, 47e5, 11e5, 47, 0, 114e3, 317758, [["embassy", 44], ["furnace", 44]]],
+      [23e6, 23e6, 47e5, 11e5, 47, 0, 114e3, 325794, [["embassy", 44], ["furnace", 44]]],
+      [23e6, 23e6, 47e5, 11e5, 47, 0, 114e3, 333830, [["embassy", 44], ["furnace", 44]]],
+      [24e6, 24e6, 49e5, 12e5, 56, 0, 124380, 342678, [["embassy", 49], ["furnace", 49]]],
+      [24e6, 24e6, 49e5, 12e5, 56, 0, 124380, 351526, [["embassy", 49], ["furnace", 44]]],
+      [24e6, 24e6, 49e5, 12e5, 56, 0, 124380, 360374, [["embassy", 49], ["furnace", 44]]],
+      [24e6, 24e6, 49e5, 12e5, 56, 0, 124380, 369222, [["embassy", 49], ["furnace", 44]]],
+      [24e6, 24e6, 49e5, 12e5, 56, 0, 124380, 378070, [["embassy", 49], ["furnace", 44]]],
+      [25e6, 25e6, 5e6, 12e5, 67, 0, 145860, 386918, [["embassy", 54], ["furnace", 54]]],
+      [25e6, 25e6, 5e6, 12e5, 67, 0, 145860, 395766, [["embassy", 54], ["furnace", 54]]],
+      [25e6, 25e6, 5e6, 12e5, 67, 0, 145860, 404614, [["embassy", 54], ["furnace", 54]]],
+      [25e6, 25e6, 5e6, 12e5, 67, 0, 145860, 413462, [["embassy", 54], ["furnace", 54]]],
+      [25e6, 25e6, 5e6, 12e5, 67, 0, 145860, 422310, [["embassy", 54], ["furnace", 54]]],
+      [29e6, 29e6, 58e5, 14e5, 40, 2, 155520, 431774, [["embassy", 59], ["furnace", 59]]],
+      [29e6, 29e6, 58e5, 14e5, 40, 2, 155520, 441238, [["embassy", 59], ["furnace", 59]]],
+      [29e6, 29e6, 58e5, 14e5, 40, 2, 155520, 450702, [["embassy", 59], ["furnace", 59]]],
+      [29e6, 29e6, 58e5, 14e5, 40, 2, 155520, 460166, [["embassy", 59], ["furnace", 59]]],
+      [29e6, 29e6, 58e5, 14e5, 20, 4, 155520, 469630, [["embassy", 59], ["furnace", 59]]],
+      [32e6, 32e6, 65e5, 15e5, 48, 3, 178200, 479094, [["embassy", 64], ["furnace", 64]]],
+      [32e6, 32e6, 65e5, 15e5, 48, 3, 178200, 488558, [["embassy", 64], ["furnace", 64]]],
+      [32e6, 32e6, 65e5, 15e5, 48, 3, 178200, 498022, [["embassy", 64], ["furnace", 64]]],
+      [32e6, 32e6, 65e5, 15e5, 48, 3, 178200, 507486, [["embassy", 64], ["furnace", 64]]],
+      [32e6, 32e6, 65e5, 15e5, 24, 6, 178200, 516950, [["embassy", 64], ["furnace", 64]]],
+      [39e6, 39e6, 79e5, 19e5, 48, 4, 207360, 526414, [["embassy", 69], ["furnace", 69]]],
+      [39e6, 39e6, 79e5, 19e5, 48, 4, 207360, 535878, [["embassy", 69], ["furnace", 69]]],
+      [39e6, 39e6, 79e5, 19e5, 48, 4, 207360, 545342, [["embassy", 69], ["furnace", 69]]],
+      [39e6, 39e6, 79e5, 19e5, 48, 4, 207360, 554806, [["embassy", 69], ["furnace", 69]]],
+      [39e6, 39e6, 79e5, 19e5, 24, 8, 207360, 564270, [["embassy", 69], ["furnace", 69]]],
+      [43e6, 43e6, 87e5, 21e5, 56, 6, 134760, 574406, [["embassy", 74], ["furnace", 74]]],
+      [43e6, 43e6, 87e5, 21e5, 56, 6, 134760, 574406, [["embassy", 74], ["furnace", 74]]],
+      [43e6, 43e6, 87e5, 21e5, 56, 6, 134760, 574406, [["embassy", 74], ["furnace", 74]]],
+      [43e6, 43e6, 87e5, 21e5, 56, 6, 134760, 574406, [["embassy", 74], ["furnace", 74]]],
+      [43e6, 43e6, 87e5, 21e5, 28, 12, 134760, 574406, [["embassy", 74], ["furnace", 74]]],
+      [5e7, 5e7, 1e7, 25e5, 70, 14, 207360, 614950, [["embassy", 79], ["furnace", 79]]],
+      [5e7, 5e7, 1e7, 25e5, 70, 14, 207360, 614950, [["embassy", 79], ["furnace", 79]]],
+      [5e7, 5e7, 1e7, 25e5, 70, 14, 207360, 614950, [["embassy", 79], ["furnace", 79]]],
+      [5e7, 5e7, 1e7, 25e5, 70, 14, 207360, 614950, [["embassy", 79], ["furnace", 79]]],
+      [5e7, 5e7, 1e7, 25e5, 35, 28, 207360, 614950, [["embassy", 79], ["furnace", 79]]]
+    ] },
+    infirmary: { start: 0, rows: [
+      [0, 0, 0, 0, 0, 0, 2, 300, [["furnace", 7]]],
+      [0, 100, 0, 0, 0, 0, 9, 570, [["furnace", 7]]],
+      [0, 460, 0, 0, 0, 0, 40, 975, [["furnace", 7]]],
+      [0, 1e3, 205, 0, 0, 0, 125, 1515, [["furnace", 7]]],
+      [0, 4300, 865, 0, 0, 0, 250, 2325, [["furnace", 7]]],
+      [0, 1e4, 2100, 545, 0, 0, 500, 3540, [["furnace", 7]]],
+      [0, 39e3, 7800, 1900, 0, 0, 990, 5295, [["furnace", 7]]],
+      [0, 72e3, 14e3, 3600, 0, 0, 1500, 7050, [["furnace", 7]]],
+      [0, 14e4, 29e3, 7400, 0, 0, 1650, 8805, [["furnace", 8]]],
+      [0, 26e4, 52e3, 13e3, 0, 0, 3e3, 11355, [["furnace", 9]]],
+      [32e4, 32e4, 65e3, 16e3, 0, 0, 3780, 13905, [["furnace", 10]]],
+      [42e4, 42e4, 54e3, 21e3, 0, 0, 4530, 16455, [["furnace", 11]]],
+      [59e4, 59e4, 11e4, 29e3, 0, 0, 5520, 20760, [["furnace", 12]]],
+      [78e4, 78e4, 15e4, 39e3, 0, 0, 7050, 25065, [["furnace", 13]]],
+      [11e5, 11e5, 23e4, 58e3, 0, 0, 9060, 29370, [["furnace", 14]]],
+      [14e5, 14e5, 29e4, 74e3, 0, 0, 15360, 35430, [["furnace", 15]]],
+      [23e5, 23e5, 46e4, 11e4, 0, 0, 18420, 41490, [["furnace", 16]]],
+      [31e5, 31e5, 62e4, 15e4, 0, 0, 22110, 47550, [["furnace", 17]]],
+      [39e5, 39e5, 78e4, 19e4, 0, 0, 33180, 56160, [["furnace", 18]]],
+      [53e5, 53e5, 1e6, 26e4, 0, 0, 41460, 64770, [["furnace", 19]]],
+      [68e5, 68e5, 13e5, 34e4, 0, 0, 53910, 73380, [["furnace", 20]]],
+      [9e6, 9e6, 18e5, 45e4, 0, 0, 80880, 86295, [["furnace", 21]]],
+      [11e6, 11e6, 22e5, 56e4, 0, 0, 113220, 99210, [["furnace", 22]]],
+      [15e6, 15e6, 3e6, 75e4, 0, 0, 158520, 112125, [["furnace", 23]]],
+      [2e7, 2e7, 4e6, 1e6, 0, 0, 221940, 125040, [["furnace", 24]]],
+      [26e6, 26e6, 52e5, 13e5, 0, 0, 255240, 144015, [["furnace", 25]]],
+      [37e6, 37e6, 74e5, 18e5, 0, 0, 306240, 162990, [["furnace", 26]]],
+      [49e6, 49e6, 99e5, 24e5, 0, 0, 352200, 181965, [["furnace", 27]]],
+      [61e6, 61e6, 12e6, 3e6, 0, 0, 405060, 200940, [["furnace", 28]]],
+      [75e6, 75e6, 15e6, 37e5, 0, 0, 486060, 228525, [["furnace", 29]]],
+      [16e6, 16e6, 33e5, 84e4, 26, 0, 84660, 237135, [["furnace", 34]]],
+      [16e6, 16e6, 33e5, 84e4, 26, 0, 84660, 245745, [["furnace", 34]]],
+      [16e6, 16e6, 33e5, 84e4, 26, 0, 84660, 254355, [["furnace", 34]]],
+      [16e6, 16e6, 33e5, 84e4, 26, 0, 84660, 262965, [["furnace", 34]]],
+      [16e6, 16e6, 33e5, 84e4, 26, 0, 84660, 271575, [["furnace", 34]]],
+      [18e6, 18e6, 36e5, 9e5, 31, 0, 108840, 280185, [["furnace", 39]]],
+      [18e6, 18e6, 36e5, 9e5, 31, 0, 108840, 288795, [["furnace", 39]]],
+      [18e6, 18e6, 36e5, 9e5, 31, 0, 108840, 297405, [["furnace", 39]]],
+      [18e6, 18e6, 36e5, 9e5, 31, 0, 108840, 306015, [["furnace", 39]]],
+      [18e6, 18e6, 36e5, 9e5, 31, 0, 108840, 314625, [["furnace", 39]]],
+      [19e6, 19e6, 39e5, 99e4, 47, 0, 133020, 323235, [["furnace", 44]]],
+      [19e6, 19e6, 39e5, 99e4, 47, 0, 133020, 331845, [["furnace", 44]]],
+      [19e6, 19e6, 39e5, 99e4, 47, 0, 133020, 340455, [["furnace", 44]]],
+      [19e6, 19e6, 39e5, 99e4, 47, 0, 133020, 349065, [["furnace", 44]]],
+      [19e6, 19e6, 39e5, 99e4, 47, 0, 133020, 357675, [["furnace", 44]]],
+      [2e7, 2e7, 41e5, 1e6, 56, 0, 145140, 367155, [["furnace", 49]]],
+      [2e7, 2e7, 41e5, 1e6, 56, 0, 145140, 376635, [["furnace", 49]]],
+      [2e7, 2e7, 41e5, 1e6, 56, 0, 145140, 386115, [["furnace", 49]]],
+      [2e7, 2e7, 41e5, 1e6, 56, 0, 145140, 395595, [["furnace", 49]]],
+      [2e7, 2e7, 41e5, 1e6, 56, 0, 145140, 405075, [["furnace", 49]]],
+      [21e6, 21e6, 42e5, 1e6, 67, 0, 169320, 405075, [["furnace", 54]]],
+      [21e6, 21e6, 42e5, 1e6, 67, 0, 169320, 414555, [["furnace", 54]]],
+      [21e6, 21e6, 42e5, 1e6, 67, 0, 169320, 424035, [["furnace", 54]]],
+      [21e6, 21e6, 42e5, 1e6, 67, 0, 169320, 442995, [["furnace", 54]]],
+      [21e6, 21e6, 42e5, 1e6, 67, 0, 169320, 452475, [["furnace", 54]]],
+      [24e6, 24e6, 48e5, 12e5, 40, 2, 181440, 462615, [["furnace", 59]]],
+      [24e6, 24e6, 48e5, 12e5, 40, 2, 181440, 472755, [["furnace", 59]]],
+      [24e6, 24e6, 48e5, 12e5, 40, 2, 181440, 482895, [["furnace", 59]]],
+      [24e6, 24e6, 48e5, 12e5, 40, 2, 181440, 493035, [["furnace", 59]]],
+      [24e6, 24e6, 48e5, 12e5, 20, 4, 181440, 503175, [["furnace", 59]]],
+      [27e6, 27e6, 54e5, 13e5, 48, 3, 217680, 513315, [["furnace", 64]]],
+      [27e6, 27e6, 54e5, 13e5, 48, 3, 217680, 523455, [["furnace", 64]]],
+      [27e6, 27e6, 54e5, 13e5, 48, 3, 217680, 533595, [["furnace", 64]]],
+      [27e6, 27e6, 54e5, 13e5, 48, 3, 217680, 543735, [["furnace", 64]]],
+      [27e6, 27e6, 54e5, 13e5, 24, 6, 217680, 553875, [["furnace", 64]]],
+      [33e6, 33e6, 66e5, 16e5, 48, 4, 241920, 564015, [["furnace", 69]]],
+      [33e6, 33e6, 66e5, 16e5, 48, 4, 241920, 574155, [["furnace", 69]]],
+      [33e6, 33e6, 66e5, 16e5, 48, 4, 241920, 584295, [["furnace", 69]]],
+      [33e6, 33e6, 66e5, 16e5, 48, 4, 241920, 594435, [["furnace", 69]]],
+      [33e6, 33e6, 66e5, 16e5, 24, 8, 241920, 604575, [["furnace", 69]]],
+      [36e6, 36e6, 72e5, 18e5, 56, 6, 157200, 615435, [["furnace", 74]]],
+      [36e6, 36e6, 72e5, 18e5, 56, 6, 157200, 626295, [["furnace", 74]]],
+      [36e6, 36e6, 72e5, 18e5, 56, 6, 157200, 637155, [["furnace", 74]]],
+      [36e6, 36e6, 72e5, 18e5, 56, 6, 157200, 648015, [["furnace", 74]]],
+      [36e6, 36e6, 72e5, 18e5, 28, 12, 157200, 658875, [["furnace", 74]]],
+      [42e6, 42e6, 84e5, 21e5, 70, 14, 241920, 669735, [["furnace", 79]]],
+      [42e6, 42e6, 84e5, 21e5, 70, 14, 241920, 680595, [["furnace", 79]]],
+      [42e6, 42e6, 84e5, 21e5, 70, 14, 241920, 691455, [["furnace", 79]]],
+      [42e6, 42e6, 84e5, 21e5, 70, 14, 241920, 702315, [["furnace", 79]]],
+      [42e6, 42e6, 84e5, 21e5, 35, 28, 241920, 713175, [["furnace", 79]]]
+    ] },
+    storehouse: { start: 0, rows: [
+      [0, 60, 0, 0, 0, 0, 2, 440, [["furnace", 8]]],
+      [0, 90, 0, 0, 0, 0, 9, 836, [["furnace", 8]]],
+      [0, 400, 0, 0, 0, 0, 45, 1430, [["furnace", 8]]],
+      [0, 900, 180, 0, 0, 0, 135, 2222, [["furnace", 8]]],
+      [0, 3800, 760, 0, 0, 0, 270, 3410, [["furnace", 8]]],
+      [0, 9600, 1900, 480, 0, 0, 540, 5192, [["furnace", 8]]],
+      [0, 34e3, 6900, 1700, 0, 0, 1080, 7766, [["furnace", 8]]],
+      [0, 63e3, 12e3, 3100, 0, 0, 1620, 10340, [["furnace", 8]]],
+      [0, 13e4, 26e3, 6500, 0, 0, 2430, 12914, [["furnace", 8]]],
+      [0, 23e4, 46e3, 11e3, 0, 0, 3240, 16654, [["furnace", 9]]],
+      [28e4, 28e4, 57e3, 14e3, 0, 0, 4050, 20394, [["furnace", 10]]],
+      [37e4, 37e4, 74e3, 18e3, 0, 0, 4860, 24134, [["furnace", 11]]],
+      [52e4, 52e4, 1e5, 26e3, 0, 0, 5940, 30448, [["furnace", 12]]],
+      [69e4, 69e4, 13e4, 34e3, 0, 0, 7560, 36762, [["furnace", 13]]],
+      [1e6, 1e6, 2e5, 51e3, 0, 0, 9720, 43076, [["furnace", 14]]],
+      [13e5, 13e5, 26e4, 65e3, 0, 0, 16440, 51964, [["furnace", 15]]],
+      [2e6, 2e6, 4e5, 1e5, 0, 0, 19740, 60852, [["furnace", 16]]],
+      [27e5, 27e5, 55e4, 13e4, 0, 0, 23700, 69740, [["furnace", 17]]],
+      [34e5, 34e5, 69e4, 17e4, 0, 0, 35550, 82368, [["furnace", 18]]],
+      [47e5, 47e5, 94e4, 23e4, 0, 0, 44430, 94996, [["furnace", 19]]],
+      [6e6, 6e6, 12e5, 3e5, 0, 0, 57750, 107624, [["furnace", 20]]],
+      [79e5, 79e5, 15e5, 39e4, 0, 0, 86640, 126566, [["furnace", 21]]],
+      [98e5, 98e5, 19e5, 49e4, 0, 0, 121320, 145508, [["furnace", 22]]],
+      [13e6, 13e6, 26e5, 66e4, 0, 0, 169860, 164450, [["furnace", 23]]],
+      [17e6, 17e6, 35e5, 89e4, 0, 0, 237780, 183392, [["furnace", 24]]],
+      [23e6, 23e6, 46e5, 11e5, 0, 0, 273420, 211222, [["furnace", 25]]],
+      [32e6, 32e6, 65e5, 16e5, 0, 0, 328140, 239052, [["furnace", 26]]],
+      [43e6, 43e6, 87e5, 21e5, 0, 0, 377340, 266882, [["furnace", 27]]],
+      [54e6, 54e6, 1e7, 27e5, 0, 0, 433980, 294712, [["furnace", 28]]],
+      [66e6, 66e6, 13e6, 33e5, 0, 0, 520800, 335170, [["furnace", 29]]]
+    ] },
+    hunter: { start: 0, rows: [
+      [0, 30, 0, 0, 0, 0, 2, 40, [["furnace", 0]]],
+      [0, 45, 0, 0, 0, 0, 3, 76, [["furnace", 1]]],
+      [0, 200, 0, 0, 0, 0, 10, 130, [["furnace", 2]]],
+      [0, 450, 90, 0, 0, 0, 35, 202, [["furnace", 3]]],
+      [0, 1900, 380, 0, 0, 0, 70, 310, [["furnace", 4]]],
+      [0, 4800, 960, 240, 0, 0, 140, 472, [["furnace", 5]]],
+      [0, 17e3, 3400, 865, 0, 0, 285, 706, [["furnace", 6]]],
+      [0, 31e3, 6300, 1500, 0, 0, 430, 940, [["furnace", 7]]],
+      [0, 65e3, 13e3, 3200, 0, 0, 630, 1174, [["furnace", 8]]],
+      [0, 11e4, 23e3, 5700, 0, 0, 840, 1514, [["furnace", 9]]],
+      [11e4, 11e4, 23e3, 5900, 0, 0, 1080, 1854, [["furnace", 10]]],
+      [15e4, 15e4, 3e4, 7500, 0, 0, 1290, 2194, [["furnace", 11]]],
+      [21e4, 21e4, 42e3, 1e4, 0, 0, 1560, 2768, [["furnace", 12]]],
+      [28e4, 28e4, 56e3, 14e3, 0, 0, 2010, 3342, [["furnace", 13]]],
+      [41e4, 41e4, 83e3, 2e4, 0, 0, 2580, 3916, [["furnace", 14]]],
+      [53e4, 53e4, 1e5, 26e3, 0, 0, 4380, 4724, [["furnace", 15]]],
+      [83e4, 83e4, 16e4, 41e3, 0, 0, 5250, 5532, [["furnace", 16]]],
+      [11e5, 11e5, 22e4, 56e3, 0, 0, 6300, 6340, [["furnace", 17]]],
+      [14e5, 14e5, 28e4, 7e4, 0, 0, 9480, 7488, [["furnace", 18]]],
+      [19e5, 19e5, 3e5, 96e3, 0, 0, 11850, 8636, [["furnace", 19]]],
+      [24e5, 24e5, 49e4, 12e4, 0, 0, 15390, 9784, [["furnace", 20]]],
+      [32e5, 32e5, 64e4, 16e4, 0, 0, 23100, 11506, [["furnace", 21]]],
+      [4e6, 4e6, 8e5, 2e5, 0, 0, 32340, 13228, [["furnace", 22]]],
+      [54e5, 54e5, 1e6, 27e4, 0, 0, 45270, 14950, [["furnace", 23]]],
+      [73e5, 73e5, 14e5, 36e4, 0, 0, 63390, 16672, [["furnace", 24]]],
+      [94e5, 94e5, 18e5, 47e4, 0, 0, 72900, 19202, [["furnace", 25]]],
+      [13e6, 13e6, 26e5, 67e4, 0, 0, 87480, 21732, [["furnace", 26]]],
+      [17e6, 17e6, 35e5, 89e4, 0, 0, 100620, 24262, [["furnace", 27]]],
+      [22e6, 22e6, 44e5, 11e5, 0, 0, 115680, 26792, [["furnace", 28]]],
+      [27e6, 27e6, 54e5, 13e5, 0, 0, 138840, 30470, [["furnace", 29]]]
+    ] },
+    sawmill: { start: 0, rows: [
+      [0, 30, 0, 0, 0, 0, 2, 40, [["furnace", 0]]],
+      [0, 45, 0, 0, 0, 0, 3, 76, [["furnace", 1]]],
+      [0, 200, 0, 0, 0, 0, 10, 130, [["furnace", 2]]],
+      [0, 450, 90, 0, 0, 0, 35, 202, [["furnace", 3]]],
+      [0, 1900, 380, 0, 0, 0, 70, 310, [["furnace", 4]]],
+      [0, 4800, 960, 240, 0, 0, 140, 472, [["furnace", 5]]],
+      [0, 17e3, 3400, 865, 0, 0, 285, 706, [["furnace", 6]]],
+      [0, 31e3, 6300, 1500, 0, 0, 430, 940, [["furnace", 7]]],
+      [0, 65e3, 13e3, 3200, 0, 0, 630, 1174, [["furnace", 8]]],
+      [0, 11e4, 23e3, 5700, 0, 0, 840, 1514, [["furnace", 9]]],
+      [11e4, 11e4, 23e3, 5900, 0, 0, 1080, 1854, [["furnace", 10]]],
+      [15e4, 15e4, 3e4, 7500, 0, 0, 1290, 2194, [["furnace", 11]]],
+      [21e4, 21e4, 42e3, 1e4, 0, 0, 1560, 2768, [["furnace", 12]]],
+      [28e4, 28e4, 56e3, 14e3, 0, 0, 2010, 3342, [["furnace", 13]]],
+      [41e4, 41e4, 83e3, 2e4, 0, 0, 2580, 3916, [["furnace", 14]]],
+      [53e4, 53e4, 1e5, 26e3, 0, 0, 4380, 4724, [["furnace", 15]]],
+      [83e4, 83e4, 16e4, 41e3, 0, 0, 5250, 5532, [["furnace", 16]]],
+      [11e5, 11e5, 22e4, 56e3, 0, 0, 6300, 6340, [["furnace", 17]]],
+      [14e5, 14e5, 28e4, 7e4, 0, 0, 9480, 7488, [["furnace", 18]]],
+      [19e5, 19e5, 3e5, 96e3, 0, 0, 11850, 8636, [["furnace", 19]]],
+      [24e5, 24e5, 49e4, 12e4, 0, 0, 15390, 9784, [["furnace", 20]]],
+      [32e5, 32e5, 64e4, 16e4, 0, 0, 23100, 11506, [["furnace", 21]]],
+      [4e6, 4e6, 8e5, 2e5, 0, 0, 32340, 13228, [["furnace", 22]]],
+      [54e5, 54e5, 1e6, 27e4, 0, 0, 45270, 14950, [["furnace", 23]]],
+      [73e5, 73e5, 14e5, 36e4, 0, 0, 63390, 16672, [["furnace", 24]]],
+      [94e5, 94e5, 18e5, 47e4, 0, 0, 72900, 19202, [["furnace", 25]]],
+      [13e6, 13e6, 26e5, 67e4, 0, 0, 87480, 21732, [["furnace", 26]]],
+      [17e6, 17e6, 35e5, 89e4, 0, 0, 100620, 24262, [["furnace", 27]]],
+      [22e6, 22e6, 44e5, 11e5, 0, 0, 115680, 26792, [["furnace", 28]]],
+      [27e6, 27e6, 54e5, 13e5, 0, 0, 138840, 30470, [["furnace", 29]]]
+    ] },
+    coal: { start: 0, rows: [
+      [0, 30, 0, 0, 0, 0, 2, 40, [["furnace", 2]]],
+      [0, 45, 0, 0, 0, 0, 3, 76, [["furnace", 2]]],
+      [0, 200, 0, 0, 0, 0, 10, 130, [["furnace", 2]]],
+      [0, 450, 90, 0, 0, 0, 35, 202, [["furnace", 3]]],
+      [0, 1900, 380, 0, 0, 0, 70, 310, [["furnace", 4]]],
+      [0, 4800, 960, 240, 0, 0, 140, 472, [["furnace", 5]]],
+      [0, 17e3, 3400, 865, 0, 0, 285, 706, [["furnace", 6]]],
+      [0, 31e3, 6300, 1500, 0, 0, 430, 940, [["furnace", 7]]],
+      [0, 65e3, 13e3, 3200, 0, 0, 630, 1174, [["furnace", 8]]],
+      [0, 11e4, 23e3, 5700, 0, 0, 840, 1514, [["furnace", 9]]],
+      [11e4, 11e4, 23e3, 5900, 0, 0, 1080, 1854, [["furnace", 10]]],
+      [15e4, 15e4, 3e4, 7500, 0, 0, 1290, 2194, [["furnace", 11]]],
+      [21e4, 21e4, 42e3, 1e4, 0, 0, 1560, 2768, [["furnace", 12]]],
+      [28e4, 28e4, 56e3, 14e3, 0, 0, 2010, 3342, [["furnace", 13]]],
+      [41e4, 41e4, 83e3, 2e4, 0, 0, 2580, 3916, [["furnace", 14]]],
+      [53e4, 53e4, 1e5, 26e3, 0, 0, 4380, 4724, [["furnace", 15]]],
+      [83e4, 83e4, 16e4, 41e3, 0, 0, 5250, 5532, [["furnace", 16]]],
+      [11e5, 11e5, 22e4, 56e3, 0, 0, 6300, 6340, [["furnace", 17]]],
+      [14e5, 14e5, 28e4, 7e4, 0, 0, 9480, 7488, [["furnace", 18]]],
+      [19e5, 19e5, 3e5, 96e3, 0, 0, 11850, 8636, [["furnace", 19]]],
+      [24e5, 24e5, 49e4, 12e4, 0, 0, 15390, 9784, [["furnace", 20]]],
+      [32e5, 32e5, 64e4, 16e4, 0, 0, 23100, 11506, [["furnace", 21]]],
+      [4e6, 4e6, 8e5, 2e5, 0, 0, 32340, 13228, [["furnace", 22]]],
+      [54e5, 54e5, 1e6, 27e4, 0, 0, 45270, 14950, [["furnace", 23]]],
+      [73e5, 73e5, 14e5, 36e4, 0, 0, 63390, 16672, [["furnace", 24]]],
+      [94e5, 94e5, 18e5, 47e4, 0, 0, 72900, 19202, [["furnace", 25]]],
+      [13e6, 13e6, 26e5, 67e4, 0, 0, 87480, 21732, [["furnace", 26]]],
+      [17e6, 17e6, 35e5, 89e4, 0, 0, 100620, 24262, [["furnace", 27]]],
+      [22e6, 22e6, 44e5, 11e5, 0, 0, 115680, 26792, [["furnace", 28]]],
+      [27e6, 27e6, 54e5, 13e5, 0, 0, 138840, 30470, [["furnace", 29]]]
+    ] },
+    iron: { start: 0, rows: [
+      [0, 30, 0, 0, 0, 0, 2, 40, [["furnace", 4]]],
+      [0, 45, 0, 0, 0, 0, 3, 76, [["furnace", 4]]],
+      [0, 200, 0, 0, 0, 0, 10, 130, [["furnace", 4]]],
+      [0, 450, 90, 0, 0, 0, 35, 202, [["furnace", 4]]],
+      [0, 1900, 380, 0, 0, 0, 70, 310, [["furnace", 4]]],
+      [0, 4800, 960, 240, 0, 0, 140, 472, [["furnace", 5]]],
+      [0, 17e3, 3400, 865, 0, 0, 285, 706, [["furnace", 6]]],
+      [0, 31e3, 6300, 1500, 0, 0, 430, 940, [["furnace", 7]]],
+      [0, 65e3, 13e3, 3200, 0, 0, 630, 1174, [["furnace", 8]]],
+      [0, 11e4, 23e3, 5700, 0, 0, 840, 1514, [["furnace", 9]]],
+      [11e4, 11e4, 23e3, 5900, 0, 0, 1080, 1854, [["furnace", 10]]],
+      [15e4, 15e4, 3e4, 7500, 0, 0, 1290, 2194, [["furnace", 11]]],
+      [21e4, 21e4, 42e3, 1e4, 0, 0, 1560, 2768, [["furnace", 12]]],
+      [28e4, 28e4, 56e3, 14e3, 0, 0, 2010, 3342, [["furnace", 13]]],
+      [41e4, 41e4, 83e3, 2e4, 0, 0, 2580, 3916, [["furnace", 14]]],
+      [53e4, 53e4, 1e5, 26e3, 0, 0, 4380, 4724, [["furnace", 15]]],
+      [83e4, 83e4, 16e4, 41e3, 0, 0, 5250, 5532, [["furnace", 16]]],
+      [11e5, 11e5, 22e4, 56e3, 0, 0, 6300, 6340, [["furnace", 17]]],
+      [14e5, 14e5, 28e4, 7e4, 0, 0, 9480, 7488, [["furnace", 18]]],
+      [19e5, 19e5, 3e5, 96e3, 0, 0, 11850, 8636, [["furnace", 19]]],
+      [24e5, 24e5, 49e4, 12e4, 0, 0, 15390, 9784, [["furnace", 20]]],
+      [32e5, 32e5, 64e4, 16e4, 0, 0, 23100, 11506, [["furnace", 21]]],
+      [4e6, 4e6, 8e5, 2e5, 0, 0, 32340, 13228, [["furnace", 22]]],
+      [54e5, 54e5, 1e6, 27e4, 0, 0, 45270, 14950, [["furnace", 23]]],
+      [73e5, 73e5, 14e5, 36e4, 0, 0, 63390, 16672, [["furnace", 24]]],
+      [94e5, 94e5, 18e5, 47e4, 0, 0, 72900, 19202, [["furnace", 25]]],
+      [13e6, 13e6, 26e5, 67e4, 0, 0, 87480, 21732, [["furnace", 26]]],
+      [17e6, 17e6, 35e5, 89e4, 0, 0, 100620, 24262, [["furnace", 27]]],
+      [22e6, 22e6, 44e5, 11e5, 0, 0, 115680, 26792, [["furnace", 28]]],
+      [27e6, 27e6, 54e5, 13e5, 0, 0, 138840, 30470, [["furnace", 29]]]
+    ] },
+    academy: { start: 34, rows: [
+      [0, 0, 0, 0, 0, 0, 2, 217260, [["furnace", 34]]],
+      [36e6, 36e6, 72e5, 18e5, 71, 0, 155520, 224148, [["furnace", 39]]],
+      [36e6, 36e6, 72e5, 18e5, 71, 0, 155520, 231036, [["furnace", 39]]],
+      [36e6, 36e6, 72e5, 18e5, 71, 0, 155520, 237924, [["furnace", 39]]],
+      [36e6, 36e6, 72e5, 18e5, 71, 0, 155520, 244812, [["furnace", 39]]],
+      [36e6, 36e6, 72e5, 18e5, 71, 0, 155520, 251700, [["furnace", 39]]],
+      [39e6, 39e6, 79e5, 19e5, 107, 0, 190080, 258588, [["furnace", 44]]],
+      [39e6, 39e6, 79e5, 19e5, 107, 0, 190080, 265476, [["furnace", 44]]],
+      [39e6, 39e6, 79e5, 19e5, 107, 0, 190080, 272364, [["furnace", 44]]],
+      [39e6, 39e6, 79e5, 19e5, 107, 0, 190080, 279252, [["furnace", 44]]],
+      [39e6, 39e6, 79e5, 19e5, 107, 0, 190080, 286140, [["furnace", 44]]],
+      [41e6, 41e6, 82e5, 2e6, 126, 0, 206160, 293724, [["furnace", 49]]],
+      [41e6, 41e6, 82e5, 2e6, 126, 0, 206160, 301308, [["furnace", 49]]],
+      [41e6, 41e6, 82e5, 2e6, 126, 0, 206160, 308892, [["furnace", 49]]],
+      [41e6, 41e6, 82e5, 2e6, 126, 0, 206160, 316476, [["furnace", 49]]],
+      [41e6, 41e6, 82e5, 2e6, 126, 0, 206160, 324060, [["furnace", 49]]],
+      [42e6, 42e6, 82e5, 21e5, 150, 0, 241920, 331644, [["furnace", 54]]],
+      [42e6, 42e6, 82e5, 21e5, 150, 0, 241920, 339228, [["furnace", 54]]],
+      [42e6, 42e6, 82e5, 21e5, 150, 0, 241920, 346812, [["furnace", 54]]],
+      [42e6, 42e6, 82e5, 21e5, 150, 0, 241920, 354396, [["furnace", 54]]],
+      [42e6, 42e6, 82e5, 21e5, 150, 0, 241920, 361980, [["furnace", 54]]],
+      [48e6, 48e6, 96e5, 24e5, 90, 4, 259200, 370092, [["furnace", 59]]],
+      [48e6, 48e6, 96e5, 24e5, 90, 4, 259200, 378204, [["furnace", 59]]],
+      [48e6, 48e6, 96e5, 24e5, 90, 4, 259200, 386316, [["furnace", 59]]],
+      [48e6, 48e6, 96e5, 24e5, 90, 4, 259200, 394428, [["furnace", 59]]],
+      [48e6, 48e6, 96e5, 24e5, 45, 9, 259200, 402540, [["furnace", 59]]],
+      [54e6, 54e6, 1e7, 27e5, 108, 6, 310080, 410652, [["furnace", 64]]],
+      [54e6, 54e6, 1e7, 27e5, 108, 6, 310080, 418764, [["furnace", 64]]],
+      [54e6, 54e6, 1e7, 27e5, 108, 6, 310080, 426876, [["furnace", 64]]],
+      [54e6, 54e6, 1e7, 27e5, 108, 6, 310080, 434988, [["furnace", 64]]],
+      [54e6, 54e6, 1e7, 27e5, 54, 13, 310080, 443100, [["furnace", 64]]],
+      [66e6, 66e6, 13e6, 33e5, 108, 9, 345600, 451212, [["furnace", 69]]],
+      [66e6, 66e6, 13e6, 33e5, 108, 9, 345600, 459324, [["furnace", 69]]],
+      [66e6, 66e6, 13e6, 33e5, 108, 9, 345600, 467436, [["furnace", 69]]],
+      [66e6, 66e6, 13e6, 33e5, 108, 9, 345600, 475548, [["furnace", 69]]],
+      [66e6, 66e6, 13e6, 33e5, 54, 19, 345600, 483660, [["furnace", 69]]],
+      [72e6, 72e6, 14e6, 36e5, 126, 13, 224640, 492348, [["furnace", 74]]],
+      [72e6, 72e6, 14e6, 36e5, 126, 13, 224640, 501036, [["furnace", 74]]],
+      [72e6, 72e6, 14e6, 36e5, 126, 13, 224640, 509724, [["furnace", 74]]],
+      [72e6, 72e6, 14e6, 36e5, 126, 13, 224640, 518412, [["furnace", 74]]],
+      [72e6, 72e6, 14e6, 36e5, 63, 27, 224640, 527100, [["furnace", 74]]],
+      [84e6, 84e6, 16e6, 72e5, 157, 31, 345600, 535788, [["furnace", 79]]],
+      [84e6, 84e6, 16e6, 72e5, 157, 31, 345600, 544476, [["furnace", 79]]],
+      [84e6, 84e6, 16e6, 72e5, 157, 31, 345600, 553164, [["furnace", 79]]],
+      [84e6, 84e6, 16e6, 72e5, 157, 31, 345600, 561852, [["furnace", 79]]],
+      [84e6, 84e6, 16e6, 72e5, 78, 63, 345600, 570540, [["furnace", 79]]]
+    ] },
+    barricade: { start: 0, rows: [
+      [0, 0, 0, 0, 0, 0, 0, 400, []],
+      [5300, 1e3, 0, 0, 0, 0, 10, 3100, [["furnace", 6]]],
+      [88e3, 17e3, 4400, 0, 0, 0, 1290, 9400, [["furnace", 9]]],
+      [42e4, 42e4, 84e3, 21e3, 0, 0, 3870, 21940, [["furnace", 12]]],
+      [14e5, 14e5, 29e4, 74e3, 0, 0, 13140, 47240, [["furnace", 15]]],
+      [53e5, 53e5, 1e6, 26e4, 0, 0, 35550, 86360, [["furnace", 19]]],
+      [15e6, 15e6, 3e6, 75e4, 0, 0, 137040, 149500, [["furnace", 23]]],
+      [37e6, 37e6, 74e5, 18e5, 0, 0, 262500, 217320, [["furnace", 26]]],
+      [61e6, 61e6, 12e6, 3e6, 0, 0, 346760, 267920, [["furnace", 28]]],
+      [75e6, 75e6, 15e6, 37e5, 0, 0, 427440, 304700, [["furnace", 29]]]
+    ] }
+  };
+  var BUILDINGS = [
+    "furnace",
+    "embassy",
+    "infantry",
+    "lancer",
+    "marksman",
+    "command",
+    "infirmary",
+    "research",
+    "academy",
+    "storehouse",
+    "hunter",
+    "sawmill",
+    "coal",
+    "iron",
+    "barricade"
+  ];
+  var RES_KEYS = ["meat", "wood", "coal", "iron", "fc", "rfc"];
+  var ZERO = { meat: 0, wood: 0, coal: 0, iron: 0, fc: 0, rfc: 0 };
+  var NONE = -1;
+  var firstLevel = (b) => RAW[b].start;
+  var lastLevel = (b) => RAW[b].start + RAW[b].rows.length - 1;
+  var levelsOf = (b) => [NONE, ...RAW[b].rows.map((_, i) => RAW[b].start + i)];
+  function levelParts(i) {
+    var _a, _b;
+    const key = (_a = LEVEL_KEYS[i]) != null ? _a : "";
+    const m = key.match(/^(FC \d+|\d+)(?:-(\d))?$/);
+    return { main: (_b = m == null ? void 0 : m[1]) != null ? _b : key, sub: (m == null ? void 0 : m[2]) ? Number(m[2]) : 0 };
+  }
+  var row = (b, lv) => RAW[b].rows[lv - RAW[b].start];
+  var powerAt = (b, lv) => lv < RAW[b].start ? 0 : row(b, lv)[7];
+  function planCost(plans, prereqs) {
+    const planned = new Map(plans.map((p) => [p.b, p]));
+    const furnace = planned.get("furnace");
+    const base = furnace ? furnace.from : plans.length ? Math.min(...plans.map((p) => p.from)) : NONE;
+    const state = /* @__PURE__ */ new Map();
+    const busy = /* @__PURE__ */ new Set();
+    const steps = [];
+    const notes = /* @__PURE__ */ new Set();
+    const startOf = (b) => {
+      const p = planned.get(b);
+      if (p) return p.from;
+      if (base < firstLevel(b)) return NONE;
+      return Math.min(base, lastLevel(b));
+    };
+    const raise = (b, target, own) => {
+      var _a, _b;
+      let cur = (_a = state.get(b)) != null ? _a : startOf(b);
+      const goal = Math.min(target, lastLevel(b));
+      while (cur < goal) {
+        const next = cur < firstLevel(b) ? firstLevel(b) : cur + 1;
+        const tag = b + ":" + next;
+        if (busy.has(tag)) break;
+        busy.add(tag);
+        const r = row(b, next);
+        if (prereqs) {
+          for (const p2 of r[8]) {
+            if (typeof p2 === "string") notes.add(p2);
+            else raise(p2[0], p2[1], false);
+          }
+        }
+        const now = (_b = state.get(b)) != null ? _b : cur;
+        if (now >= next) {
+          cur = now;
+          continue;
+        }
+        const p = planned.get(b);
+        steps.push({
+          b,
+          lv: next,
+          res: { meat: r[0], wood: r[1], coal: r[2], iron: r[3], fc: r[4], rfc: r[5] },
+          sec: r[6],
+          power: Math.max(0, r[7] - powerAt(b, cur)),
+          auto: !own || !p || next > p.to
+        });
+        cur = next;
+        state.set(b, cur);
+      }
+      if (!state.has(b)) state.set(b, cur);
+    };
+    for (const p of [...plans].sort((x, y) => Number(y.b === "furnace") - Number(x.b === "furnace"))) raise(p.b, p.to, true);
+    const res = __spreadValues({}, ZERO);
+    let sec = 0;
+    let power = 0;
+    for (const st of steps) {
+      for (const k of RES_KEYS) res[k] += st.res[k];
+      sec += st.sec;
+      power += st.power;
+    }
+    return { res, sec, power, steps, notes: [...notes] };
+  }
+  return __toCommonJS(buildings_exports);
+})();
+</script>
+<script>/* calculator data: pets (generated from Masa-st-yedek kutuphane/veri/pets.ts) */
+var CALC_PETS = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // ../../../../../../home/user/Masa-st-yedek/kutuphane/veri/pets.ts
+  var pets_exports = {};
+  __export(pets_exports, {
+    PETS: () => PETS,
+    PET_TIERS: () => PET_TIERS,
+    REFINE_MAX: () => REFINE_MAX,
+    adAt: () => adAt,
+    advAt: () => advAt,
+    foodAt: () => foodAt,
+    isAfter: () => isAfter,
+    nextStep: () => nextStep,
+    norm: () => norm,
+    petCost: () => petCost,
+    reachable: () => reachable,
+    refineCost: () => refineCost,
+    tierOf: () => tierOf
+  });
+  var PET_TIERS = [
+    {
+      id: "common",
+      max: 50,
+      pets: ["Cave Hyena"],
+      ranges: [[150, 10, 235], [250, 15, 390], [410, 20, 600], [630, 30, 910], [950, 40, 1320]],
+      adv: [[15, 0, 0], [30, 0, 0], [45, 10, 0], [60, 20, 0], [90, 30, 10]],
+      refine: [1, 5, 20, 4]
+    },
+    {
+      id: "uncommon",
+      max: 60,
+      pets: ["Arctic Wolf", "Musk Ox"],
+      ranges: [[200, 20, 370], [400, 30, 680], [720, 40, 1100], [1160, 60, 1720], [1800, 80, 2540], [2640, 100, 3560]],
+      adv: [[20, 0, 0], [40, 0, 0], [60, 10, 0], [90, 20, 0], [130, 30, 10], [175, 50, 20]],
+      refine: [2, 8, 30, 5]
+    },
+    {
+      id: "rare",
+      max: 70,
+      pets: ["Giant Tapir", "Titan Roc"],
+      // derived as Epic x 0.75 (also Uncommon x 1.5), which gives each 10-level sum of the chart; wostools' per-level
+      // table later confirmed every number (2026-10-24)
+      ranges: [[300, 30, 555], [600, 45, 1020], [1080, 60, 1650], [1740, 90, 2580], [2700, 120, 3810], [3960, 150, 5340], [5520, 180, 7140]],
+      adv: [[25, 0, 0], [50, 0, 0], [75, 10, 0], [100, 20, 0], [155, 30, 10], [200, 50, 20], [255, 80, 40]],
+      refine: [3, 12, 40, 7]
+    },
+    {
+      id: "epic",
+      max: 80,
+      pets: ["Giant Elk", "Snow Leopard"],
+      ranges: [[400, 40, 740], [800, 60, 1360], [1440, 80, 2200], [2320, 120, 3440], [3600, 160, 5080], [5280, 200, 7120], [7360, 240, 9520], [9760, 240, 12e3]],
+      adv: [[30, 0, 0], [60, 0, 0], [95, 10, 0], [125, 20, 0], [190, 30, 10], [250, 50, 20], [310, 80, 40], [380, 100, 60]],
+      refine: [4, 15, 50, 8]
+    },
+    {
+      id: "mythic",
+      max: 100,
+      pets: ["Cave Lion", "Snow Ape", "Iron Rhino", "Saber-Tooth Tiger", "Mammoth", "Frost Gorilla", "Frostscale Chameleon"],
+      ranges: [[500, 50, 925], [1e3, 75, 1700], [1800, 100, 2750], [2900, 150, 4300], [4500, 200, 6350], [6600, 250, 8900], [9200, 300, 11900], [12200, 300, 15e3], [15400, 400, 19e3], [19400, 400, 23100]],
+      adv: [[35, 0, 0], [70, 0, 0], [110, 15, 0], [145, 35, 0], [220, 50, 10], [290, 65, 20], [365, 85, 40], [440, 100, 60], [585, 115, 80], [730, 135, 100]],
+      refine: [5, 20, 60, 10]
+    }
+  ];
+  var PETS = PET_TIERS.flatMap((t) => t.pets.map((name) => ({ name, tier: t })));
+  var tierOf = (pet) => {
+    var _a, _b;
+    return (_b = (_a = PETS.find((p) => p.name === pet)) == null ? void 0 : _a.tier) != null ? _b : PET_TIERS[0];
+  };
+  function foodAt(tier, level) {
+    if (level < 2 || level > tier.max) return 0;
+    const r = Math.floor((level - 1) / 10);
+    const [first, step, last] = tier.ranges[r];
+    if (level % 10 === 0) return last;
+    const start = r === 0 ? 2 : r * 10 + 1;
+    return first + step * (level - start);
+  }
+  function advAt(tier, level) {
+    var _a, _b, _c;
+    const a = level % 10 === 0 && level <= tier.max ? tier.adv[level / 10 - 1] : void 0;
+    return { food: 0, manual: (_a = a == null ? void 0 : a[0]) != null ? _a : 0, potion: (_b = a == null ? void 0 : a[1]) != null ? _b : 0, serum: (_c = a == null ? void 0 : a[2]) != null ? _c : 0 };
+  }
+  var norm = (tier, s) => {
+    const level = Math.min(Math.max(Math.round(s.level) || 1, 1), tier.max);
+    return { level, adv: level % 10 === 0 && s.adv };
+  };
+  var rank = (s) => s.level * 2 + (s.adv ? 1 : 0);
+  var isAfter = (a, b) => rank(a) > rank(b);
+  function* steps(tier, from) {
+    let s = norm(tier, from);
+    while (true) {
+      if (s.level % 10 === 0 && !s.adv) {
+        s = { level: s.level, adv: true };
+        yield { to: s, cost: advAt(tier, s.level) };
+      } else if (s.level < tier.max) {
+        s = { level: s.level + 1, adv: false };
+        yield { to: s, cost: { food: foodAt(tier, s.level), manual: 0, potion: 0, serum: 0 } };
+      } else return;
+    }
+  }
+  var ZERO = { food: 0, manual: 0, potion: 0, serum: 0 };
+  var add = (a, b) => ({ food: a.food + b.food, manual: a.manual + b.manual, potion: a.potion + b.potion, serum: a.serum + b.serum });
+  function petCost(tier, from, to) {
+    const a = norm(tier, from);
+    const b = norm(tier, to);
+    let total = ZERO;
+    const rows = [];
+    if (!isAfter(b, a)) return { total, rows };
+    for (const st of steps(tier, a)) {
+      total = add(total, st.cost);
+      if (st.cost.food) {
+        const last = rows[rows.length - 1];
+        const r = Math.floor((st.to.level - 1) / 10);
+        if (last && !last.adv && Math.floor((last.to - 1) / 10) === r) {
+          last.to = st.to.level;
+          last.food += st.cost.food;
+        } else rows.push({ from: st.to.level - 1, to: st.to.level, food: st.cost.food, adv: null });
+      } else {
+        const last = rows[rows.length - 1];
+        if (last && last.to === st.to.level && !last.adv) last.adv = st.cost;
+        else rows.push({ from: st.to.level, to: st.to.level, food: 0, adv: st.cost });
+      }
+      if (!isAfter(b, st.to)) break;
+    }
+    return { total, rows };
+  }
+  function nextStep(tier, s) {
+    for (const st of steps(tier, s)) return st;
+    return null;
+  }
+  function reachable(tier, from, owned) {
+    let s = norm(tier, from);
+    let left = owned;
+    for (const st of steps(tier, s)) {
+      const next = add(left, { food: -st.cost.food, manual: -st.cost.manual, potion: -st.cost.potion, serum: -st.cost.serum });
+      if (next.food < 0 || next.manual < 0 || next.potion < 0 || next.serum < 0) break;
+      left = next;
+      s = st.to;
+    }
+    return s;
+  }
+  function fromPoints(start, end) {
+    const lv = [];
+    end.forEach((e, k) => {
+      const a = k === 0 ? 1 : k * 10;
+      const b = (k + 1) * 10;
+      for (let level = k * 10 + 1; level <= b; level++) {
+        lv.push(level === b ? e : Math.round((start[k] + (level - a) / (b - a) * (e - start[k])) * 100) / 100);
+      }
+    });
+    return { lv, after: start.slice(1) };
+  }
+  var AD = {
+    rare: fromPoints([0.11, 1.92, 3.84, 5.95, 8.08, 10.41, 12.74, 15.08], [1.08, 2.99, 4.91, 7.03, 9.16, 11.49, 13.82]),
+    common: {
+      lv: [
+        0.05,
+        0.1,
+        0.15,
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5,
+        0.97,
+        1.02,
+        1.07,
+        1.12,
+        1.17,
+        1.22,
+        1.27,
+        1.32,
+        1.37,
+        1.42,
+        1.9,
+        1.95,
+        2,
+        2.05,
+        2.1,
+        2.15,
+        2.2,
+        2.25,
+        2.3,
+        2.35,
+        2.92,
+        2.97,
+        3.02,
+        3.07,
+        3.12,
+        3.17,
+        3.22,
+        3.27,
+        3.32,
+        3.37,
+        3.95,
+        4,
+        4.05,
+        4.1,
+        4.15,
+        4.2,
+        4.25,
+        4.3,
+        4.35,
+        4.4
+      ],
+      after: [0.92, 1.85, 2.87, 3.9, 5.02]
+    },
+    uncommon: {
+      lv: [
+        0.08,
+        0.17,
+        0.25,
+        0.34,
+        0.42,
+        0.5,
+        0.59,
+        0.67,
+        0.75,
+        0.84,
+        1.59,
+        1.68,
+        1.76,
+        1.84,
+        1.93,
+        2.01,
+        2.09,
+        2.18,
+        2.26,
+        2.35,
+        3.1,
+        3.18,
+        3.27,
+        3.35,
+        3.43,
+        3.52,
+        3.6,
+        3.69,
+        3.77,
+        3.85,
+        4.78,
+        4.86,
+        4.95,
+        5.03,
+        5.11,
+        5.2,
+        5.28,
+        5.36,
+        5.45,
+        5.53,
+        6.46,
+        6.54,
+        6.62,
+        6.71,
+        6.79,
+        6.87,
+        6.96,
+        7.04,
+        7.13,
+        7.21,
+        8.29,
+        8.38,
+        8.46,
+        8.55,
+        8.63,
+        8.71,
+        8.8,
+        8.88,
+        8.96,
+        9.05
+      ],
+      after: [1.51, 3.02, 4.69, 6.37, 8.21, 10.06]
+    },
+    epic: {
+      lv: [
+        0.14,
+        0.27,
+        0.41,
+        0.54,
+        0.68,
+        0.82,
+        0.95,
+        1.09,
+        1.23,
+        1.36,
+        2.51,
+        2.64,
+        2.78,
+        2.92,
+        3.05,
+        3.19,
+        3.32,
+        3.46,
+        3.6,
+        3.73,
+        4.89,
+        5.03,
+        5.16,
+        5.3,
+        5.43,
+        5.57,
+        5.71,
+        5.84,
+        5.98,
+        6.12,
+        7.51,
+        7.65,
+        7.78,
+        7.92,
+        8.06,
+        8.19,
+        8.33,
+        8.46,
+        8.6,
+        8.74,
+        10.14,
+        10.28,
+        10.42,
+        10.55,
+        10.69,
+        10.82,
+        10.96,
+        11.1,
+        11.23,
+        11.37,
+        13.02,
+        13.16,
+        13.3,
+        13.43,
+        13.57,
+        13.71,
+        13.84,
+        13.98,
+        14.11,
+        14.25,
+        15.91,
+        16.04,
+        16.18,
+        16.32,
+        16.45,
+        16.59,
+        16.73,
+        16.86,
+        17,
+        17.13,
+        18.79,
+        18.92,
+        19.06,
+        19.2,
+        19.33,
+        19.47,
+        19.61,
+        19.74,
+        19.88,
+        20.01
+      ],
+      after: [2.37, 4.75, 7.38, 10.01, 12.89, 15.77, 18.65, 21.78]
+    },
+    mythic: {
+      lv: [
+        0.17,
+        0.34,
+        0.5,
+        0.67,
+        0.84,
+        1.01,
+        1.17,
+        1.34,
+        1.51,
+        1.68,
+        3.02,
+        3.19,
+        3.36,
+        3.53,
+        3.69,
+        3.86,
+        4.03,
+        4.2,
+        4.36,
+        4.53,
+        5.87,
+        6.04,
+        6.2,
+        6.37,
+        6.54,
+        6.71,
+        6.88,
+        7.04,
+        7.21,
+        7.38,
+        9.02,
+        9.18,
+        9.35,
+        9.52,
+        9.69,
+        9.85,
+        10.02,
+        10.19,
+        10.36,
+        10.52,
+        12.16,
+        12.33,
+        12.5,
+        12.66,
+        12.83,
+        13,
+        13.17,
+        13.33,
+        13.5,
+        13.67,
+        15.61,
+        15.78,
+        15.94,
+        16.11,
+        16.28,
+        16.45,
+        16.61,
+        16.78,
+        16.95,
+        17.12,
+        19.04,
+        19.21,
+        19.38,
+        19.55,
+        19.71,
+        19.88,
+        20.05,
+        20.22,
+        20.38,
+        20.55,
+        22.49,
+        22.66,
+        22.82,
+        22.99,
+        23.16,
+        23.33,
+        23.5,
+        23.66,
+        23.83,
+        24,
+        26.22,
+        26.38,
+        26.55,
+        26.72,
+        26.89,
+        27.05,
+        27.22,
+        27.39,
+        27.56,
+        27.72,
+        29.95,
+        30.12,
+        30.29,
+        30.45,
+        30.62,
+        30.79,
+        30.96,
+        31.12,
+        31.29,
+        31.46
+      ],
+      after: [2.86, 5.7, 8.85, 11.99, 15.44, 18.88, 22.32, 26.05, 29.78, 33.52]
+    }
+  };
+  function adAt(tier, s) {
+    var _a, _b;
+    const t = AD[tier.id];
+    if (s.adv && s.level % 10 === 0) return (_a = t.after[s.level / 10 - 1]) != null ? _a : 0;
+    return (_b = t.lv[s.level - 1]) != null ? _b : 0;
+  }
+  var REFINE_MAX = 4;
+  function refineCost(tier, from, to) {
+    let common = 0;
+    let advanced = 0;
+    for (let g = Math.max(0, from); g < Math.min(to, REFINE_MAX); g++) {
+      if (g === REFINE_MAX - 1) advanced += tier.refine[g];
+      else common += tier.refine[g];
+    }
+    return { common, advanced };
+  }
+  return __toCommonJS(pets_exports);
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -893,6 +2429,7 @@ var MOD_COLORS = {
   warteam:   {grad:'linear-gradient(90deg,#8c4b4b,#c4756a)', icon:'linear-gradient(135deg,rgba(140,75,75,.3),rgba(196,117,106,.2))', text:'#c4756a'},
   rallytimer:{grad:'linear-gradient(90deg,#6b7a8f,#9fc7eb)', icon:'linear-gradient(135deg,rgba(107,122,143,.3),rgba(159,199,235,.2))', text:'#d8c48a'},
   beartrap:  {grad:'linear-gradient(90deg,#4f7489,#7fb0c9)', icon:'linear-gradient(135deg,rgba(79,116,137,.3),rgba(127,176,201,.2))', text:'#7fb0c9'},
+  calculators:{grad:'linear-gradient(90deg,#8a7a52,#c9a45a)', icon:'linear-gradient(135deg,rgba(138,122,82,.3),rgba(201,164,90,.2))', text:'#c9a45a'},
   svslog:    {grad:'linear-gradient(90deg,#6f7d48,#a9b877)', icon:'linear-gradient(135deg,rgba(111,125,72,.3),rgba(169,184,119,.2))', text:'#a9b877'},
 };
 
@@ -906,6 +2443,7 @@ var ICONS = {
   rallytimer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/>',
   beartrap:'<circle cx="5.5" cy="10" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 12c-3 0-6 3.5-6 6.2C6 20 7.4 21 9 21c1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-1 3-2.8C18 15.5 15 12 12 12z"/>',
   svslog:'<path d="M2 21h20"/><path d="M9 21v-9h6v9"/><path d="M3 21v-5h6M15 21v-7h6v7"/><path d="M12 3l1.1 2.2 2.4.4-1.7 1.7.4 2.4L12 8.6l-2.2 1.1.4-2.4-1.7-1.7 2.4-.4z"/>',
+  calculators:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/>',
   rules:'<path d="M8 21h11a2 2 0 002-2v-1H10v1a2 2 0 01-4 0V5a2 2 0 00-2-2h12a2 2 0 012 2v13"/><path d="M10 8h5M10 12h5"/>',
   library:'<path d="M2 4h6a4 4 0 014 4v13a3 3 0 00-3-3H2z"/><path d="M22 4h-6a4 4 0 00-4 4v13a3 3 0 013-3h7z"/>',
   adminpanel:'<path d="M2 10l10-7 10 7z"/><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/>',
@@ -1253,14 +2791,14 @@ var _lastView=null;
 // Phones discard a backgrounded PWA and reload it on return. Remember the
 // current screen so init() can put the user back where they were.
 var VIEW_KEY='s3044-view', VIEW_MAX_AGE=12*3600*1000;
-var VIEW_MODULES=['transfer','crazyjoe','warteam','rallytimer','beartrap','svslog','rules','library','adminpanel'];
+var VIEW_MODULES=['transfer','crazyjoe','warteam','rallytimer','beartrap','svslog','rules','library','calculators','adminpanel'];
 function saveViewState(y){
   if(!SESSION||SESSION.pending||SESSION.needsProfile) return;
   try{
     localStorage.setItem(VIEW_KEY,JSON.stringify({
       name:SESSION.name, t:Date.now(), y:Math.round(y==null?window.scrollY:y),
       MODULE:MODULE, ADMIN_TAB:ADMIN_TAB, PROFILE_OPEN:PROFILE_OPEN,
-      TR_TAB:TR_TAB, CJ_TAB:CJ_TAB, WAR_TAB:WAR_TAB, RULES_TAB:RULES_TAB,
+      TR_TAB:TR_TAB, CJ_TAB:CJ_TAB, WAR_TAB:WAR_TAB, RULES_TAB:RULES_TAB, CALC_TAB:CALC_TAB,
       rules:RULES_SELECTED&&RULES_SELECTED.id, lib:LIBRARY_SELECTED&&LIBRARY_SELECTED.id
     }));
   }catch(e){}
@@ -1273,7 +2811,7 @@ function restoreViewState(){
   if(v.MODULE&&VIEW_MODULES.indexOf(v.MODULE)<0) return null;
   MODULE=v.MODULE||null; PROFILE_OPEN=!MODULE&&!!v.PROFILE_OPEN;
   ADMIN_TAB=MODULE==='adminpanel'?(v.ADMIN_TAB||null):null;
-  ['TR_TAB','CJ_TAB','WAR_TAB','RULES_TAB'].forEach(function(k){
+  ['TR_TAB','CJ_TAB','WAR_TAB','RULES_TAB','CALC_TAB'].forEach(function(k){
     if(typeof v[k]==='string') window[k]=v[k];
   });
   if(MODULE==='rules'&&v.rules!=null) RULES_SELECTED=RULES_TOPICS.find(function(x){ return x.id===v.rules; })||null;
@@ -1443,6 +2981,7 @@ function renderView(){
   if(MODULE==='svslog')    renderSvsLogApp(app);
   if(MODULE==='rules')     renderRulesApp(app);
   if(MODULE==='library')   renderLibraryApp(app);
+  if(MODULE==='calculators') renderCalculatorsApp(app);
   if(MODULE==='adminpanel') renderAdminPanel(app);
   // Modules still emit their tab bar last; show it as a segmented control
   // under the large title. Moving the node keeps its click handlers.
@@ -1560,6 +3099,7 @@ function renderHome(app){
       '<div class="home-mods">'+
         '<section><div class="glabel">Events</div><div class="group">'+rows('Events')+'</div></section>'+
         '<section><div class="glabel">State</div><div class="group">'+rows('State')+'</div></section>'+
+        '<section><div class="glabel">Tools</div><div class="group">'+rows('Tools')+'</div></section>'+
       '</div>'+
       '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>'+
     '</div>'+
@@ -1595,7 +3135,9 @@ function homeModules(){
     {id:'goRules',mod:'rules',group:'State',key:'rules',color:MOD_COLORS.rules.text,title:'State Rules',short:'State Rules',sub:'State rules & regulations',
       go:open('rules',function(){ RULES_TAB='board'; RULES_SELECTED=null; })},
     {id:'goLibrary',mod:'library',group:'State',key:'library',color:MOD_COLORS.library.text,title:'Library',short:'Library',sub:'Announcements & knowledge archive',
-      go:open('library',function(){ LIBRARY_SELECTED=null; LIBRARY_EDIT=undefined; })}
+      go:open('library',function(){ LIBRARY_SELECTED=null; LIBRARY_EDIT=undefined; })},
+    {id:'goCalc',mod:'calculators',group:'Tools',key:'calculators',color:MOD_COLORS.calculators.text,title:'Calculators',short:'Calculators',sub:'Building & pet upgrade costs',
+      go:open('calculators')}
   ].filter(Boolean);
 }
 function openAdminPanel(){ PROFILE_OPEN=false; MODULE='adminpanel'; ADMIN_TAB=null; render(); window.scrollTo(0,0); }
@@ -1635,7 +3177,7 @@ function renderRail(){
       new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</div></div></div>'+
     '<nav class="rail-nav" aria-label="Main">'+
       item('home','home','var(--ac)','Home',cur==='home')+
-      group('Events')+group('State')+
+      group('Events')+group('State')+group('Tools')+
     '</nav>'+
     '<div class="rail-foot">'+
       (isAdm?item('admin','adminpanel','#9fc7eb','Admin',cur==='adminpanel',pend?'<span class="row-badge">'+pend+'</span>':''):'')+
@@ -4209,6 +5751,386 @@ function renderRulesAdmin(el){
 }
 
 // ── LIBRARY ───────────────────────────────────────────────────
+// ── CALCULATORS ───────────────────────────────────────────
+// Buildings and Pets (step05, 16 Dec 2026). Game data and cost rules live in
+// CALC_BUILDINGS / CALC_PETS (the <script> blocks above this one), copied from
+// the old Library calculators. Inputs stay on this device only (localStorage):
+// nothing is sent to the server.
+var CALC_TAB='buildings';
+var CX_NF=new Intl.NumberFormat('en-US');
+var CX_CF=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1});
+function cxN(n){ return CX_NF.format(n); }
+function cxPct(n){ return n.toFixed(2)+'%'; }
+function cxLoad(key){ try{ return JSON.parse(localStorage.getItem(key)||'null'); }catch(e){ return null; } }
+function cxSave(key,v){ try{ localStorage.setItem(key,JSON.stringify(v)); }catch(e){} }
+
+function renderCalculatorsApp(app){
+  app.innerHTML=
+    buildModuleHeader('calculators','🧮','Calculators','Building & pet upgrade costs')+
+    '<div class="nav">'+
+      [['buildings','Buildings'],['pets','Pets']].map(function(t){
+        return '<button class="nav-btn'+(CALC_TAB===t[0]?' on':'')+'" data-cxtab="'+t[0]+'">'+t[1]+'</button>';
+      }).join('')+
+    '</div>'+
+    '<div class="content" id="cxContent"></div>'+
+    '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>';
+  document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
+  app.querySelectorAll('[data-cxtab]').forEach(function(b){
+    b.addEventListener('click',function(){ CALC_TAB=b.dataset.cxtab; render(); });
+  });
+  if(CALC_TAB==='pets') cxPetRender(); else cxBldRender();
+}
+
+// ── Buildings ─────────────────────────────────────────────
+var CX_BLD_KEY='s3044-calc-building';
+var CX_BLD_NAME={furnace:'Furnace',embassy:'Embassy',infantry:'Infantry Camp',lancer:'Lancer Camp',marksman:'Marksman Camp',
+  command:'Command Center',infirmary:'Infirmary',research:'Research Center',academy:'War Academy',storehouse:'Storehouse',
+  hunter:"Hunter's Hut",sawmill:'Sawmill',coal:'Coal Mine',iron:'Iron Mine',barricade:'Barricade'};
+var CX_BLD_RES={meat:'Meat',wood:'Wood',coal:'Coal',iron:'Iron',fc:'Fire Crystals',rfc:'Refined Fire Crystals'};
+var CX_BLD=null;
+function cxB(){ return CALC_BUILDINGS; }
+function cxLvOf(b,key){
+  var B=cxB(), i=B.LEVEL_KEYS.indexOf(key);
+  return i<B.firstLevel(b)?B.NONE:Math.min(i,B.lastLevel(b));
+}
+function cxKeyOf(lv){ return lv===cxB().NONE?'none':cxB().LEVEL_KEYS[lv]; }
+function cxBldLoad(){
+  var B=cxB(), fresh={plans:[{b:'furnace',from:'none',to:'none'}],prereqs:true,owned:Object.assign({},B.ZERO),pins:{}};
+  var v=cxLoad(CX_BLD_KEY);
+  if(!v) return fresh;
+  try{
+    var seen={};
+    var plans=(v.plans||[]).filter(function(p){
+      if(B.BUILDINGS.indexOf(p.b)<0||seen[p.b]) return false; seen[p.b]=1; return true;
+    }).map(function(p){
+      var from=cxLvOf(p.b,p.from);
+      return {b:p.b,from:cxKeyOf(from),to:cxKeyOf(Math.max(from,cxLvOf(p.b,p.to)))};
+    });
+    var pins={};
+    Object.keys(v.pins||{}).forEach(function(b){
+      if(B.BUILDINGS.indexOf(b)>=0&&typeof v.pins[b]==='string') pins[b]=cxKeyOf(cxLvOf(b,v.pins[b]));
+    });
+    return {plans:plans.length?plans:fresh.plans,prereqs:v.prereqs!==false,owned:Object.assign({},B.ZERO,v.owned||{}),pins:pins};
+  }catch(e){ return fresh; }
+}
+function cxStartAt(plans,b){
+  var B=cxB(), f=plans.find(function(p){ return p.b==='furnace'; });
+  var base=f?f.from:plans.length?Math.min.apply(null,plans.map(function(p){ return p.from; })):B.NONE;
+  return base<B.firstLevel(b)?B.NONE:Math.min(base,B.lastLevel(b));
+}
+function cxLvLabel(lv){
+  var B=cxB();
+  if(lv===B.NONE) return 'Not built';
+  var pp=B.levelParts(lv), name=pp.main.indexOf('FC')===0?pp.main:'Lv '+pp.main;
+  return pp.sub?name+' ('+pp.sub+'/4)':name;
+}
+function cxDuration(sec){
+  var min=sec/60, d=Math.floor(min/1440), h=Math.floor((min%1440)/60), m=Math.round(min%60);
+  var parts=[d&&cxN(d)+' d',h&&h+' h',!d&&m&&m+' min'].filter(Boolean);
+  return parts.join(' ')||(sec>0?'<1 min':'0 min');
+}
+function cxLvOptions(b,min,sel){
+  var B=cxB(), html=min===B.NONE?'<option value="none"'+(sel===B.NONE?' selected':'')+'>Not built</option>':'', grp=null;
+  B.levelsOf(b).filter(function(x){ return x>=min&&x!==B.NONE; }).forEach(function(lv){
+    var main=B.levelParts(lv).main, g;
+    if(main.indexOf('FC')===0) g=main;
+    else if(main==='30') g='Lv 30';
+    else { var n=Number(main), lo=n<=10?1:n<=20?11:21; g='Lv '+lo+'–'+(lo===21?29:lo+9); }
+    if(g!==grp){ html+=(grp?'</optgroup>':'')+'<optgroup label="'+g+'">'; grp=g; }
+    html+='<option value="'+cxKeyOf(lv)+'"'+(lv===sel?' selected':'')+'>'+cxLvLabel(lv)+'</option>';
+  });
+  return html+(grp?'</optgroup>':'');
+}
+function cxBldCalc(){
+  var B=cxB(), S=CX_BLD;
+  var plans=S.plans.map(function(p){ return {b:p.b,from:cxLvOf(p.b,p.from),to:cxLvOf(p.b,p.to)}; });
+  var listed=function(b){ return S.plans.some(function(p){ return p.b===b; }); };
+  var need={};
+  if(S.prereqs) B.planCost(plans,true).steps.forEach(function(st){
+    if(!listed(st.b)) need[st.b]=Math.max(need[st.b]==null?B.NONE:need[st.b],st.lv);
+  });
+  var autoRows=B.BUILDINGS.filter(function(b){ return need[b]!=null; }).map(function(b){
+    var pin=S.pins[b], from=pin===undefined?cxStartAt(plans,b):cxLvOf(b,pin);
+    return {b:b,from:from,to:Math.max(from,need[b])};
+  });
+  var total=B.planCost(plans.concat(autoRows),S.prereqs);
+  return {plans:plans,autoRows:autoRows,total:total};
+}
+function cxBldRender(){
+  var el=document.getElementById('cxContent'); if(!el) return;
+  var B=cxB();
+  if(!CX_BLD) CX_BLD=cxBldLoad();
+  var S=CX_BLD, r=cxBldCalc(), total=r.total;
+  var isAuto=function(b){ return r.autoRows.some(function(p){ return p.b===b; }); };
+  var beyond=function(p){
+    var m=B.NONE; total.steps.forEach(function(st){ if(st.b===p.b&&st.lv>p.to&&st.lv>m) m=st.lv; }); return m;
+  };
+  var unused=B.BUILDINGS.filter(function(b){ return !S.plans.some(function(p){ return p.b===b; }); });
+  var html='<div class="cx-cols"><div>';
+  r.plans.forEach(function(p){
+    var over=S.prereqs?beyond(p):B.NONE;
+    html+='<div class="card cx-card">'+
+      '<div class="cx-head"><div class="cx-title">'+CX_BLD_NAME[p.b]+'</div>'+
+        (r.plans.length>1?'<button class="cx-link" data-cxrm="'+p.b+'">Remove</button>':'')+'</div>'+
+      '<div class="cx-two">'+
+        '<div><label class="lbl">Now</label><select class="sel" data-cxfrom="'+p.b+'">'+cxLvOptions(p.b,B.NONE,p.from)+'</select></div>'+
+        '<div><label class="lbl">Target</label><select class="sel" data-cxto="'+p.b+'">'+cxLvOptions(p.b,p.from,p.to)+'</select></div>'+
+      '</div>'+
+      (over>p.to?'<div class="cx-note">Counted up to '+cxLvLabel(over)+' as a prerequisite</div>':'')+
+    '</div>';
+  });
+  r.autoRows.forEach(function(p){
+    html+='<div class="card cx-card cx-auto">'+
+      '<div class="cx-head"><div class="cx-title">'+CX_BLD_NAME[p.b]+' <span class="cx-tag">prerequisite</span></div></div>'+
+      '<div class="cx-two">'+
+        '<div><label class="lbl">Now</label><select class="sel" data-cxpin="'+p.b+'">'+cxLvOptions(p.b,B.NONE,p.from)+'</select></div>'+
+        '<div><label class="lbl">Target</label><div class="cx-fixed">'+cxLvLabel(p.to)+'</div></div>'+
+      '</div></div>';
+  });
+  html+='<div class="card cx-card">'+
+    '<div class="cx-title" style="margin-bottom:12px;">More buildings & prerequisites</div>'+
+    (unused.length?'<div class="field"><label class="lbl">Add a building</label><select class="sel" id="cxAdd"><option value="" selected disabled>Pick a building</option>'+
+      unused.map(function(b){ return '<option value="'+b+'">'+CX_BLD_NAME[b]+'</option>'; }).join('')+'</select></div>':'')+
+    '<label class="cx-sw"><input type="checkbox" class="sw" id="cxPre"'+(S.prereqs?' checked':'')+'><span>Include prerequisite buildings</span></label>'+
+    '<div class="cx-help">Buildings the Furnace asks for are added by themselves and start at the Furnace level. If yours is different, pick its current level in that row.</div>'+
+  '</div></div><div>';
+  // result
+  html+='<div class="card cx-card cx-res"><div class="cx-title cx-res-t">You need</div>';
+  if(!total.steps.length){
+    html+='<div class="cx-empty">Set a building target above its current level.</div>';
+  } else {
+    html+='<div class="cx-tot">'+B.RES_KEYS.map(function(k){
+      return '<div class="cx-tot-i'+(total.res[k]?'':' zero')+'"><span>'+CX_BLD_RES[k]+'</span><b>'+cxN(total.res[k])+'</b></div>';
+    }).join('')+'</div>'+
+    '<div class="cx-line"><span>Total time</span><b>'+cxDuration(total.sec)+'</b></div>'+
+    '<div class="cx-line"><span>Power gained</span><b>+'+cxN(total.power)+'</b></div>'+
+    (total.notes.length?'<div class="cx-help">Also needed: '+escHtml(total.notes.join(', '))+'</div>':'')+
+    '<div class="cx-help">Base values: bonuses such as construction speed, VIP or hero skills are not included. In the game time and cost can be lower.</div>'+
+    '<details class="cx-det"><summary>Step by step ('+total.steps.length+')</summary><ol class="cx-steps">'+
+      total.steps.map(function(st){
+        var res=B.RES_KEYS.filter(function(k){ return st.res[k]>0; }).map(function(k){
+          return CX_CF.format(st.res[k])+' <small>'+CX_BLD_RES[k]+'</small>';
+        }).join(' · ')||'–';
+        return '<li><div><span>'+CX_BLD_NAME[st.b]+' '+cxLvLabel(st.lv)+((st.auto||isAuto(st.b))?' <span class="cx-tag">prerequisite</span>':'')+'</span><b>'+res+'</b></div>'+
+          '<small>'+cxDuration(st.sec)+' · +'+cxN(st.power)+'</small></li>';
+      }).join('')+'</ol></details>';
+  }
+  var hasOwned=B.RES_KEYS.some(function(k){ return S.owned[k]>0; });
+  html+='<details class="cx-det"'+(hasOwned?' open':'')+'><summary>What I have</summary>'+
+    '<div class="cx-help">Type what you have, it shows what is missing.</div><div class="cx-owned">'+
+    B.RES_KEYS.map(function(k){
+      return '<div><label class="lbl">'+CX_BLD_RES[k]+'</label><input class="inp" type="number" inputmode="numeric" min="0" placeholder="0" data-cxown="'+k+'" value="'+(S.owned[k]||'')+'">'+
+        '<div class="cx-miss" id="cxMiss-'+k+'"></div></div>';
+    }).join('')+'</div></details>';
+  html+='</div></div></div>';
+  el.innerHTML=html;
+
+  function save(){ cxSave(CX_BLD_KEY,CX_BLD); }
+  function setPlan(b,which,key){
+    CX_BLD.plans=CX_BLD.plans.map(function(p){
+      if(p.b!==b) return p;
+      var n={b:p.b,from:p.from,to:p.to}; n[which]=key;
+      // a target that was not set yet follows the current level; a current past the target drags it along
+      if(which==='from'&&p.to===p.from) n.to=key;
+      if(cxLvOf(b,n.to)<cxLvOf(b,n.from)) n.to=n.from;
+      return n;
+    });
+    save(); cxBldRender();
+  }
+  el.querySelectorAll('[data-cxfrom]').forEach(function(s){ s.addEventListener('change',function(){ setPlan(s.dataset.cxfrom,'from',s.value); }); });
+  el.querySelectorAll('[data-cxto]').forEach(function(s){ s.addEventListener('change',function(){ setPlan(s.dataset.cxto,'to',s.value); }); });
+  el.querySelectorAll('[data-cxpin]').forEach(function(s){ s.addEventListener('change',function(){ CX_BLD.pins[s.dataset.cxpin]=s.value; save(); cxBldRender(); }); });
+  el.querySelectorAll('[data-cxrm]').forEach(function(b){ b.addEventListener('click',function(){
+    CX_BLD.plans=CX_BLD.plans.filter(function(p){ return p.b!==b.dataset.cxrm; }); save(); cxBldRender();
+  }); });
+  var add=document.getElementById('cxAdd');
+  if(add) add.addEventListener('change',function(){
+    var b=add.value; if(!b) return;
+    var auto=r.autoRows.find(function(p){ return p.b===b; });
+    if(auto) CX_BLD.plans.push({b:b,from:cxKeyOf(auto.from),to:cxKeyOf(auto.to)});
+    else { var lv=cxStartAt(r.plans,b); CX_BLD.plans.push({b:b,from:cxKeyOf(lv),to:cxKeyOf(lv)}); }
+    save(); cxBldRender();
+  });
+  document.getElementById('cxPre').addEventListener('change',function(e){ CX_BLD.prereqs=e.target.checked; save(); cxBldRender(); });
+  function missing(){
+    var has=B.RES_KEYS.some(function(k){ return CX_BLD.owned[k]>0; });
+    B.RES_KEYS.forEach(function(k){
+      var m=document.getElementById('cxMiss-'+k); if(!m) return;
+      if(!total.steps.length||!has){ m.textContent=''; m.className='cx-miss'; return; }
+      var short=total.res[k]-CX_BLD.owned[k];
+      m.textContent=short>0?cxN(short)+' missing':'Enough';
+      m.className='cx-miss '+(short>0?'short':'ok');
+    });
+  }
+  el.querySelectorAll('[data-cxown]').forEach(function(inp){
+    inp.addEventListener('input',function(){
+      CX_BLD.owned[inp.dataset.cxown]=Math.max(0,Math.floor(Number(inp.value))||0); save(); missing();
+    });
+  });
+  missing();
+}
+
+// ── Pets ──────────────────────────────────────────────────
+var CX_PET_KEY='s3044-calc-pet';
+var CX_PET=null;
+var CX_TIER_NAME={common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',mythic:'Mythic'};
+var CX_TIER_COL={common:'#a3b3c2',uncommon:'#7a9c72',rare:'#7fa6c9',epic:'#8f7aa8',mythic:'#c9a45a'};
+var CX_PET_RES=[['food','Pet Food'],['manual','Taming Manual'],['potion','Energizing Potion'],['serum','Strengthening Serum']];
+var CX_REF=['None','Green','Blue','Purple','Gold'];
+function cxPetLoad(){
+  var P=CALC_PETS, empty={food:0,manual:0,potion:0,serum:0};
+  var def={pet:'Cave Lion',from:{level:1,adv:false},to:{level:10,adv:true},owned:Object.assign({},empty),mode:'target',ref:[0,0]};
+  var v=cxLoad(CX_PET_KEY);
+  if(!v||!P.PET_TIERS.some(function(t){ return t.pets.indexOf(v.pet)>=0; })) return def;
+  var g=function(n){ return typeof n==='number'&&n>=0&&n<=P.REFINE_MAX?Math.floor(n):0; };
+  return {pet:v.pet,from:v.from||def.from,to:v.to||def.to,owned:Object.assign({},empty,v.owned||{}),
+    mode:v.mode==='owned'?'owned':'target',ref:Array.isArray(v.ref)?[g(v.ref[0]),g(v.ref[1])]:[0,0]};
+}
+function cxPetLv(p){ return p.adv?'Lv '+p.level+' + advancement':'Lv '+p.level; }
+function cxStepper(id,label,max,val,advLabel,toMax){
+  return '<div class="cx-lvf"><label class="lbl" for="'+id+'">'+label+'</label>'+
+    '<div class="cx-stepper">'+
+      '<button class="icon-btn" data-cxstep="'+id+'" data-d="-1"'+(val.level<=1?' disabled':'')+' aria-label="One level down">−</button>'+
+      '<input class="inp" id="'+id+'" type="number" inputmode="numeric" min="1" max="'+max+'" value="'+val.level+'">'+
+      '<button class="icon-btn" data-cxstep="'+id+'" data-d="1"'+(val.level>=max?' disabled':'')+' aria-label="One level up">+</button>'+
+      (toMax?'<button class="btn btn-sm btn-g" id="'+id+'Max">Max</button>':'')+
+    '</div>'+
+    (val.level%10===0?'<label class="cx-sw"><input type="checkbox" class="sw" id="'+id+'Adv"'+(val.adv?' checked':'')+'><span>'+advLabel+'</span></label>':'')+
+  '</div>';
+}
+function cxPetRender(){
+  var el=document.getElementById('cxContent'); if(!el) return;
+  var P=CALC_PETS;
+  if(!CX_PET) CX_PET=cxPetLoad();
+  var S=CX_PET, tier=P.tierOf(S.pet), from=P.norm(tier,S.from), to=P.norm(tier,S.to), mode=S.mode;
+  var html='<div class="cx-cols"><div>'+
+    '<div class="seg">'+[['target','What does a target cost?'],['owned','How far does my stock go?']].map(function(m){
+      return '<button type="button" class="nav-btn'+(mode===m[0]?' on':'')+'" data-cxmode="'+m[0]+'">'+m[1]+'</button>';
+    }).join('')+'</div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Pet</div>'+
+      P.PET_TIERS.map(function(tr){
+        return '<div class="cx-tier"><div class="cx-tier-h"><b style="color:'+CX_TIER_COL[tr.id]+'">'+CX_TIER_NAME[tr.id]+'</b><small>Max Lv '+tr.max+'</small></div>'+
+          '<div class="cx-chips">'+tr.pets.map(function(p){
+            return '<button type="button" class="cx-chip'+(S.pet===p?' on':'')+'" data-cxpet="'+escHtml(p)+'">'+escHtml(p)+'</button>';
+          }).join('')+'</div></div>';
+      }).join('')+
+      '<div class="cx-help">Pets of the same colour cost the same to upgrade and give the same attack / defense.</div>'+
+    '</div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Levels</div>'+
+      cxStepper('cxFrom','Current level',tier.max,from,'Lv '+from.level+' advancement done',false)+
+      (mode==='target'?cxStepper('cxTo','Target level',tier.max,to,'Also do the Lv '+to.level+' advancement',true):'')+
+    '</div>'+
+    (mode==='target'?'<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Refinement</div>'+
+      [0,1].map(function(w){
+        return '<label class="lbl">'+(w?'Target':'Now')+'</label><div class="cx-chips" style="margin-bottom:10px;">'+CX_REF.map(function(n,g){
+          return '<button type="button" class="cx-chip'+(S.ref[w]===g?' on':'')+'" data-cxref="'+w+'" data-g="'+g+'">'+n+'</button>';
+        }).join('')+'</div>';
+      }).join('')+'</div>':'')+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:6px;">What I have</div>'+
+      '<div class="cx-help" style="margin-top:0;">'+(mode==='target'?'Enter what you have: we show what is missing and how far it gets you.':'Enter what you have.')+'</div>'+
+      '<div class="cx-owned">'+CX_PET_RES.map(function(r){
+        return '<div><label class="lbl">'+r[1]+'</label><input class="inp" type="number" inputmode="numeric" min="0" placeholder="0" data-cxpown="'+r[0]+'" value="'+(S.owned[r[0]]||'')+'"></div>';
+      }).join('')+'</div>'+
+    '</div>'+
+  '</div><div><div class="card cx-card cx-res" id="cxPetRes"></div></div></div>';
+  el.innerHTML=html;
+
+  function save(){ cxSave(CX_PET_KEY,CX_PET); }
+  function setFrom(p){
+    var f=P.norm(tier,p), nextTen=Math.min(tier.max,Math.floor(f.level/10)*10+10);
+    CX_PET.from=f;
+    if(!P.isAfter(CX_PET.to,f)) CX_PET.to=P.norm(tier,{level:nextTen,adv:true});
+    save(); cxPetRender();
+  }
+  function setTo(p){ CX_PET.to=P.norm(tier,p); save(); cxPetRender(); }
+  el.querySelectorAll('[data-cxmode]').forEach(function(b){ b.addEventListener('click',function(){ CX_PET.mode=b.dataset.cxmode; save(); cxPetRender(); }); });
+  el.querySelectorAll('[data-cxpet]').forEach(function(b){ b.addEventListener('click',function(){
+    var nt=P.tierOf(b.dataset.cxpet);
+    CX_PET.pet=b.dataset.cxpet; CX_PET.from=P.norm(nt,CX_PET.from); CX_PET.to=P.norm(nt,CX_PET.to); save(); cxPetRender();
+  }); });
+  [['cxFrom',from,setFrom,false],['cxTo',to,setTo,true]].forEach(function(x){
+    var inp=document.getElementById(x[0]); if(!inp) return;
+    var cur=x[1], set=x[2];
+    // stepping onto a multiple of 10 ticks the advancement only for the target
+    el.querySelectorAll('[data-cxstep="'+x[0]+'"]').forEach(function(b){
+      b.addEventListener('click',function(){ set({level:cur.level+Number(b.dataset.d),adv:x[3]}); });
+    });
+    inp.addEventListener('change',function(){ var n=Number(inp.value); if(n>=1) set({level:Math.min(n,tier.max),adv:cur.adv}); else inp.value=cur.level; });
+    var adv=document.getElementById(x[0]+'Adv');
+    if(adv) adv.addEventListener('change',function(){ set({level:cur.level,adv:adv.checked}); });
+    var mx=document.getElementById(x[0]+'Max');
+    if(mx) mx.addEventListener('click',function(){ set({level:tier.max,adv:true}); });
+  });
+  el.querySelectorAll('[data-cxref]').forEach(function(b){ b.addEventListener('click',function(){
+    var w=Number(b.dataset.cxref), g=Number(b.dataset.g), r=CX_PET.ref;
+    CX_PET.ref=w===0?[g,Math.max(g,r[1])]:[Math.min(r[0],g),g]; save(); cxPetRender();
+  }); });
+  el.querySelectorAll('[data-cxpown]').forEach(function(inp){
+    inp.addEventListener('input',function(){
+      CX_PET.owned[inp.dataset.cxpown]=Math.max(0,Math.floor(Number(inp.value))||0); save(); cxPetResult();
+    });
+  });
+  cxPetResult();
+}
+function cxPetResult(){
+  var box=document.getElementById('cxPetRes'); if(!box) return;
+  var P=CALC_PETS, S=CX_PET, tier=P.tierOf(S.pet), from=P.norm(tier,S.from), to=P.norm(tier,S.to);
+  var owned=S.owned, hasOwned=CX_PET_RES.some(function(r){ return owned[r[0]]>0; });
+  var reach=P.reachable(tier,from,owned), adFrom=P.adAt(tier,from);
+  var html='';
+  if(S.mode==='owned'){
+    html+='<div class="cx-title cx-res-t">You can upgrade to</div>';
+    if(!hasOwned) html+='<div class="cx-empty">First enter what you have.</div>';
+    else {
+      var moved=P.isAfter(reach,from);
+      html+='<div class="cx-big'+(moved?'':' none')+'">'+(moved?cxPetLv(reach):'Not enough for the next step yet.')+'</div>';
+      if(moved){ var ar=P.adAt(tier,reach);
+        html+='<div class="cx-line"><span>Troop attack / defense</span><b>'+cxPct(adFrom)+' → '+cxPct(ar)+'</b></div>'+
+          '<div class="cx-line"><span></span><small class="cx-plus">+'+cxPct(ar-adFrom)+'</small></div>'; }
+      var spent=P.petCost(tier,from,reach).total, next=P.nextStep(tier,reach);
+      if(next){
+        html+='<div class="cx-next"><div>For the next step ('+cxPetLv(next.to)+'):</div><ul>'+
+          CX_PET_RES.filter(function(r){ return next.cost[r[0]]>0; }).map(function(r){
+            var miss=next.cost[r[0]]-(owned[r[0]]-spent[r[0]]);
+            return '<li>'+r[1]+': <b>'+cxN(next.cost[r[0]])+'</b>'+(miss>0?' <em>'+cxN(miss)+' missing</em>':'')+'</li>';
+          }).join('')+'</ul></div>';
+      } else html+='<div class="cx-next">This pet is at its max level, advancement included.</div>';
+    }
+    box.innerHTML=html; return;
+  }
+  var cost=P.petCost(tier,from,to), ahead=P.isAfter(to,from);
+  var marks=P.refineCost(tier,S.ref[0],S.ref[1]), refining=S.ref[1]>S.ref[0];
+  html+='<div class="cx-res-h"><div class="cx-title cx-res-t">You need</div><small>'+cxPetLv(from)+' → '+cxPetLv(to)+'</small></div>';
+  if(!ahead){
+    if(!refining) html+='<div class="cx-empty">The target has to be past your current level.</div>';
+  } else {
+    var adTo=P.adAt(tier,to);
+    html+='<div class="cx-tot">'+CX_PET_RES.map(function(r){
+      var k=r[0], miss=hasOwned?cost.total[k]-owned[k]:0;
+      return '<div class="cx-tot-i'+(cost.total[k]?'':' zero')+'"><span>'+r[1]+'</span><b>'+cxN(cost.total[k])+'</b>'+
+        (hasOwned&&cost.total[k]?'<small class="cx-miss '+(miss>0?'short">'+cxN(miss)+' missing':'ok">Enough')+'</small>':'')+'</div>';
+    }).join('')+'</div>'+
+    '<div class="cx-line"><span>Troop attack / defense</span><b>'+cxPct(adFrom)+' → '+cxPct(adTo)+'</b></div>'+
+    '<div class="cx-line"><span></span><small class="cx-plus">+'+cxPct(adTo-adFrom)+'</small></div>'+
+    '<details class="cx-det"><summary>Range by range</summary><ol class="cx-steps">'+
+      cost.rows.map(function(r){
+        var s='';
+        if(r.food>0) s+='<div><span>Lv '+r.from+' → '+r.to+'</span><b>'+cxN(r.food)+' <small>food</small></b></div>';
+        if(r.adv) s+='<div><span>Lv '+r.to+' advancement</span><b>'+cxN(r.adv.manual)+' <small>manuals</small>'+
+          (r.adv.potion>0?' · '+cxN(r.adv.potion)+' <small>potions</small>':'')+
+          (r.adv.serum>0?' · '+cxN(r.adv.serum)+' <small>serums</small>':'')+'</b></div>';
+        return '<li>'+s+'</li>';
+      }).join('')+'</ol></details>';
+    if(hasOwned) html+='<div class="cx-next">'+(P.isAfter(reach,from)?'What you have gets you to: <b>'+cxPetLv(reach)+'</b>':'Not enough for the next step yet.')+'</div>';
+  }
+  if(refining){
+    html+='<div class="cx-sub">Refinement '+CX_REF[S.ref[0]]+' → '+CX_REF[S.ref[1]]+'</div><div class="cx-tot">'+
+      '<div class="cx-tot-i'+(marks.common?'':' zero')+'"><span>Common Wild Mark</span><b>'+cxN(marks.common)+'</b></div>'+
+      '<div class="cx-tot-i'+(marks.advanced?'':' zero')+'"><span>Advanced Wild Mark</span><b>'+cxN(marks.advanced)+'</b></div></div>';
+  }
+  box.innerHTML=html;
+}
+
 function renderLibraryApp(app){
   if(!isLibraryAdmin(SESSION.name)){
     app.innerHTML =
