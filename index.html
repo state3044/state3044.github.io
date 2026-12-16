@@ -6416,8 +6416,14 @@ function renderCalculatorsApp(app){
   });
   var tab=CX_TABS.find(function(t){ return t[0]===CALC_TAB; })||CX_TABS[0];
   tab[2]();
-  // keep the chosen tab in view on narrow phones
-  var on=app.querySelector('[data-cxtab].on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'center'});
+  // Keep the chosen tab in view on narrow phones. render() moves the tab bar
+  // under the large title after this returns, which resets its scroll, so wait
+  // a frame, then scroll only the bar sideways (never the page).
+  requestAnimationFrame(function(){
+    var on=document.querySelector('#app [data-cxtab].on'), nav=on&&on.parentNode;
+    if(!nav||nav.scrollWidth<=nav.clientWidth) return;
+    nav.scrollLeft=Math.max(0,on.offsetLeft-(nav.clientWidth-on.offsetWidth)/2);
+  });
 }
 
 // ── Buildings ─────────────────────────────────────────────
