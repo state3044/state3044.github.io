@@ -248,6 +248,11 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .md-fc{font-size:13px;font-weight:800;color:var(--gold);white-space:nowrap;}
 .md-miss{font-size:12px;color:var(--t3);}
 
+/* Admin → Players: furnace & troop levels at a glance */
+.lv-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;border:1px solid;}
+.lv-tag.ok{color:#a6cf9c;border-color:rgba(122,156,114,.4);background:rgba(122,156,114,.12);}
+.lv-tag.miss{color:#e0a37a;border-color:rgba(193,122,69,.45);background:rgba(193,122,69,.12);}
+
 /* ADMIN → ALLIANCES */
 .al-row{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;min-height:56px;}
 .al-row+.al-row{border-top:1px solid var(--b);}
@@ -2850,7 +2855,7 @@ function renderAdminPanel(app){
       }).join('')+'</div></section>';
     }).join('');
     ac.querySelectorAll('.row[data-tab]').forEach(function(b){
-      b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; if(ADMIN_TAB==='members') MD_ROWS=null; render(); window.scrollTo(0,0); });
+      b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; if(ADMIN_TAB==='members'||ADMIN_TAB==='players') MD_ROWS=null; render(); window.scrollTo(0,0); });
     });
     return;
   }
@@ -3018,6 +3023,21 @@ function renderAdminPlayers(ac){
   }
   var pending=ALL_PLAYERS.filter(function(p){ return p.status==='pending'; });
   var approved=ALL_PLAYERS.filter(function(p){ return p.status!=='pending'; });
+  // Furnace & troop levels per player (member_troops, chief only), loaded once per visit.
+  if(MD_ROWS===null&&!window._mdLoading){
+    window._mdLoading=true;
+    sb.rpc('member_troops').then(function(r){
+      window._mdLoading=false; MD_ROWS=r.error?[]:(r.data||[]);
+      if(MODULE==='adminpanel'&&ADMIN_TAB==='players') render();
+    });
+  }
+  function levelsTag(name){
+    if(MD_ROWS===null) return '';
+    var x=MD_ROWS.find(function(r){ return r.name===name; });
+    return troopsComplete(x)?
+      '<span class="lv-tag ok">'+escHtml(x.fc_level)+' · levels ✓</span>':
+      '<span class="lv-tag miss">levels missing</span>';
+  }
   var counts={};
 
   var pendingHtml=pending.length?
@@ -3029,6 +3049,7 @@ function renderAdminPlayers(ac){
             '<div>'+
               '<div style="font-size:13px;font-weight:800;color:#dde9f4;">'+p.name+'</div>'+
               '<div style="font-size:11px;color:var(--t2);">ID: '+(p.player_id||'—')+' · Alliance: '+(p.alliance||'—')+'</div>'+
+              '<div style="margin-top:5px;">'+levelsTag(p.name)+'</div>'+
             '</div>'+
             '<div style="display:flex;gap:6px;">'+
               '<button class="btn btn-g btn-sm approve-player" data-name="'+p.name+'" style="padding:5px 12px;font-size:11px;">✅ Approve</button>'+
@@ -3092,7 +3113,7 @@ function renderAdminPlayers(ac){
           '<span style="width:15px;flex-shrink:0;"></span>')+
         '<div style="flex:1;min-width:0;">'+
           '<div style="font-size:13px;font-weight:700;color:#dde9f4;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">'+
-            p.name+' '+roleTag+' '+repTags+
+            p.name+' '+roleTag+' '+repTags+' '+levelsTag(p.name)+
             (dupId?'<span style="font-size:9px;background:rgba(181,85,74,.18);color:#b5554a;border:1px solid rgba(181,85,74,.35);border-radius:5px;padding:1px 5px;">⚠️ Dup ID</span>':'')+
           '</div>'+
           '<div style="font-size:11px;color:rgba(200,217,233,.45);margin-top:3px;">'+
