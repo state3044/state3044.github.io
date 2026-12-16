@@ -253,6 +253,19 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .lv-tag.ok{color:#a6cf9c;border-color:rgba(122,156,114,.4);background:rgba(122,156,114,.12);}
 .lv-tag.miss{color:#e0a37a;border-color:rgba(193,122,69,.45);background:rgba(193,122,69,.12);}
 
+/* Bear Trap: view-only members */
+.bt-chip.ro{cursor:default;}
+.bt-chip.me{border-color:var(--ac);color:var(--t);background:rgba(127,166,201,.2);font-weight:800;}
+.bt-me{display:flex;flex-direction:column;gap:3px;padding:12px 14px;margin-bottom:12px;border-radius:14px;border:1px solid var(--b2);background:var(--surface);font-size:15px;font-weight:800;}
+.bt-me span{font-size:12px;font-weight:600;color:var(--t3);}
+
+/* Home Admin tab: number of signups and requests waiting */
+.tab-ic{position:relative;display:inline-flex;}
+.tab-badge{position:absolute;top:-6px;right:-12px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg);}
+
+/* Admin root: phone notifications */
+.push-card{display:flex;align-items:center;gap:12px;margin:4px 0 6px;}
+
 /* ADMIN → ALLIANCES */
 .al-row{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;min-height:56px;}
 .al-row+.al-row{border-top:1px solid var(--b);}
@@ -689,11 +702,13 @@ var ROLE_INFO = {
   super_admin:      { label:'Super Admin',     guideKey:null,       desc:'You have full administrative access to every module.' },
   deputy_admin:     { label:'Deputy Admin',    guideKey:null,       desc:'You run Transfer, State Rules and the state\'s alliance list. In the Admin Panel you can approve and manage member accounts that hold no admin roles.' },
   library_admin:    { label:'Library Admin',   guideKey:'library',  desc:'You can view the Library and add, edit, reorder, or delete entries.' },
-  cj_admin:         { label:'Crazy Joe Admin', guideKey:null,       desc:'You can manage Crazy Joe team assignments.' },
+  cj_admin:         { label:'Crazy Joe Admin', guideKey:null,       desc:'You make the Crazy Joe teams of your own alliance. Other alliances stay hidden from you.' },
   war_admin:        { label:'War Team Admin',  guideKey:null,       desc:'You can manage War Team Builder rally teams, formations, and the hero list.' },
-  rally_admin:      { label:'Rally Timer Admin',guideKey:'rallytimer', desc:'You can open the Rally Timer march-sync calculator.' },
-  bear_admin:       { label:'Bear Trap Admin', guideKey:'beartrap', desc:'You can open Bear Trap, edit the BT1 and BT2 wave lists and copy the announcement.' },
-  svslog_viewer:    { label:'SvS Prep Records Viewer', guideKey:'svslog', desc:'You can open SvS Prep Records and see the top alliances and players of past SvS preparations. View only.' },
+  rally_user:       { label:'Rally Timer Access',guideKey:'rallytimer', desc:'You can open the Rally Timer march-sync calculator and load the shared presets.' },
+  rally_admin:      { label:'Rally Timer Admin',guideKey:'rallytimer', desc:'You can use the Rally Timer and save or delete the shared presets.' },
+  bear_admin:       { label:'Bear Trap Admin', guideKey:'beartrap', desc:'You make the BT1 and BT2 wave lists of your own alliance and copy the announcement. Other alliances stay hidden from you.' },
+  svslog_viewer:    { label:'SvS Prep Records Access', guideKey:'svslog', desc:'You can open SvS Prep Records and see the top alliances and players of past SvS preparations. View only.' },
+  svslog_admin:     { label:'SvS Prep Records Admin', guideKey:'svslog', desc:'You can add, edit and delete SvS Prep Records and their screenshots.' },
   moderator:       { label:'Moderator',       guideKey:null,       desc:'You have moderator status.' }
 };
 // One badge per role, coloured by kind: super admin gold, module admins
@@ -748,9 +763,11 @@ function isModerator(name){ return isSuperAdmin(name)||hasRole(name,'moderator')
 function isCjAdmin(name){ return isSuperAdmin(name)||hasRole(name,'cj_admin'); }
 function isLibraryAdmin(name){ return isSuperAdmin(name)||hasRole(name,'library_admin'); }
 function isWarAdmin(name){ return isSuperAdmin(name)||hasRole(name,'war_admin'); }
+function isRallyUser(name){ return isRallyAdmin(name)||hasRole(name,'rally_user'); }
+function isSvsLogAdmin(name){ return isSuperAdmin(name)||hasRole(name,'svslog_admin'); }
 function isRallyAdmin(name){ return isSuperAdmin(name)||hasRole(name,'rally_admin'); }
 function isBearAdmin(name){ return isSuperAdmin(name)||hasRole(name,'bear_admin'); }
-function isSvsLogViewer(name){ return isSuperAdmin(name)||hasRole(name,'svslog_viewer'); }
+function isSvsLogViewer(name){ return isSvsLogAdmin(name)||hasRole(name,'svslog_viewer'); }
 
 // STATE
 var SESSION   = JSON.parse(localStorage.getItem('wos-session')||'null');
@@ -827,8 +844,17 @@ var BT_PLAYERS = []; // [{id, name, bt, wave, pos}] — bt/wave null = Bench
 var BT_TAB     = 1;  // trap on screen: 1 | 2
 var BT_LOADED  = false; // reset each time the module is opened from Home
 var BT_ERR     = null;
+var BT_ALLY    = null; // alliance on screen: own alliance, or the super admin's pick
+// Which alliance's Bear Trap this user looks at, and whether they may edit it (step03).
+function btMyAlliance(){ var me=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; }); return me&&me.alliance||null; }
+function btAlly(){
+  if(isSuperAdmin(SESSION.name)){ var l=getAllAlliances(); if(!BT_ALLY||l.indexOf(BT_ALLY)<0) BT_ALLY=l[0]||btMyAlliance(); return BT_ALLY; }
+  return btMyAlliance();
+}
+function btCanEdit(){ return isSuperAdmin(SESSION.name)||(hasRole(SESSION.name,'bear_admin')&&!!btMyAlliance()&&btAlly()===btMyAlliance()); }
+function btDefaultConfig(bt){ return {alliance:btAlly(),bt:bt,time_utc:'20:00',delay_min:1,waves:5,join_max:'',heroes:''}; }
 
-// SVS PREP RECORDS STATE — read by super admin + svslog_viewer, written by super admin only
+// SVS PREP RECORDS STATE — read by svslog_viewer / svslog_admin, written by svslog_admin (step03)
 var SPR_RECORDS = []; // svs_prep_records rows, newest first
 var SPR_LOADED  = false; // reset each time the module is opened from Home
 var SPR_ERR     = null;
@@ -1520,7 +1546,8 @@ function renderHome(app){
 
   var tabs=
     '<button class="tab on" aria-current="page">'+icon('home')+'<span>Home</span></button>'+
-    (isAdm?'<button class="tab" id="goAdmin">'+icon('adminpanel')+'<span>Admin</span></button>':'');
+    (isAdm?'<button class="tab" id="goAdmin"'+(adminPendingCount()?' aria-label="Admin, '+adminPendingCount()+' waiting"':'')+'><span class="tab-ic">'+icon('adminpanel')+
+      (adminPendingCount()?'<span class="tab-badge">'+adminPendingCount()+'</span>':'')+'</span><span>Admin</span></button>':'');
   var tabCount=1+(isAdm?1:0);
 
   app.innerHTML=
@@ -1557,11 +1584,11 @@ function homeModules(){
       go:open('crazyjoe',function(){ CJ_TAB='board'; CJ_VIEW_ALLIANCE=null; })},
     {id:'goWar',mod:'warteam',group:'Events',key:'warteam',color:MOD_COLORS.warteam.text,title:'War Team Builder',short:'War Teams',sub:'Rally leader & squad formations',
       go:open('warteam',function(){ WAR_TAB='board'; WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_EDIT_HERO=undefined; })},
-    isRallyAdmin(SESSION.name)&&{id:'goRally',mod:'rallytimer',group:'Events',key:'rallytimer',color:MOD_COLORS.rallytimer.text,title:'Rally Timer',short:'Rally Timer',sub:'March sync calculator',
+    {id:'goRally',mod:'rallytimer',group:'Events',key:'rallytimer',color:MOD_COLORS.rallytimer.text,title:'Rally Timer',short:'Rally Timer',sub:'March sync calculator',
       go:open('rallytimer')},
-    isBearAdmin(SESSION.name)&&{id:'goBear',mod:'beartrap',group:'Events',key:'beartrap',color:MOD_COLORS.beartrap.text,title:'Bear Trap',short:'Bear Trap',sub:'Hunt waves for BT1 & BT2',
+    hasAlliance&&{id:'goBear',mod:'beartrap',group:'Events',key:'beartrap',color:MOD_COLORS.beartrap.text,title:'Bear Trap',short:'Bear Trap',sub:'Hunt waves for BT1 & BT2',
       go:open('beartrap',function(){ BT_LOADED=false; })},
-    isSvsLogViewer(SESSION.name)&&{id:'goSvsLog',mod:'svslog',group:'Events',key:'svslog',color:MOD_COLORS.svslog.text,title:'SvS Prep Records',short:'Prep Records',sub:'Top alliances & players by month',
+    {id:'goSvsLog',mod:'svslog',group:'Events',key:'svslog',color:MOD_COLORS.svslog.text,title:'SvS Prep Records',short:'Prep Records',sub:'Top alliances & players by month',
       go:open('svslog',function(){ SPR_LOADED=false; SPR_SEL=null; SPR_Q=''; })},
     {id:'goTransfer',mod:'transfer',group:'State',key:'transfer',color:MOD_COLORS.transfer.text,title:'Transfer Management',short:'Transfers',sub:'Invite tracking & player management',
       go:open('transfer',function(){ TR_TAB='list'; })},
@@ -1855,7 +1882,8 @@ function renderProfile(app){
               '<span style="font-size:11px;color:var(--orange);">⏳ Name change pending: '+pendingReq.new_id+'</span>':
               '')+
           '</div>'+
-          (!pendingReq||pendingReq.request_type!=='name'?
+          (isOwnerName(SESSION.name)?'<div style="font-size:10px;color:var(--t2);margin-top:6px;">The owner name is fixed: it is what protects this account.</div>':
+          !pendingReq||pendingReq.request_type!=='name'?
             '<div style="margin-top:6px;">'+
               '<input class="inp" id="newNameInp" placeholder="Request name change..." style="margin-bottom:6px;">'+
               '<div style="font-size:10px;color:var(--t2);margin-bottom:6px;">⚠️ Name changes require admin approval.</div>'+
@@ -1868,7 +1896,13 @@ function renderProfile(app){
           '<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">'+
             '<div style="font-size:13px;font-weight:700;color:var(--gold);font-family:var(--mono);">'+(myPlayer&&myPlayer.player_id?myPlayer.player_id:'Not set')+'</div>'+
           '</div>'+
-          (pendingReq?
+          (isSuperAdmin(SESSION.name)?
+            '<div style="display:flex;gap:8px;margin-top:8px;">'+
+              '<input class="inp" id="ownIdInp" inputmode="numeric" placeholder="New Player ID" value="'+escHtml(myPlayer&&myPlayer.player_id||'')+'" autocomplete="off">'+
+              '<button class="btn btn-g btn-sm" id="saveOwnId" style="flex-shrink:0;padding:8px 14px;">Save</button>'+
+            '</div>'+
+            '<div style="font-size:10px;color:var(--t2);margin-top:6px;">As a Super Admin you change your own ID directly.</div>':
+          pendingReq?
             '<div style="font-size:11px;color:var(--orange);margin-top:4px;">⏳ ID change request pending: '+pendingReq.new_id+'</div>':
             '<div style="margin-top:8px;">'+
               '<input class="inp" id="newIdInp" placeholder="Request ID change..." style="margin-bottom:6px;">'+
@@ -1967,6 +2001,21 @@ function renderProfile(app){
     if(r.error){ toast('Error: '+r.error.message); return; }
     ID_REQUESTS.push(r.data);
     toast('✅ Name change request sent!'); render();
+  });
+
+  // Super admins: own Player ID straight away (the server allows only them, step04)
+  var soi=document.getElementById('saveOwnId');
+  if(soi) soi.addEventListener('click',async function(){
+    var v=document.getElementById('ownIdInp').value.trim();
+    if(!v){ toast('Enter your Player ID'); return; }
+    if(ALL_PLAYERS.some(function(p){ return p.player_id===v&&p.name!==SESSION.name; })){ toast('This Player ID belongs to another account'); return; }
+    var r=await sb.from('players').update({player_id:v}).eq('name',SESSION.name);
+    if(r.error){ toast('Error: '+r.error.message); return; }
+    if(myPlayer) myPlayer.player_id=v;
+    var mine=ID_REQUESTS.filter(function(x){ return x.player_name===SESSION.name&&x.request_type!=='name'; });
+    for(var i=0;i<mine.length;i++) await sb.from('id_change_requests').update({status:'approved',reviewed_by:SESSION.name,reviewed_at:new Date().toISOString()}).eq('id',mine[i].id);
+    ID_REQUESTS=ID_REQUESTS.filter(function(x){ return mine.indexOf(x)<0; });
+    toast('✅ Player ID saved'); render();
   });
 
   // ID change request
@@ -2854,6 +2903,8 @@ function renderAdminPanel(app){
           '<span class="row-chev">'+icon('chevR')+'</span></button>';
       }).join('')+'</div></section>';
     }).join('');
+    if(isChf) ac.insertAdjacentHTML('afterbegin',pushCardHtml());
+    wirePushCard();
     ac.querySelectorAll('.row[data-tab]').forEach(function(b){
       b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; if(ADMIN_TAB==='members'||ADMIN_TAB==='players') MD_ROWS=null; render(); window.scrollTo(0,0); });
     });
@@ -3217,7 +3268,9 @@ function renderAdminPlayers(ac){
   ac.querySelectorAll('.approve-id-req').forEach(function(btn){
     btn.addEventListener('click',async function(){
       var player=btn.dataset.player; var newId=btn.dataset.newid; var reqType=btn.dataset.type||'id';
-      if(!canManagePlayer(SESSION.name,player)){ toast('Only '+ADMIN_NAME+' can change this account'); return; }
+      var ownReq=player===SESSION.name&&isSuperAdmin(SESSION.name);
+      if(!ownReq&&!canManagePlayer(SESSION.name,player)){ toast('Only '+ADMIN_NAME+' can change this account'); return; }
+      if(ownReq&&reqType==='name'&&isOwnerName(player)){ toast('The owner name is fixed. Reject this request.'); return; }
       if(reqType==='name'){
         // Name change: one server call renames the player in every table and
         // marks the request approved (rls-step39).
@@ -3317,11 +3370,13 @@ async function deletePlayerAccount(pl){
 // Roles a super admin can hand out, in the order they are listed.
 var ROLE_LIST=[
   {role:'moderator',        icon:'roles',      color:'#7a9c72', short:'General moderator status'},
-  {role:'cj_admin',         icon:'crazyjoe',   color:'#c48f6a', short:'Crazy Joe team assignments'},
+  {role:'cj_admin',         icon:'crazyjoe',   color:'#c48f6a', short:'Edits own alliance\'s Crazy Joe teams'},
   {role:'war_admin',        icon:'warteam',    color:'#c97b6b', short:'War Team boards & hero list'},
-  {role:'rally_admin',      icon:'rallytimer', color:'#7fa6c9', short:'Opens the Rally Timer'},
-  {role:'bear_admin',       icon:'beartrap',   color:'#7fb0c9', short:'Bear Trap waves & announcement'},
-  {role:'svslog_viewer',    icon:'svslog',     color:'#a9b877', short:'Views SvS Prep Records (read only)'},
+  {role:'rally_user',       icon:'rallytimer', color:'#7fa6c9', short:'Rally Timer · Access (use)'},
+  {role:'rally_admin',      icon:'rallytimer', color:'#7fa6c9', short:'Rally Timer · Admin (shared presets)'},
+  {role:'bear_admin',       icon:'beartrap',   color:'#7fb0c9', short:'Edits own alliance\'s Bear Trap waves'},
+  {role:'svslog_viewer',    icon:'svslog',     color:'#a9b877', short:'SvS Prep Records · Access (view)'},
+  {role:'svslog_admin',     icon:'svslog',     color:'#a9b877', short:'SvS Prep Records · Admin (edit)'},
   {role:'library_admin',    icon:'library',    color:'#c4a876', short:'Views & edits the Library'}
 ];
 function renderAdminRoles(ac){
@@ -3737,8 +3792,8 @@ function renderRallyTimerGuideContent(rc){
     guideStep(2,'Add each rally leader with their <strong>march time</strong> to the target. Type plain seconds (<strong>72</strong>) or <strong>m:ss</strong> (<strong>1:12</strong>). Untick the checkbox next to a leader to <strong>bench them for this rally</strong> without deleting their march time.')+
     guideStep(3,'Pick the rally duration: <strong>1:00</strong>, <strong>3:00</strong>, or <strong>5:00</strong>. This is the countdown the game shows after a rally is launched.')+
     guideStep(4,'The result panel updates instantly, sorted longest-march-first. Each line shows the <strong>remaining time</strong> the first opener should see on their rally when that leader launches, and how many seconds <strong>after</strong> the first opener they go.')+
-    guideStep(5,'Hit <strong>Copy</strong> to paste the full order into alliance chat. <strong>Save preset</strong> stores the current roster + duration as a shared preset that every rally admin can load — on any device.')+
-    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 Access to this module is granted by a Super Admin. The list you are editing is saved to your account as you type, so it is the same on your phone and PC. Only you see it. Saved presets are shared across all rally admins.</div>';
+    guideStep(5,'Hit <strong>Copy</strong> to paste the full order into alliance chat. <strong>Save</strong> (Rally Timer Admin) stores the current roster + duration as a shared preset that everyone with Rally Timer access can load, on any device.')+
+    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 The owner gives <strong>Rally Timer Access</strong> (use the calculator and load presets) or <strong>Rally Timer Admin</strong> (also save and delete the shared presets). Your own leader list is saved to your account.</div>';
 }
 function renderBearTrapGuideContent(rc){
   rc.innerHTML=
@@ -3750,7 +3805,7 @@ function renderBearTrapGuideContent(rc){
     guideStep(5,'In <strong>Setup</strong> set the time (UTC), the delay between waves, the number of waves (1 to 5), join max and the heroes line. Lowering the wave count sends the players of the removed waves to the Bench.')+
     guideStep(6,'<strong>Copy</strong> puts the announcement on the clipboard, ready for alliance chat. <strong>Copy BT1 + BT2</strong> copies both traps at once.')+
     guideStep(7,'<strong>Paste announcement</strong> fills a trap from an old announcement text. Players in that trap who are not in the text go to the Bench. Nobody is deleted.')+
-    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 Only the Super Admin and Bear Trap Admins can open this module. All of them share the same lists, and every change is saved right away.</div>';
+    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 Every alliance has its own Bear Trap. Members see their own alliance\'s waves, view only. A <strong>Bear Trap Admin</strong> edits only their own alliance; the Super Admin picks any alliance at the top.</div>';
 }
 function renderSvsLogGuideContent(rc){
   var html=
@@ -3759,15 +3814,15 @@ function renderSvsLogGuideContent(rc){
     guideStep(2,'The newest record is at the top. Tap a record to see both ranked lists with the full points.')+
     guideStep(3,'Use <strong>Search</strong> to find every record a player or alliance appears in, and the year buttons to narrow the list.')+
     guideStep(4,'A record can have up to <strong>5 screenshots</strong> (📷 on the list). Tap one to see it full screen; swipe or use the arrows to move between them, the back button closes it.');
-  if(isSuperAdmin(SESSION.name)){
-    html+=guideSection('Super Admin','#a9b877')+
+  if(isSvsLogAdmin(SESSION.name)){
+    html+=guideSection('SvS Prep Records Admin','#a9b877')+
       guideStep(1,'<strong>+ New record</strong> opens the form. Add as many alliance and player rows as you need; empty rows are ignored.')+
       guideStep(2,'Points can be typed as <strong>12,540,300</strong>, <strong>12.5M</strong> or <strong>850K</strong>. Both lists are sorted by points when you save.')+
       guideStep(3,'Picking a registered player fills in their alliance. Players and alliances from other states can be typed freely.')+
       guideStep(4,'<strong>+ Add screenshots</strong> in the form adds up to 5 pictures. They are made smaller on your phone before upload and are only saved when you press <strong>Save</strong>; ✕ removes one.')+
       guideStep(5,'Open a record to <strong>Edit</strong> or <strong>Delete</strong> it. Deleting a record also deletes its screenshots. Every change is kept in Admin Panel › Logs.');
   }
-  html+='<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 Only the Super Admin and players given the SvS Prep Records Viewer role can open this module. Viewers can read it but not change it.</div>';
+  html+='<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 Everyone sees this module on Home, but only players the owner gave <strong>SvS Prep Records Access</strong> (view) or <strong>Admin</strong> (edit) can open it.</div>';
   rc.innerHTML=html;
 }
 
@@ -4535,7 +4590,7 @@ function renderCjAdmin(el, isSuper, myAlliance){
   // Alliance selector for super admin when creating
   var superAlSelect = isSuper
     ? '<div class="field"><label class="lbl">Alliance</label>'+
-        '<input class="inp" id="cjFormAlliance" placeholder="Alliance name (e.g. BST)" value="'+(CJ_VIEW_ALLIANCE&&CJ_VIEW_ALLIANCE!=='__all__'?CJ_VIEW_ALLIANCE:'')+'" autocomplete="off">'+
+        allianceFieldHtml('cjFormAlliance',CJ_VIEW_ALLIANCE&&CJ_VIEW_ALLIANCE!=='__all__'?CJ_VIEW_ALLIANCE:'','Alliance tag')+
       '</div>'
     : '';
 
@@ -4886,8 +4941,18 @@ function rtUpdateResult(){
   if(el) el.textContent=rtBuildText();
 }
 
+// Modules everyone sees on Home but only people the owner assigned may open (step03).
+function renderNoAccess(app,mod,emoji,title,roleLabel){
+  app.innerHTML=buildModuleHeader(mod,emoji,title,'Assigned members only')+
+    '<div class="content"><div class="empty"><div class="empty-icon">🔒</div>'+
+      '<p style="font-size:16px;font-weight:800;color:var(--t);margin-bottom:6px;">You are not authorized</p>'+
+      '<p>'+escHtml(title)+' is open only to members the state admin assigned ('+escHtml(roleLabel)+'). Ask an admin if you need it.</p>'+
+    '</div></div>';
+  document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
+}
+
 function renderRallyTimerApp(app){
-  if(!isRallyAdmin(SESSION.name)){ MODULE=null; render(); return; }
+  if(!isRallyUser(SESSION.name)){ renderNoAccess(app,'rallytimer','⏱️','Rally Timer','Rally Timer Access'); return; }
   rtLoad();
   app.innerHTML=
     buildModuleHeader('rallytimer','⏱️','Rally Timer','March Sync','rallytimer')+
@@ -4933,8 +4998,8 @@ function renderRallyTimerContent(){
       '<label class="lbl">Presets</label>'+
       '<div style="display:flex;gap:8px;align-items:center;">'+
         '<select class="sel" id="rtPresetSel" style="flex:1;">'+presetOpts+'</select>'+
-        '<button class="btn btn-g btn-sm" id="rtPresetSave">Save</button>'+
-        '<button class="btn btn-d btn-sm" id="rtPresetDel">🗑</button>'+
+        (isRallyAdmin(SESSION.name)?'<button class="btn btn-g btn-sm" id="rtPresetSave">Save</button>'+
+        '<button class="btn btn-d btn-sm" id="rtPresetDel">🗑</button>':'')+
       '</div>'+
     '</div>'+
     '</div></div>';
@@ -4961,7 +5026,7 @@ function renderRallyTimerContent(){
     if([60,180,300].indexOf(p.dur)>=0) RT_DUR=p.dur;
     rtSave(); renderRallyTimerContent();
   });
-  document.getElementById('rtPresetSave').addEventListener('click',function(){
+  if(document.getElementById('rtPresetSave')) document.getElementById('rtPresetSave').addEventListener('click',function(){
     rtPromptName(async function(name){
       if(!name) return;
       var r=await sb.from('rally_timer_presets').insert([{name:name,dur:RT_DUR,leaders:rtLeadersForPreset(),created_by:SESSION.name}]).select().single();
@@ -4969,7 +5034,7 @@ function renderRallyTimerContent(){
       RT_PRESETS.push(r.data); RT_PRESET_SEL=String(r.data.id); renderRallyTimerContent(); toast('✅ Preset saved');
     });
   });
-  document.getElementById('rtPresetDel').addEventListener('click',async function(){
+  if(document.getElementById('rtPresetDel')) document.getElementById('rtPresetDel').addEventListener('click',async function(){
     var id=document.getElementById('rtPresetSel').value;
     if(id===''){ toast('Pick a preset in the list first'); return; }
     var p=RT_PRESETS.find(function(x){ return String(x.id)===id; });
@@ -5105,14 +5170,18 @@ function btParseAnnouncement(txt){
 
 async function btLoad(){
   BT_LOADED=true;
+  var al=btAlly();
+  if(!al){ BT_ERR=null; BT_CONFIG={1:btDefaultConfig(1),2:btDefaultConfig(2)}; BT_PLAYERS=[]; renderBearTrapContent(); return; }
   var r=await Promise.all([
-    sb.from('bear_trap_config').select('*').order('bt'),
-    sb.from('bear_trap_players').select('*').order('pos')
+    sb.from('bear_trap_config').select('*').eq('alliance',al).order('bt'),
+    sb.from('bear_trap_players').select('*').eq('alliance',al).order('pos')
   ]);
   var err=r[0].error||r[1].error;
   if(err){ BT_ERR=err.message; }
   else{
     BT_ERR=null;
+    // Settings rows are made on the first save; until then the defaults show.
+    BT_CONFIG={1:btDefaultConfig(1),2:btDefaultConfig(2)};
     r[0].data.forEach(function(c){ BT_CONFIG[c.bt]=c; });
     BT_PLAYERS=r[1].data;
   }
@@ -5121,7 +5190,8 @@ async function btLoad(){
 async function btSaveConfig(bt,patch){
   var c=BT_CONFIG[bt];
   Object.assign(c,patch);
-  var r=await sb.from('bear_trap_config').update(Object.assign({},patch,{updated_by:SESSION.name,updated_at:new Date().toISOString()})).eq('bt',bt);
+  var row=Object.assign({alliance:c.alliance,bt:bt,time_utc:c.time_utc,delay_min:c.delay_min,waves:c.waves,join_max:c.join_max,heroes:c.heroes},patch,{updated_by:SESSION.name,updated_at:new Date().toISOString()});
+  var r=await sb.from('bear_trap_config').upsert(row,{onConflict:'alliance,bt'});
   if(r.error){ toast('Error: '+r.error.message); btLoad(); return false; }
   return true;
 }
@@ -5141,7 +5211,7 @@ async function btAddNames(bt,w,str){
     var k=btKey(n); if(seen[k]) return; seen[k]=1;
     var ex=btFind(n);
     if(ex){ if(ex.bt==null&&w) fromBench.push(ex); else skipped.push(ex); return; }
-    rows.push({name:n,bt:w?bt:null,wave:w||null,pos:pos++});
+    rows.push({alliance:btAlly(),name:n,bt:w?bt:null,wave:w||null,pos:pos++});
   });
   if(rows.length){
     var r=await sb.from('bear_trap_players').insert(rows).select();
@@ -5157,13 +5227,23 @@ async function btAddNames(bt,w,str){
 }
 
 function renderBearTrapApp(app){
-  if(!isBearAdmin(SESSION.name)){ MODULE=null; render(); return; }
+  var al=btAlly(), sup=isSuperAdmin(SESSION.name);
+  if(!al&&!sup){
+    app.innerHTML=buildModuleHeader('beartrap','🐻','Bear Trap','Hunt waves · BT1 & BT2')+
+      '<div class="empty"><div class="empty-icon">⚠️</div><p>Please set your Alliance in your profile to see your alliance\'s Bear Trap.</p></div>';
+    document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
+    return;
+  }
+  var picker=sup&&getAllAlliances().length?'<div class="panel" style="margin-bottom:12px;"><label class="lbl" for="btAllySel">Alliance</label>'+
+    '<select class="sel" id="btAllySel">'+getAllAlliances().map(function(a){ return '<option value="'+escHtml(a)+'"'+(a===al?' selected':'')+'>'+escHtml(a)+'</option>'; }).join('')+'</select></div>':'';
   app.innerHTML=
-    buildModuleHeader('beartrap','🐻','Bear Trap','Hunt waves · BT1 & BT2','beartrap')+
-    '<div class="content" id="btContent"></div>'+
+    buildModuleHeader('beartrap','🐻','Bear Trap',(al?al+' · ':'')+'Hunt waves · BT1 & BT2','beartrap')+
+    '<div class="content">'+picker+'<div id="btContent"></div></div>'+
     '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>';
   document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
   document.getElementById('guideBtn').addEventListener('click',function(){ openGuideModal('beartrap'); });
+  var bas=document.getElementById('btAllySel');
+  if(bas) bas.addEventListener('change',function(){ BT_ALLY=bas.value; BT_LOADED=false; render(); });
   renderBearTrapContent();
   if(!BT_LOADED) btLoad(); // fresh lists on every open from Home — other admins may have edited
 }
@@ -5177,16 +5257,19 @@ function btCopy(txt){
     navigator.clipboard.writeText(txt).then(function(){ toast('✅ Copied!'); },function(){ toast('Copy failed'); });
   } else { toast('Copy not supported'); }
 }
-function btWaveHtml(title,w,list,emptyText){
+function btWaveHtml(title,w,list,emptyText,edit){
+  var me=btKey(SESSION.name);
   return '<div class="panel bt-wave">'+
     '<div class="bt-wave-hd"><span class="bt-wave-t">'+title+'</span><span class="bt-wave-n">'+list.length+' player'+(list.length===1?'':'s')+'</span></div>'+
     '<div class="bt-chips">'+(list.length?list.map(function(p){
-      return '<button class="bt-chip" data-id="'+p.id+'">'+escHtml(p.name)+'</button>';
+      var mine=btKey(p.name)===me?' me':'';
+      return edit?'<button class="bt-chip'+mine+'" data-id="'+p.id+'">'+escHtml(p.name)+'</button>':
+        '<span class="bt-chip ro'+mine+'">'+escHtml(p.name)+'</span>';
     }).join(''):'<span class="bt-empty">'+emptyText+'</span>')+'</div>'+
-    '<div class="bt-add">'+
+    (edit===false?'':'<div class="bt-add">'+
       '<input class="inp bt-add-inp" data-w="'+w+'" placeholder="Add names, split with - or ," autocomplete="off" enterkeyhint="done">'+
       '<button class="btn btn-g btn-sm bt-add-btn" data-w="'+w+'">Add</button>'+
-    '</div>'+
+    '</div>')+
   '</div>';
 }
 
@@ -5194,9 +5277,9 @@ function renderBearTrapContent(){
   var el=document.getElementById('btContent'); if(!el) return;
   if(BT_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><p>Could not load Bear Trap.<br>'+escHtml(BT_ERR)+'</p></div>'; return; }
   if(!BT_CONFIG[1]||!BT_CONFIG[2]){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; return; }
-  var bt=BT_TAB, c=BT_CONFIG[bt], bench=btBench();
+  var bt=BT_TAB, c=BT_CONFIG[bt], bench=btBench(), edit=btCanEdit();
   var waves='';
-  for(var w=1;w<=c.waves;w++) waves+=btWaveHtml('📌 Wave '+w,w,btWavePlayers(bt,w),'No players yet');
+  for(var w=1;w<=c.waves;w++) waves+=btWaveHtml('📌 Wave '+w,w,btWavePlayers(bt,w),'No players yet',edit);
   var tabs=[1,2].map(function(b){
     var on=b===bt, n=BT_PLAYERS.filter(function(p){ return p.bt===b; }).length;
     return '<button class="tog bt-tab'+(on?' on':'')+'" data-bt="'+b+'" style="flex:1;border-color:'+(on?'rgba(127,176,201,.6)':'var(--b2)')+';background:'+(on?'rgba(127,176,201,.12)':'transparent')+';color:var(--t);">'+
@@ -5207,11 +5290,15 @@ function renderBearTrapContent(){
     return '<button class="tog bt-waves" data-n="'+n+'" style="flex:1;padding:10px 0;border-color:'+(on?'rgba(127,176,201,.6)':'var(--b2)')+';background:'+(on?'rgba(127,176,201,.12)':'transparent')+';color:var(--t);">'+n+'</button>';
   }).join('');
 
+  var mine=BT_PLAYERS.filter(function(p){ return btKey(p.name)===btKey(SESSION.name)&&p.bt; });
+  var meLine=edit?'':'<div class="bt-me">'+(mine.length?'You are in '+mine.map(function(p){ return 'BT'+p.bt+' · Wave '+p.wave; }).join(' and '):'You are not in a Bear Trap wave yet.')+
+    '<span>View only. Your alliance\'s Bear Trap Admin makes the lists.</span></div>';
   el.innerHTML=
+    meLine+
     '<div style="display:flex;gap:8px;margin-bottom:14px;">'+tabs+'</div>'+
     '<div class="bt-cols"><div>'+
       waves+
-      btWaveHtml('🪑 Bench',0,bench,'Nobody on the Bench. New players can wait here until you place them.')+
+      (edit?btWaveHtml('🪑 Bench',0,bench,'Nobody on the Bench. New players can wait here until you place them.',true):'')+
     '</div><div>'+
       '<div class="field">'+
         '<label class="lbl">BT'+bt+' announcement</label>'+
@@ -5221,7 +5308,7 @@ function renderBearTrapContent(){
           '<button class="btn btn-g" id="btCopyAll" style="flex:1;">Copy BT1 + BT2</button>'+
         '</div>'+
       '</div>'+
-      '<div class="field">'+
+      (!edit?'':'<div class="field">'+
         '<label class="lbl">BT'+bt+' setup</label>'+
         '<div class="panel">'+
           '<div style="display:flex;gap:8px;margin-bottom:12px;">'+
@@ -5236,7 +5323,7 @@ function renderBearTrapContent(){
           '<input class="inp" id="btHeroes" value="'+escHtml(c.heroes)+'" placeholder="Jessie, Jasser, Seo-yoon…" maxlength="200" autocomplete="off">'+
         '</div>'+
       '</div>'+
-      '<button class="btn btn-g" id="btImport">Paste BT'+bt+' announcement</button>'+
+      '<button class="btn btn-g" id="btImport">Paste BT'+bt+' announcement</button>')+
     '</div></div>';
 
   btUpdateResult();
@@ -5244,6 +5331,9 @@ function renderBearTrapContent(){
   el.querySelectorAll('.bt-tab').forEach(function(b){
     b.addEventListener('click',function(){ BT_TAB=+b.dataset.bt; renderBearTrapContent(); });
   });
+  document.getElementById('btCopy').addEventListener('click',function(){ btCopy(btBuildText(bt)); });
+  document.getElementById('btCopyAll').addEventListener('click',function(){ btCopy(btBuildText(1)+'\n\n'+btBuildText(2)); });
+  if(!edit) return;
   el.querySelectorAll('.bt-chip').forEach(function(b){
     b.addEventListener('click',function(){
       var p=BT_PLAYERS.find(function(x){ return String(x.id)===b.dataset.id; });
@@ -5259,8 +5349,6 @@ function renderBearTrapContent(){
       btAddNames(bt,+b.dataset.w,inp.value);
     });
   });
-  document.getElementById('btCopy').addEventListener('click',function(){ btCopy(btBuildText(bt)); });
-  document.getElementById('btCopyAll').addEventListener('click',function(){ btCopy(btBuildText(1)+'\n\n'+btBuildText(2)); });
 
   // Setup: preview follows each keystroke, the save happens when the field is left.
   var time=document.getElementById('btTime');
@@ -5293,7 +5381,7 @@ function renderBearTrapContent(){
       if(cut.length&&!await confirmDanger(cut.length+' player'+(cut.length===1?'':'s')+' in BT'+bt+' wave'+(c.waves-n>1?'s ':' ')+(n+1)+(c.waves-n>1?' to '+c.waves:'')+' will move to the Bench. Nobody is deleted.',{title:'Use '+n+' wave'+(n===1?'':'s'),confirmLabel:'Move to Bench',danger:false})) return;
       if(cut.length){
         var pos=btNextPos(bt,0);
-        var r=await sb.from('bear_trap_players').update({bt:null,wave:null,pos:pos}).eq('bt',bt).gt('wave',n);
+        var r=await sb.from('bear_trap_players').update({bt:null,wave:null,pos:pos}).eq('alliance',btAlly()).eq('bt',bt).gt('wave',n);
         if(r.error){ toast('Error: '+r.error.message); btLoad(); return; }
         cut.forEach(function(p){ p.bt=null; p.wave=null; p.pos=pos; });
       }
@@ -5376,8 +5464,8 @@ async function btRunImport(bt,txt,close){
     (res.waves[w]||[]).forEach(function(n){
       var k=btKey(n); if(seen[k]) return; seen[k]=1;
       var ex=btFind(n);
-      if(ex){ if(ex.bt&&ex.bt!==bt) moveOther++; keep.push({id:ex.id,name:ex.name,bt:bt,wave:w,pos:pos++}); }
-      else create.push({name:n,bt:bt,wave:w,pos:pos++});
+      if(ex){ if(ex.bt&&ex.bt!==bt) moveOther++; keep.push({id:ex.id,alliance:ex.alliance,name:ex.name,bt:bt,wave:w,pos:pos++}); }
+      else create.push({alliance:btAlly(),name:n,bt:bt,wave:w,pos:pos++});
     });
   }
   var keepIds={}; keep.forEach(function(x){ keepIds[x.id]=1; });
@@ -5591,7 +5679,7 @@ async function sprLoad(){
 }
 
 function renderSvsLogApp(app){
-  if(!isSvsLogViewer(SESSION.name)){ MODULE=null; render(); return; }
+  if(!isSvsLogViewer(SESSION.name)){ renderNoAccess(app,'svslog','🏅','SvS Prep Records','SvS Prep Records Access'); return; }
   var rec=SPR_SEL?sprFind(SPR_SEL):null;
   var sub=rec?fmtDay(rec.prep_date)+(rec.opponent_state?' · vs #'+rec.opponent_state:''):'Top alliances & players by month';
   app.innerHTML=
@@ -5612,7 +5700,7 @@ function renderSvsLogApp(app){
 }
 
 function renderSprList(el){
-  var isSup=isSuperAdmin(SESSION.name);
+  var isSup=isSvsLogAdmin(SESSION.name);
   var years=[];
   SPR_RECORDS.forEach(function(r){ var y=String(r.prep_date).slice(0,4); if(years.indexOf(y)<0) years.push(y); });
   if(SPR_YEAR!=='all'&&years.indexOf(SPR_YEAR)<0) SPR_YEAR='all';
@@ -5685,7 +5773,7 @@ function sprRankList(title,rows,isPlayer){
 }
 
 function renderSprDetail(el,r){
-  var isSup=isSuperAdmin(SESSION.name), shots=sprShots(r);
+  var isSup=isSvsLogAdmin(SESSION.name), shots=sprShots(r);
   var meta=[fmtDay(r.prep_date)];
   if(r.opponent_state) meta.push('vs State #'+r.opponent_state);
   el.innerHTML=
@@ -5736,7 +5824,7 @@ function renderSprDetail(el,r){
 
 // rec = null for a new record.
 function openSprForm(rec){
-  if(!isSuperAdmin(SESSION.name)) return;
+  if(!isSvsLogAdmin(SESSION.name)) return;
   rec=rec||{};
   var result=rec.result||'';
   // Working copies of the two lists; empty rows to type into.
@@ -6582,7 +6670,9 @@ async function init(){
   if(SESSION){
     document.getElementById('app').innerHTML=loadingScreenHtml();
     await loadAll();
-    restoreY=restoreViewState();
+    // A tap on an admin notification opens Admin → Players
+    if(location.hash==='#admin-players'&&isChief(SESSION.name)){ MODULE='adminpanel'; ADMIN_TAB='players'; }
+    else restoreY=restoreViewState();
   }
   render();
   if(restoreY) restoreScroll(restoreY);
@@ -6593,6 +6683,68 @@ init();
 
 
 
+
+// ── PHONE NOTIFICATIONS FOR ADMINS (step04) ──────────────
+// Only the owner, super admins and deputies are offered this: a new signup or a
+// name / Player ID request pings their phones (edge function admin-notify).
+const VAPID_PUBLIC = 'BGJcOuOHLiHTSsJqhMthIgumWvu8nILZJy5BRFSo6JJzuaTy2Z3OrvC-PcP8vXCiG6oe620eca3CQu1WuWxhPdc';
+function urlB64ToUint8(b){
+  var pad='='.repeat((4-b.length%4)%4);
+  var raw=atob((b+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  return new Uint8Array([].map.call(raw,function(c){ return c.charCodeAt(0); }));
+}
+function isIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.MSStream; }
+function isStandalone(){ return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone; }
+var PUSH_ON=null; // null unknown, true/false after checking this device
+async function pushState(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!VAPID_PUBLIC) return 'unsupported';
+  var reg=window._swReg||await Promise.race([navigator.serviceWorker.ready,new Promise(function(r){ setTimeout(function(){ r(null); },4000); })]);
+  if(!reg) return 'unsupported';
+  var sub=await reg.pushManager.getSubscription();
+  return sub?'on':'off';
+}
+async function pushEnable(){
+  if(typeof Notification==='undefined') return 'unsupported';
+  var perm=await Notification.requestPermission();
+  if(perm!=='granted') return perm;
+  var reg=window._swReg||await navigator.serviceWorker.ready;
+  var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(VAPID_PUBLIC)});
+  var r=await sb.from('push_subscriptions').upsert({player_name:SESSION.name,endpoint:sub.endpoint,subscription:sub.toJSON()},{onConflict:'endpoint'});
+  if(r.error){ reportError('push save failed: '+r.error.message); return 'error'; }
+  return 'granted';
+}
+async function pushDisable(){
+  var reg=window._swReg||await navigator.serviceWorker.ready;
+  var sub=await reg.pushManager.getSubscription();
+  if(sub){ await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint); await sub.unsubscribe(); }
+}
+function pushCardHtml(){
+  var iosHint=isIOS()&&!isStandalone();
+  return '<div class="panel push-card"><div style="flex:1;min-width:0;">'+
+    '<div style="font-size:15px;font-weight:800;">Phone notifications</div>'+
+    '<div style="font-size:12px;color:var(--t2);margin-top:3px;line-height:1.45;">'+
+      (iosHint?'On iPhone, first add this site to the Home Screen (Share → Add to Home Screen) and open it from there.':
+        'A ping on this phone for each new signup and each name or ID change request.')+'</div></div>'+
+    (iosHint?'':'<button class="btn btn-g btn-sm" id="pushToggle" style="width:auto;flex-shrink:0;" disabled>…</button>')+'</div>';
+}
+function wirePushCard(){
+  var b=document.getElementById('pushToggle'); if(!b) return;
+  pushState().then(function(st){
+    if(st==='unsupported'){ b.textContent='Not available'; return; }
+    PUSH_ON=st==='on'; b.disabled=false; b.textContent=PUSH_ON?'On ✓':'Turn on';
+  });
+  b.addEventListener('click',async function(){
+    b.disabled=true;
+    if(PUSH_ON){ await pushDisable(); PUSH_ON=false; toast('Notifications off on this phone'); }
+    else{
+      var r=await pushEnable();
+      if(r==='granted'){ PUSH_ON=true; toast('✅ Notifications on'); }
+      else if(r==='denied') toast('Notifications are blocked: allow them in the phone settings for this site');
+      else toast('Could not turn notifications on');
+    }
+    b.disabled=false; b.textContent=PUSH_ON?'On ✓':'Turn on';
+  });
+}
 
 // Register service worker
 if('serviceWorker' in navigator){

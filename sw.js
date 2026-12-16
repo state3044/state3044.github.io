@@ -1,4 +1,4 @@
-const CACHE = 'state3044-v62';
+const CACHE = 'state3044-v63';
 
 const CORE = [
   '/',
@@ -45,4 +45,28 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(e.request))
   );
+});
+
+// Admin notifications (step04): a new signup or a name / Player ID request
+self.addEventListener('push', e => {
+  if (!e.data) return;
+  let d;
+  try { d = e.data.json(); } catch { d = { title: 'State 3044', body: e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'State 3044', {
+    body: d.body || '',
+    icon: self.registration.scope + 'icons/icon-192.png',
+    badge: self.registration.scope + 'icons/icon-192.png',
+    tag: d.tag || 'admin',
+    data: { url: new URL(d.url || '/', self.registration.scope).href }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const open = list.find(c => c.url.startsWith(self.registration.scope));
+    if (open) { open.navigate(url); return open.focus(); }
+    return clients.openWindow(url);
+  }));
 });
