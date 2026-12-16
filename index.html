@@ -236,6 +236,18 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 
 /* GUIDE */
 
+/* FURNACE & TROOPS */
+.trp-row{display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin-top:6px;}
+.trp-lbl{font-size:13px;font-weight:700;color:var(--t2);}
+.trp-row .sel{padding:11px 8px;font-size:13px;}
+.md-row{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;}
+.md-row+.md-row{border-top:1px solid var(--b);}
+.md-main{flex:1;min-width:0;}
+.md-name{font-size:15px;font-weight:700;}
+.md-sub{font-size:12px;color:var(--t2);margin-top:3px;line-height:1.5;}
+.md-fc{font-size:13px;font-weight:800;color:var(--gold);white-space:nowrap;}
+.md-miss{font-size:12px;color:var(--t3);}
+
 /* ADMIN → ALLIANCES */
 .al-row{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;min-height:56px;}
 .al-row+.al-row{border-top:1px solid var(--b);}
@@ -855,6 +867,7 @@ var MOD_COLORS = {
 
 // Line icons, 24px grid, stroked with currentColor. Module keys match MOD_COLORS.
 var ICONS = {
+  troopdata:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
   alliances:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/>',
   transfer:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
   crazyjoe:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
@@ -1096,7 +1109,8 @@ async function loadAll(){
     sb.from('war_heroes').select('*').order('class').order('name'),
     sb.from('war_teams').select('*').order('created_at'),
     sb.from('war_team_members').select('*').order('position'),
-    sb.from('alliance_colors').select('*').order('ord').order('alliance')
+    sb.from('alliance_colors').select('*').order('ord').order('alliance'),
+    sb.rpc('my_troops')
   ]));
   var r3=results[0],r5=results[2],r6=results[3];
   var r10=results[7];
@@ -1128,6 +1142,8 @@ async function loadAll(){
     ALLIANCE_LIST=rAC.data.filter(function(c){ return c&&c.alliance; }).map(function(c){ return c.alliance; });
     rAC.data.forEach(function(c){ if(c&&c.alliance) ALLIANCE_COLORS[c.alliance]=c.color; });
   }
+  var rMT=results[20];
+  if(rMT&&!rMT.error&&Array.isArray(rMT.data)) MY_TROOPS=rMT.data[0]||null;
   LOGS_LOADED=false;
 }
 
@@ -1471,8 +1487,12 @@ async function dismissRoleNotif(id){
 function renderHome(app){
   var myPlayer=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; });
   var missingBanner='';
-  if(myPlayer&&(!myPlayer.player_id||!myPlayer.alliance)){
-    var missing=(!myPlayer.player_id?'Player ID':'')+((!myPlayer.player_id&&!myPlayer.alliance)?' & ':'')+((!myPlayer.alliance)?'Alliance':'');
+  var missList=[];
+  if(myPlayer&&!myPlayer.player_id) missList.push('Player ID');
+  if(myPlayer&&!myPlayer.alliance) missList.push('Alliance');
+  if(myPlayer&&!troopsComplete(MY_TROOPS)) missList.push('furnace & troop levels');
+  if(missList.length){
+    var missing=missList.length>1?missList.slice(0,-1).join(', ')+' & '+missList[missList.length-1]:missList[0];
     missingBanner='<div style="background:rgba(193,122,69,.09);border:1px solid rgba(193,122,69,.32);border-radius:14px;padding:11px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">'+
       '<span style="font-size:18px;">⚠️</span>'+
       '<div style="flex:1;"><div style="font-size:12px;font-weight:700;color:#c17a45;">Profile Incomplete</div>'+
@@ -1622,12 +1642,66 @@ function renderPending(app){
   document.getElementById('pendLogout').addEventListener('click', logout);
 }
 
+// ── FURNACE & TROOPS (step01) ────────────────────────────
+// Asked at signup and kept in the profile. Only the member and chief admins
+// read them back (my_troops / member_troops); other members never see them.
+var FC_LEVELS=['Below FC1','FC1','FC2','FC3','FC4','FC5','FC6','FC7','FC8','FC9','FC10'];
+var TROOP_TIERS=['T6 or lower','T7','T8','T9','T10','T11'];
+var TROOP_FCS=['Below FC5','FC5','FC6','FC7','FC8','FC9','FC10'];
+var TROOP_TYPES=[['inf','Infantry'],['lan','Lancer'],['mar','Marksman']];
+var TROOP_KEYS=['fc_level','inf_tier','inf_fc','lan_tier','lan_fc','mar_tier','mar_fc'];
+var MY_TROOPS=null;   // own row from my_troops()
+var PROF_TROOPS={};   // signup / profile form values between re-renders
+function troopsComplete(v){ return !!v&&TROOP_KEYS.every(function(k){ return !!v[k]; }); }
+function troopSel(id,opts,val,ph,label){
+  return '<select class="sel" id="'+id+'" aria-label="'+(label||ph)+'">'+
+    '<option value="">'+ph+'</option>'+
+    opts.map(function(o){ return '<option value="'+o+'"'+(o===val?' selected':'')+'>'+o+'</option>'; }).join('')+
+  '</select>';
+}
+function troopsFormHtml(px,v){
+  v=v||{};
+  return '<div class="field"><label class="lbl" for="'+px+'_fc_level">Furnace level</label>'+troopSel(px+'_fc_level',FC_LEVELS,v.fc_level,'Choose FC level')+'</div>'+
+    '<div class="field"><span class="lbl">Troops · tier and troop FC</span>'+
+    TROOP_TYPES.map(function(t){
+      return '<div class="trp-row"><span class="trp-lbl">'+t[1]+'</span>'+
+        troopSel(px+'_'+t[0]+'_tier',TROOP_TIERS,v[t[0]+'_tier'],'Tier',t[1]+' tier')+
+        troopSel(px+'_'+t[0]+'_fc',TROOP_FCS,v[t[0]+'_fc'],'FC',t[1]+' troop FC')+'</div>';
+    }).join('')+'</div>';
+}
+function troopsWire(px,store){
+  TROOP_KEYS.forEach(function(k){
+    var el=document.getElementById(px+'_'+k);
+    if(el) el.addEventListener('change',function(){ store[k]=el.value; });
+  });
+}
+function troopsRead(px){
+  var o={}; TROOP_KEYS.forEach(function(k){ var el=document.getElementById(px+'_'+k); o[k]=el?el.value:''; });
+  return o;
+}
+// Alliance field: a pick list when the state's list exists, free text before that.
+var PUB_ALLIANCES=null;
+function pickAlliances(){ return ALLIANCE_LIST.length?ALLIANCE_LIST:(PUB_ALLIANCES||[]); }
+function allianceFieldHtml(id,val,ph){
+  var list=pickAlliances();
+  if(!list.length) return '<input class="inp" id="'+id+'" placeholder="'+(ph||'Your alliance tag')+'" value="'+escHtml(val||'')+'" autocomplete="off">';
+  var opts=list.slice(); if(val&&opts.indexOf(val)<0) opts.push(val);
+  return '<select class="sel" id="'+id+'"><option value="">Choose your alliance</option>'+
+    opts.map(function(a){ return '<option value="'+escHtml(a)+'"'+(a===val?' selected':'')+'>'+escHtml(a)+'</option>'; }).join('')+'</select>';
+}
+async function loadPubAlliances(){
+  var r=await sb.rpc('state_alliances');
+  PUB_ALLIANCES=(!r.error&&Array.isArray(r.data))?r.data.map(function(x){ return x.alliance; }):[];
+}
+
 // ── PROFILE SETUP SCREEN ─────────────────────────────────
 var PROF_ID='', PROF_ALLIANCE='', PROF_ERR='';
 
 function renderProfileSetup(app){
   var isNew = AUTH_STEP==='pin-profile';
   var name = NAME_INP.trim() || (SESSION?SESSION.name:'');
+  // Signup happens before login: the alliance list comes from state_alliances().
+  if(PUB_ALLIANCES===null&&!ALLIANCE_LIST.length){ PUB_ALLIANCES=[]; loadPubAlliances().then(function(){ if(AUTH_STEP==='pin-profile'||(SESSION&&SESSION.needsProfile)) render(); }); }
   app.innerHTML=
     '<div class="auth">'+
       '<div class="auth-logo">📝</div>'+
@@ -1635,7 +1709,7 @@ function renderProfileSetup(app){
       '<div class="auth-state">· State 3044 ·</div>'+
       '<div class="auth-card card">'+
         '<div style="font-size:12px;color:var(--t2);margin-bottom:14px;text-align:center;">'+
-          (isNew?'Almost there! Fill in your details to complete registration.':'Please add your Player ID and Alliance to continue.')+
+          (isNew?'Almost there! Fill in your details to complete registration.':'Please add your Player ID, alliance, furnace and troop levels to continue.')+
         '</div>'+
         '<div class="field"><label class="lbl">In-Game Name</label>'+
           '<input class="inp" value="'+name+'" disabled style="opacity:.5;">'+
@@ -1643,9 +1717,10 @@ function renderProfileSetup(app){
         '<div class="field"><label class="lbl">Player ID</label>'+
           '<input class="inp" id="profId" placeholder="Your numeric player ID" value="'+PROF_ID+'" autocomplete="off">'+
         '</div>'+
-        '<div class="field"><label class="lbl">Alliance</label>'+
-          '<input class="inp" id="profAlliance" placeholder="Your alliance name (e.g. HUM)" value="'+PROF_ALLIANCE+'" autocomplete="off">'+
+        '<div class="field"><label class="lbl" for="profAlliance">Alliance</label>'+
+          allianceFieldHtml('profAlliance',PROF_ALLIANCE,'Your alliance tag')+
         '</div>'+
+        troopsFormHtml('pt',PROF_TROOPS)+
         (PROF_ERR?'<div class="err">'+PROF_ERR+'</div>':'')+
         '<button class="btn btn-p" id="profSubmit">'+(isNew?'Submit Registration →':'Save & Continue →')+'</button>'+
         '<button class="btn btn-d" id="profBack" style="margin-top:8px;">← Back</button>'+
@@ -1654,12 +1729,16 @@ function renderProfileSetup(app){
     '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>';
 
   document.getElementById('profId').addEventListener('input',function(e){ PROF_ID=e.target.value; });
-  document.getElementById('profAlliance').addEventListener('input',function(e){ PROF_ALLIANCE=e.target.value; });
+  ['input','change'].forEach(function(ev){ document.getElementById('profAlliance').addEventListener(ev,function(e){ PROF_ALLIANCE=e.target.value; }); });
+  troopsWire('pt',PROF_TROOPS);
 
   document.getElementById('profSubmit').addEventListener('click',async function(){
     var pid=PROF_ID.trim();
     var pal=PROF_ALLIANCE.trim();
+    var tv=troopsRead('pt');
     if(!pid||!pal){ PROF_ERR='Please fill in all fields.'; render(); return; }
+    if(!troopsComplete(tv)){ PROF_ERR='Please choose your furnace level and all troop levels.'; render(); return; }
+    tv.troops_updated_at=new Date().toISOString();
     var name2=NAME_INP.trim()||(SESSION?SESSION.name:'');
 
     if(isNew){
@@ -1676,20 +1755,22 @@ function renderProfileSetup(app){
       var ins=await sb.from('players').insert({
         name:name2, pin:pinToStore,
         player_id:pid, alliance:pal,
-        status:'pending'
+        status:'pending',
+        fc_level:tv.fc_level, inf_tier:tv.inf_tier, inf_fc:tv.inf_fc, lan_tier:tv.lan_tier, lan_fc:tv.lan_fc,
+        mar_tier:tv.mar_tier, mar_fc:tv.mar_fc, troops_updated_at:tv.troops_updated_at
       });
       if(ins.error){ PROF_ERR='Error: '+ins.error.message; render(); return; }
       SESSION={name:name2,isAdmin:false,pending:true};
       localStorage.setItem('wos-session',JSON.stringify(SESSION));
-      AUTH_STEP='name'; PROF_ID=''; PROF_ALLIANCE=''; PROF_ERR='';
+      AUTH_STEP='name'; PROF_ID=''; PROF_ALLIANCE=''; PROF_ERR=''; PROF_TROOPS={};
       render();
     } else {
       // Update existing player
-      var upd=await sb.from('players').update({player_id:pid,alliance:pal}).eq('name',name2);
+      var upd=await sb.from('players').update(Object.assign({player_id:pid,alliance:pal},tv)).eq('name',name2);
       if(upd.error){ PROF_ERR='Error: '+upd.error.message; render(); return; }
       SESSION=Object.assign({},SESSION,{name:name2,isAdmin:name2===ADMIN_NAME,needsProfile:false});
       localStorage.setItem('wos-session',JSON.stringify(SESSION));
-      PROF_ID=''; PROF_ALLIANCE=''; PROF_ERR='';
+      PROF_ID=''; PROF_ALLIANCE=''; PROF_ERR=''; PROF_TROOPS={};
       await loadAll(); render();
     }
   });
@@ -1724,7 +1805,7 @@ function renderProfileComplete(app){
           '<input class="inp" id="profIdInp" placeholder="Your numeric player ID" autocomplete="off">'+
         '</div>'+
         '<div class="field"><label class="lbl">Alliance</label>'+
-          '<input class="inp" id="profAllianceInp" placeholder="Your alliance name" value="'+(myPlayer&&myPlayer.alliance||'')+'" autocomplete="off">'+
+          allianceFieldHtml('profAllianceInp',myPlayer&&myPlayer.alliance||'','Your alliance tag')+
         '</div>'+
         (PROF_ERR2?'<div class="err">'+PROF_ERR2+'</div>':'')+
         '<button class="btn btn-p" id="profSaveId">Save & Continue →</button>'+
@@ -1795,10 +1876,25 @@ function renderProfile(app){
         '<div style="margin-bottom:12px;">'+
           '<label style="font-size:11px;color:var(--t2);">Alliance</label>'+
           '<div style="display:flex;gap:8px;margin-top:4px;">'+
-            '<input class="inp" id="allianceInp" value="'+(myPlayer&&myPlayer.alliance||'')+'" placeholder="Alliance name">'+
+            allianceFieldHtml('allianceInp',myPlayer&&myPlayer.alliance||'','Alliance tag')+
             '<button class="btn btn-g btn-sm" id="saveAlliance" style="flex-shrink:0;padding:8px 14px;">Save</button>'+
           '</div>'+
         '</div>'+
+      '</div>'+
+      '<div class="glabel">Furnace & troops</div>'+
+      '<div class="panel">'+
+        troopsFormHtml('mt',Object.assign({},MY_TROOPS||{},PROF_TROOPS))+
+        '<div style="font-size:12px;color:var(--t3);margin:4px 0 10px;">Only you and the state admins see these.'+
+          (MY_TROOPS&&MY_TROOPS.troops_updated_at?' Last updated '+fmtDay(MY_TROOPS.troops_updated_at)+'.':'')+'</div>'+
+        '<button class="btn btn-g" id="saveTroops">Save levels</button>'+
+      '</div>'+
+      '<div class="glabel">Change PIN</div>'+
+      '<div class="panel">'+
+        '<div class="field"><label class="lbl" for="pinOld">Current PIN</label><input class="inp" id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>'+
+        '<div class="field"><label class="lbl" for="pinNew">New PIN · 6 digits</label><input class="inp" id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'+
+        '<div class="field"><label class="lbl" for="pinNew2">New PIN again</label><input class="inp" id="pinNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'+
+        '<div class="err" id="pinErr"></div>'+
+        '<button class="btn btn-g" id="savePin">Change PIN</button>'+
       '</div>'+
       // Member since
       '<div style="text-align:center;font-size:11px;color:#525f6b;margin-top:8px;">'+
@@ -1813,6 +1909,32 @@ function renderProfile(app){
   document.getElementById('backHome').addEventListener('click',function(){ PROFILE_OPEN=false; render(); });
   document.getElementById('profSignOut').addEventListener('click',function(){
     confirmDanger('Sign out? You can sign back in with your PIN.',{title:'Sign out',confirmLabel:'Sign out',danger:false}).then(function(ok){ if(ok){ PROFILE_OPEN=false; logout(); } });
+  });
+
+  troopsWire('mt',PROF_TROOPS);
+  document.getElementById('saveTroops').addEventListener('click',async function(){
+    var tv=troopsRead('mt');
+    if(!troopsComplete(tv)){ toast('Choose your furnace level and all troop levels'); return; }
+    tv.troops_updated_at=new Date().toISOString();
+    var r=await sb.from('players').update(tv).eq('name',SESSION.name);
+    if(r.error){ toast('Error: '+r.error.message); return; }
+    MY_TROOPS=tv; PROF_TROOPS={};
+    toast('✅ Levels saved'); render();
+  });
+  document.getElementById('savePin').addEventListener('click',async function(){
+    var o=document.getElementById('pinOld').value, n=document.getElementById('pinNew').value, n2=document.getElementById('pinNew2').value;
+    var er=document.getElementById('pinErr');
+    if(!/^[0-9]{6}$/.test(o)||!/^[0-9]{6}$/.test(n)){ er.textContent='PINs are 6 digits.'; return; }
+    if(n!==n2){ er.textContent='The new PIN and its repeat differ.'; return; }
+    if(n===o){ er.textContent='The new PIN is the same as the current one.'; return; }
+    var btn=this; btn.disabled=true; er.textContent='';
+    var r=await sb.rpc('change_my_pin',{p_old:await hashPin(o),p_new:await hashPin(n)});
+    btn.disabled=false;
+    if(r.error){ er.textContent='Error: '+r.error.message; return; }
+    if(r.data==='wrong'){ er.textContent='Current PIN is wrong.'; return; }
+    if(r.data==='locked'){ er.textContent='Too many wrong tries. Try again in 15 minutes.'; return; }
+    ['pinOld','pinNew','pinNew2'].forEach(function(id){ document.getElementById(id).value=''; });
+    toast('✅ PIN changed. Use the new one next time you sign in.');
   });
 
   // Alliance save
@@ -2693,9 +2815,10 @@ function renderAdminPanel(app){
   if(isSuper)              tabs.push({id:'roles',group:'People',label:'Roles',sub:'Who can manage what',color:'#9fc7eb',val:ADMIN_ROLES.length});
   if(isChf)                tabs.push({id:'alliances',group:'People',label:'Alliances',sub:'The state\'s alliances & colours',color:'#9fc7eb',val:ALLIANCE_LIST.length});
   if(isChf||isTrMgr)       tabs.push({id:'transfer',group:'Modules',label:'Transfer',sub:'Transfer periods',color:MOD_COLORS.transfer.text});
+  if(isChf)                tabs.push({id:'members',group:'People',label:'Member data',sub:'Furnace & troop levels',color:'#9fc7eb'});
   if(isChf)                tabs.push({id:'stats',group:'System',label:'Stats',sub:'Players by alliance',color:'#a3b3c2'});
   if(isSuper)              tabs.push({id:'logs',group:'System',label:'Logs',sub:'Every change & app error',color:'#a3b3c2'});
-  var ICON_FOR={players:'players',roles:'roles',alliances:'alliances',transfer:'transfer',stats:'stats',logs:'logs'};
+  var ICON_FOR={players:'players',roles:'roles',alliances:'alliances',members:'troopdata',transfer:'transfer',stats:'stats',logs:'logs'};
 
   // No section chosen (or one this user can't open) shows the list itself.
   var cur=tabs.find(function(t){ return t.id===ADMIN_TAB; });
@@ -2727,7 +2850,7 @@ function renderAdminPanel(app){
       }).join('')+'</div></section>';
     }).join('');
     ac.querySelectorAll('.row[data-tab]').forEach(function(b){
-      b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; render(); window.scrollTo(0,0); });
+      b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; if(ADMIN_TAB==='members') MD_ROWS=null; render(); window.scrollTo(0,0); });
     });
     return;
   }
@@ -2735,6 +2858,7 @@ function renderAdminPanel(app){
   if(ADMIN_TAB==='roles')    renderAdminRoles(ac);
 
   if(ADMIN_TAB==='alliances') renderAdminAlliances(ac);
+  if(ADMIN_TAB==='members')  renderAdminMembers(ac);
   if(ADMIN_TAB==='transfer') renderTransferAdmin(ac);
   if(ADMIN_TAB==='stats')    renderAdminStats(ac);
   if(ADMIN_TAB==='logs')     renderAdminLogs(ac);
@@ -2768,7 +2892,7 @@ function renderAdminAlliances(ac){
     '</div>'+
     '<div class="glabel">Alliances<span class="glabel-n">'+list.length+'</span></div>'+
     (list.length?'<div class="group">'+rows+'</div>':
-      '<div class="empty"><div class="empty-icon">🛡️</div><p>No alliances yet. Add the state\'s alliances above; players pick from this list.</p></div>');
+      '<div class="empty"><div class="empty-icon">🛡️</div><p>No alliances yet. Add the state\'s alliances above; players pick from this list when they sign up.</p></div>');
 
   async function saveOrder(arr){
     var ups=arr.map(function(al,i){ return sb.from('alliance_colors').update({ord:i,updated_by:SESSION.name,updated_at:new Date().toISOString()}).eq('alliance',al); });
@@ -2836,6 +2960,53 @@ function renderAdminAlliances(ac){
       await saveOrder(ALLIANCE_LIST);
       toast('🗑 '+al+' removed'); render();
     });
+  });
+}
+
+// ── MEMBER DATA TAB (furnace & troops, chief admins) ─────
+var MD_ROWS=null, MD_ALLY='', MD_ERR='';
+function fcRank(v){ var i=FC_LEVELS.indexOf(v); return i<0?-1:i; }
+function renderAdminMembers(ac){
+  if(!isChief(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>'; return; }
+  if(MD_ROWS===null){
+    ac.innerHTML='<div class="empty"><p>Loading…</p></div>';
+    sb.rpc('member_troops').then(function(r){
+      if(r.error){ MD_ERR=r.error.message; MD_ROWS=[]; } else { MD_ERR=''; MD_ROWS=r.data||[]; }
+      if(MODULE==='adminpanel'&&ADMIN_TAB==='members') render();
+    });
+    return;
+  }
+  var rows=MD_ROWS.filter(function(x){ return x.status!=='pending'&&(!MD_ALLY||x.alliance===MD_ALLY); })
+    .sort(function(a,b){ return fcRank(b.fc_level)-fcRank(a.fc_level)||String(a.name).localeCompare(b.name); });
+  var done=rows.filter(troopsComplete).length;
+  var allys=getAllAlliances();
+  ac.innerHTML=
+    '<div class="panel" style="display:flex;gap:8px;align-items:center;margin-top:4px;">'+
+      '<select class="sel" id="mdAlly" style="flex:1;min-width:0;"><option value="">All alliances</option>'+
+        allys.map(function(a){ return '<option value="'+escHtml(a)+'"'+(a===MD_ALLY?' selected':'')+'>'+escHtml(a)+'</option>'; }).join('')+'</select>'+
+      '<button class="btn btn-g" id="mdCsv" style="width:auto;flex-shrink:0;padding:12px 16px;">CSV</button>'+
+    '</div>'+
+    (MD_ERR?'<div class="err">'+escHtml(MD_ERR)+'</div>':'')+
+    '<div class="glabel">Members<span class="glabel-n">'+done+' of '+rows.length+' filled in</span></div>'+
+    (rows.length?'<div class="group">'+rows.map(function(x){
+      var has=troopsComplete(x);
+      return '<div class="md-row"><div class="md-main">'+
+        '<div class="md-name">'+escHtml(x.name)+(x.alliance?' '+allianceChip(x.alliance):'')+'</div>'+
+        (has?'<div class="md-sub">'+TROOP_TYPES.map(function(t){ return t[1].slice(0,3)+' '+escHtml(x[t[0]+'_tier'])+' · '+escHtml(x[t[0]+'_fc']); }).join('<br>')+'</div>':
+          '<div class="md-miss">Not filled in yet</div>')+
+        '</div><div class="md-fc">'+(x.fc_level?escHtml(x.fc_level):'—')+'</div></div>';
+    }).join('')+'</div>':'<div class="empty"><p>No members here yet.</p></div>');
+  document.getElementById('mdAlly').addEventListener('change',function(e){ MD_ALLY=e.target.value; render(); });
+  document.getElementById('mdCsv').addEventListener('click',function(){
+    var head=['Name','Player ID','Alliance','Furnace','Infantry tier','Infantry FC','Lancer tier','Lancer FC','Marksman tier','Marksman FC','Updated'];
+    var q=function(v){ v=v==null?'':String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+    var lines=[head.join(',')].concat(rows.map(function(x){
+      return [x.name,x.player_id,x.alliance,x.fc_level,x.inf_tier,x.inf_fc,x.lan_tier,x.lan_fc,x.mar_tier,x.mar_fc,x.troops_updated_at?String(x.troops_updated_at).slice(0,10):''].map(q).join(',');
+    }));
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));
+    a.download='members-'+(MD_ALLY||'all')+'-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
   });
 }
 
