@@ -157,6 +157,12 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .cx-next ul{margin:6px 0 0;padding-left:18px;}
 .cx-next b{color:var(--t);}
 .cx-next em{color:#d98a7f;font-style:normal;font-weight:700;margin-left:4px;}
+.cx-cls{margin-bottom:4px;}
+.cx-piece{padding:12px 0;border-top:1px solid var(--b);}
+.cx-piece:first-of-type{border-top:none;}
+.cx-piece-n{font-size:13px;font-weight:700;color:var(--t);margin-bottom:8px;}
+.cx-charm-no,.cx-track{font-size:11px;font-weight:700;color:var(--t2);margin:8px 0 6px;}
+.cx-mut{color:var(--t3);}
 .cx-sub{font-size:13px;font-weight:700;color:var(--t);margin:14px 0 8px;}
 
 /* CONTENT */
@@ -2226,6 +2232,633 @@ var CALC_PETS = (() => {
   return __toCommonJS(pets_exports);
 })();
 </script>
+<script>/* calculator data: gear (generated from Masa-st-yedek kutuphane/veri/chiefGear.ts) */
+var CALC_GEAR = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // ../../../../../../home/user/Masa-st-yedek/kutuphane/veri/chiefGear.ts
+  var chiefGear_exports = {};
+  __export(chiefGear_exports, {
+    EXCHANGE: () => EXCHANGE,
+    GEAR_CLASSES: () => GEAR_CLASSES,
+    PIECES: () => PIECES,
+    STEPS: () => STEPS,
+    ZERO: () => ZERO,
+    gearCost: () => gearCost,
+    stepIndex: () => stepIndex,
+    sumCosts: () => sumCosts
+  });
+  var ROWS = [
+    ["green", 0, 1500, 15, 0, 0, 224400, 9.35, 0],
+    ["green", 1, 3800, 40, 0, 0, 306e3, 12.75, 0],
+    ["blue", 0, 7e3, 70, 0, 0, 408e3, 17, 0],
+    ["blue", 1, 9700, 95, 0, 0, 51e4, 21.25, 0],
+    ["blue", 2, 0, 0, 45, 0, 612e3, 25.5, 0],
+    ["blue", 3, 0, 0, 50, 0, 714e3, 29.75, 0],
+    ["purple", 0, 0, 0, 60, 0, 816e3, 34, 0],
+    ["purple", 1, 0, 0, 70, 0, 885360, 36.89, 0],
+    ["purple", 2, 6500, 65, 40, 0, 954720, 39.78, 0],
+    ["purple", 3, 8e3, 80, 50, 0, 1024080, 42.67, 0],
+    ["purpleT1", 0, 1e4, 95, 60, 0, 1093440, 45.56, 0],
+    ["purpleT1", 1, 11e3, 110, 70, 0, 1162800, 48.45, 0],
+    ["purpleT1", 2, 13e3, 130, 85, 0, 1232160, 51.34, 0],
+    ["purpleT1", 3, 15e3, 160, 100, 0, 1301520, 54.23, 0],
+    ["gold", 0, 22e3, 220, 40, 0, 1362720, 56.78, 0],
+    ["gold", 1, 23e3, 230, 40, 0, 1423920, 59.33, 0],
+    ["gold", 2, 25e3, 250, 45, 0, 1485120, 61.88, 0],
+    ["gold", 3, 26e3, 260, 45, 0, 1546320, 64.43, 0],
+    ["goldT1", 0, 28e3, 280, 45, 0, 1607520, 66.98, 0],
+    ["goldT1", 1, 3e4, 300, 55, 0, 1668720, 69.53, 0],
+    ["goldT1", 2, 32e3, 320, 55, 0, 1729920, 72.08, 0],
+    ["goldT1", 3, 35e3, 340, 55, 0, 1791120, 74.63, 0],
+    ["goldT2", 0, 38e3, 390, 55, 0, 1852320, 77.18, 0],
+    ["goldT2", 1, 43e3, 430, 75, 0, 1913520, 79.73, 0],
+    ["goldT2", 2, 45e3, 460, 80, 0, 1974720, 82.28, 0],
+    ["goldT2", 3, 48e3, 500, 85, 0, 204e4, 85, 0],
+    ["red", 0, 5e4, 530, 85, 10, 2142e3, 89.25, 40],
+    ["red", 1, 52e3, 560, 90, 10, 2244e3, 93.5, 80],
+    ["red", 2, 54e3, 590, 95, 10, 2346e3, 97.75, 120],
+    ["red", 3, 56e3, 620, 100, 10, 2448e3, 102, 160],
+    ["redT1", 0, 59e3, 670, 110, 15, 255e4, 106.25, 290],
+    ["redT1", 1, 61e3, 700, 115, 15, 2652e3, 110.5, 330],
+    ["redT1", 2, 63e3, 730, 120, 15, 2754e3, 114.75, 370],
+    ["redT1", 3, 65e3, 760, 125, 15, 2856e3, 119, 410],
+    ["redT2", 0, 68e3, 810, 135, 20, 2958e3, 123.25, 540],
+    ["redT2", 1, 7e4, 840, 140, 20, 306e4, 127.5, 580],
+    ["redT2", 2, 72e3, 870, 145, 20, 3162e3, 131.75, 620],
+    ["redT2", 3, 74e3, 900, 150, 20, 3264e3, 136, 660],
+    ["redT3", 0, 77e3, 950, 160, 25, 3366e3, 140.25, 790],
+    ["redT3", 1, 8e4, 990, 165, 25, 3468e3, 144.5, 830],
+    ["redT3", 2, 83e3, 1030, 170, 25, 357e4, 148.75, 870],
+    ["redT3", 3, 86e3, 1070, 180, 25, 3672e3, 153, 910],
+    ["redT4", 0, 12e4, 1500, 250, 40, 3876e3, 161.5, 1050],
+    ["redT4", 1, 14e4, 1650, 275, 40, 408e4, 170, 1100],
+    ["redT4", 2, 16e4, 1800, 300, 40, 4284e3, 178.5, 1150],
+    ["redT4", 3, 18e4, 1950, 325, 40, 4488e3, 187, 1200],
+    ["redT5", 0, 2e5, 2100, 350, 60, 4692e3, 195.5, 1340],
+    ["redT5", 1, 22e4, 2250, 375, 60, 4896e3, 204, 1390],
+    ["redT5", 2, 24e4, 2400, 400, 60, 51e5, 212.5, 1440],
+    ["redT5", 3, 26e4, 2550, 425, 60, 5304e3, 221, 1490],
+    ["redT6", 0, 28e4, 2700, 450, 80, 5508e3, 229.5, 1630],
+    ["redT6", 1, 3e5, 2850, 475, 80, 5712e3, 238, 1680],
+    ["redT6", 2, 32e4, 3e3, 500, 80, 5916e3, 246.5, 1730],
+    ["redT6", 3, 34e4, 3150, 525, 80, 612e4, 255, 1780]
+  ];
+  var SUB = {
+    red: [[12500, 132, 21, 2], [13e3, 140, 22, 2], [13500, 147, 23, 2], [14e3, 155, 25, 2]],
+    redT1: [[14750, 167, 27, 3], [15250, 175, 28, 3], [15750, 182, 30, 3], [16250, 190, 31, 3]],
+    redT2: [[17e3, 202, 33, 5], [17500, 210, 35, 5], [18e3, 217, 36, 5], [18500, 225, 37, 5]],
+    redT3: [[19250, 237, 40, 6], [2e4, 247, 41, 6], [20750, 257, 42, 6], [21500, 267, 45, 6]],
+    redT4: [[24e3, 300, 50, 8], [28e3, 330, 55, 8], [32e3, 360, 60, 8], [36e3, 390, 65, 8]],
+    redT5: [[4e4, 420, 70, 12], [44e3, 450, 75, 12], [48e3, 480, 80, 12], [52e3, 510, 85, 12]],
+    redT6: [[56e3, 540, 90, 16], [6e4, 570, 95, 16], [64e3, 600, 100, 16], [68e3, 630, 105, 16]]
+  };
+  var partsOf = (tier) => tier === "redT4" || tier === "redT5" || tier === "redT6" ? 5 : 4;
+  var res = (alloy, polish, plans, amber) => ({ alloy, polish, plans, amber });
+  var ZERO = res(0, 0, 0, 0);
+  var NONE = { id: "none", tier: null, stars: 0, cost: ZERO, power: 0, stat: 0, cap: 0 };
+  var STEPS = (() => {
+    var _a;
+    const out = [NONE];
+    for (const [tier, stars, alloy, polish, plans, amber, power, stat, cap] of ROWS) {
+      const id = tier + "-" + stars;
+      const part = (_a = SUB[tier]) == null ? void 0 : _a[stars];
+      const prev = out[out.length - 1];
+      if (part) {
+        const n = partsOf(tier);
+        const capFirst = cap - prev.cap - 10 * (n - 1);
+        for (let k = 1; k < n; k++) {
+          out.push({
+            id: id + "-s" + k,
+            tier: prev.tier,
+            stars: prev.stars,
+            sub: k,
+            subs: n,
+            cost: res(...part),
+            power: Math.round(prev.power + (power - prev.power) * k / n),
+            stat: Math.round((prev.stat + (stat - prev.stat) * k / n) * 100) / 100,
+            cap: prev.cap + capFirst + 10 * (k - 1)
+          });
+        }
+        const [a, p, pl, am] = part;
+        out.push({ id, tier, stars, cost: res(alloy - a * (n - 1), polish - p * (n - 1), plans - pl * (n - 1), amber - am * (n - 1)), power, stat, cap });
+      } else out.push({ id, tier, stars, cost: res(alloy, polish, plans, amber), power, stat, cap });
+    }
+    return out;
+  })();
+  var stepIndex = (id) => Math.max(0, STEPS.findIndex((x) => x.id === id));
+  var PIECES = [
+    { id: "helmet", cls: "lan" },
+    { id: "watch", cls: "lan" },
+    { id: "jacket", cls: "inf" },
+    { id: "pants", cls: "inf" },
+    { id: "ring", cls: "mar" },
+    { id: "cane", cls: "mar" }
+  ];
+  var GEAR_CLASSES = ["lan", "inf", "mar"];
+  var add = (a, b) => res(a.alloy + b.alloy, a.polish + b.polish, a.plans + b.plans, a.amber + b.amber);
+  function gearCost(from, to) {
+    const a = stepIndex(from);
+    const b = stepIndex(to);
+    let total = ZERO;
+    for (let i = a + 1; i <= b; i++) total = add(total, STEPS[i].cost);
+    const f = STEPS[a];
+    const t = STEPS[Math.max(a, b)];
+    return { res: total, power: t.power - f.power, cap: t.cap - f.cap, from: f, to: t };
+  }
+  function sumCosts(list) {
+    return list.reduce((s, c) => ({ res: add(s.res, c.res), power: s.power + c.power, cap: s.cap + c.cap }), { res: ZERO, power: 0, cap: 0 });
+  }
+  var EXCHANGE = [
+    { from: "plans", give: 10, to: "amber", get: 1, week: 500 },
+    { from: "plans", give: 1, to: "polish", get: 3, week: 500 },
+    { from: "plans", give: 1, to: "alloy", get: 300, week: 500 },
+    { from: "polish", give: 10, to: "plans", get: 1, week: 50 },
+    { from: "polish", give: 1, to: "alloy", get: 50, week: 1e3 },
+    { from: "alloy", give: 1e3, to: "plans", get: 1, week: 50 },
+    { from: "alloy", give: 200, to: "polish", get: 1, week: 500 }
+  ];
+  return __toCommonJS(chiefGear_exports);
+})();
+</script>
+<script>/* calculator data: charms (generated from Masa-st-yedek kutuphane/veri/charms.ts) */
+var CALC_CHARMS = (() => {
+  var __defProp = Object.defineProperty;
+  var __defProps = Object.defineProperties;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // ../../../../../../home/user/Masa-st-yedek/kutuphane/veri/charms.ts
+  var charms_exports = {};
+  __export(charms_exports, {
+    CHARM_EXCHANGE: () => CHARM_EXCHANGE,
+    CHARM_EXCHANGE_LEVEL: () => CHARM_EXCHANGE_LEVEL,
+    CHARM_MAX: () => CHARM_MAX,
+    CHARM_STEPS: () => CHARM_STEPS,
+    ZERO: () => ZERO,
+    charmCost: () => charmCost,
+    sumCharm: () => sumCharm
+  });
+  var LEVELS = [
+    [5, 5, 0, 205700, 9],
+    [40, 15, 0, 288e3, 12],
+    [60, 40, 0, 37e4, 16],
+    [80, 100, 0, 452e3, 19],
+    [100, 200, 0, 576e3, 25],
+    [120, 300, 0, 7e5, 30],
+    [140, 400, 0, 824e3, 35],
+    [200, 400, 0, 948e3, 40],
+    [300, 400, 0, 1072e3, 45],
+    [420, 420, 0, 1196e3, 50],
+    [560, 420, 0, 132e4, 55],
+    [580, 450, 15, 1536e3, 64],
+    [580, 450, 30, 1752e3, 73],
+    [600, 500, 45, 1968e3, 82],
+    [600, 500, 70, 2184e3, 91],
+    [650, 550, 100, 24e5, 100],
+    [765, 630, 135, 2616e3, 109],
+    [1300, 1130, 180, 2832e3, 118]
+  ];
+  var L18 = [[100, 90, 20], ...Array(8).fill([150, 130, 20])];
+  var partsOf = (level) => level <= 4 ? 1 : level <= 11 ? 4 : level <= 16 ? 5 : 9;
+  var split = (n, k) => Array.from({ length: k }, (_, j) => Math.floor(n / k) + (j < n % k ? 1 : 0));
+  var ZERO = { guides: 0, designs: 0, secrets: 0 };
+  var CHARM_STEPS = (() => {
+    const out = [{ i: 0, level: 0, cost: ZERO, power: 0, stat: 0 }];
+    LEVELS.forEach(([guides, designs, secrets, power, stat], k) => {
+      const level = k + 1;
+      const n = partsOf(level);
+      const prev = out[out.length - 1];
+      const g = level === 18 ? L18.map((x) => x[0]) : split(guides, n);
+      const d = level === 18 ? L18.map((x) => x[1]) : split(designs, n);
+      const s = level === 18 ? L18.map((x) => x[2]) : split(secrets, n);
+      for (let j = 0; j < n; j++) {
+        const whole = j === n - 1;
+        out.push(__spreadProps(__spreadValues({
+          i: out.length,
+          level: whole ? level : level - 1
+        }, whole ? {} : { part: j + 1, parts: n }), {
+          cost: { guides: g[j], designs: d[j], secrets: s[j] },
+          power: whole ? power : Math.round(prev.power + (power - prev.power) * (j + 1) / n),
+          stat: whole ? stat : Math.round((prev.stat + (stat - prev.stat) * (j + 1) / n) * 100) / 100
+        }));
+      }
+    });
+    return out;
+  })();
+  var CHARM_MAX = CHARM_STEPS.length - 1;
+  var clampStep = (i) => Math.min(Math.max(Math.round(i) || 0, 0), CHARM_MAX);
+  function charmCost(from, to) {
+    const a = clampStep(from);
+    const b = Math.max(a, clampStep(to));
+    const res = __spreadValues({}, ZERO);
+    for (let i = a + 1; i <= b; i++) {
+      res.guides += CHARM_STEPS[i].cost.guides;
+      res.designs += CHARM_STEPS[i].cost.designs;
+      res.secrets += CHARM_STEPS[i].cost.secrets;
+    }
+    return { res, power: CHARM_STEPS[b].power - CHARM_STEPS[a].power, from: CHARM_STEPS[a], to: CHARM_STEPS[b] };
+  }
+  function sumCharm(list) {
+    return list.reduce(
+      (t, c) => ({ res: { guides: t.res.guides + c.res.guides, designs: t.res.designs + c.res.designs, secrets: t.res.secrets + c.res.secrets }, power: t.power + c.power }),
+      { res: __spreadValues({}, ZERO), power: 0 }
+    );
+  }
+  var CHARM_EXCHANGE_LEVEL = 11;
+  var CHARM_EXCHANGE = [
+    { from: "guides", give: 2, to: "designs", get: 1 },
+    { from: "designs", give: 2, to: "guides", get: 1 },
+    { from: "guides", give: 40, to: "secrets", get: 1 },
+    { from: "designs", give: 40, to: "secrets", get: 1 }
+  ];
+  return __toCommonJS(charms_exports);
+})();
+</script>
+<script>/* calculator data: experts (generated from Masa-st-yedek kutuphane/veri/experts.ts) */
+var CALC_EXPERTS = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // ../../../../../../home/user/Masa-st-yedek/kutuphane/veri/experts.ts
+  var experts_exports = {};
+  __export(experts_exports, {
+    EXPERTS: () => EXPERTS,
+    GIFTS: () => GIFTS,
+    REL_MAX: () => REL_MAX,
+    expertById: () => expertById,
+    giftCount: () => giftCount,
+    normRel: () => normRel,
+    relCost: () => relCost,
+    relReaches: () => relReaches,
+    relValue: () => relValue,
+    skillCost: () => skillCost,
+    skillNeeds: () => skillNeeds,
+    skillUnlock: () => skillUnlock,
+    totalNeed: () => totalNeed
+  });
+  var EXPERTS = [
+    {
+      id: "cyrille",
+      name: "Cyrille",
+      gen: 1,
+      estimated: false,
+      affinity: [1e3, 200, 210, 220, 230, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 730, 760, 790, 820, 850, 880, 910, 940, 970, 1e3, 1040, 1080, 1120, 1160, 1200, 1240, 1280, 1320, 1360, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1900, 1950, 2e3, 2050, 2100, 2150, 2200, 2250, 2300, 2350, 2400, 2450, 2500, 2550, 2600, 2650, 2700, 2750, 2800, 2850, 2900, 2950, 3e3, 3050, 3100, 3150, 3200, 3250, 3300, 3350, 3400, 3450, 3500, 3550, 3600, 3650, 3700, 3750, 3800, 3850, 3900, 3950],
+      sigils: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50],
+      skills: [
+        { id: "entrapment", name: "Entrapment", max: 10, books: [0, 70, 140, 210, 280, 350, 420, 490, 560, 630], minutes: [0, 60, 120, 180, 240, 300, 360, 420, 480, 540], caps: { 20: 4, 30: 7, 40: 7 } },
+        { id: "scavenging", name: "Scavenging", max: 5, books: [0, 400, 800, 1600, 3200], minutes: [0, 460, 920, 1840, 3680], caps: { 20: 2, 30: 2 } },
+        { id: "weapon-master", name: "Weapon Master", max: 5, books: [0, 500, 1e3, 2e3, 4e3], minutes: [0, 720, 1440, 2880, 5760] },
+        { id: "ursas-bane", name: "Ursa's Bane", max: 10, books: [0, 100, 200, 300, 400, 500, 600, 700, 800, 900], minutes: [0, 170, 340, 510, 690, 860, 1030, 1210, 1380, 1550] }
+      ]
+    },
+    {
+      id: "agnes",
+      name: "Agnes",
+      gen: 1,
+      estimated: false,
+      affinity: [1e3, 240, 260, 270, 280, 290, 320, 340, 360, 390, 410, 440, 460, 480, 510, 530, 560, 580, 600, 630, 650, 680, 700, 720, 750, 770, 800, 820, 840, 880, 920, 950, 990, 1020, 1060, 1100, 1130, 1170, 1200, 1250, 1300, 1350, 1400, 1440, 1490, 1540, 1590, 1640, 1680, 1740, 1800, 1860, 1920, 1980, 2040, 2100, 2160, 2220, 2280, 2340, 2400, 2460, 2520, 2580, 2640, 2700, 2760, 2820, 2880, 2940, 3e3, 3060, 3120, 3180, 3240, 3300, 3360, 3420, 3480, 3540, 3600, 3660, 3720, 3780, 3840, 3900, 3960, 4020, 4080, 4140, 4200, 4260, 4320, 4380, 4440, 4500, 4560, 4620, 4680, 4740],
+      sigils: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50],
+      skills: [
+        { id: "efficient-recon", name: "Efficient Recon", max: 5, books: [0, 500, 1e3, 2e3, 4e3], minutes: [0, 720, 1440, 2880, 5760] },
+        { id: "optimization", name: "Optimization", max: 5, books: [0, 400, 800, 1600, 3200], minutes: [0, 570, 1150, 2300, 4600] },
+        { id: "project-management", name: "Project Management", max: 5, books: [0, 200, 400, 800, 1600], minutes: [0, 230, 460, 920, 1840] },
+        { id: "covert-knowledge", name: "Covert Knowledge", max: 10, books: [0, 100, 200, 300, 400, 500, 600, 700, 800, 900], minutes: [0, 170, 340, 510, 690, 860, 1030, 1210, 1380, 1550] }
+      ]
+    },
+    {
+      id: "holger",
+      name: "Holger",
+      gen: 1,
+      estimated: false,
+      affinity: [1e3, 600, 630, 660, 690, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200, 1260, 1320, 1380, 1440, 1500, 1560, 1620, 1680, 1740, 1800, 1860, 1920, 1980, 2040, 2100, 2190, 2280, 2370, 2460, 2550, 2640, 2730, 2820, 2910, 3e3, 3120, 3240, 3360, 3480, 3600, 3720, 3840, 3960, 4080, 4200, 4350, 4500, 4650, 4800, 4950, 5100, 5250, 5400, 5550, 5700, 5850, 6e3, 6150, 6300, 6450, 6600, 6750, 6900, 7050, 7200, 7350, 7500, 7650, 7800, 7950, 8100, 8250, 8400, 8550, 8700, 8850, 9e3, 9150, 9300, 9450, 9600, 9750, 9900, 10050, 10200, 10350, 10500, 10650, 10800, 10950, 11100, 11250, 11400, 11550, 11700, 11850],
+      sigils: [8, 16, 24, 32, 40, 48, 56, 64, 72, 80],
+      skills: [
+        { id: "arena-elite", name: "Arena Elite", max: 10, books: [0, 600, 1200, 1800, 2400, 3e3, 3600, 4200, 4800, 5400], minutes: [0, 1380, 2760, 4140, 5530, 6910, 8290, 9670, 11060, 12440] },
+        { id: "crowd-pleaser", name: "Crowd Pleaser", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 510, 1030, 1550, 2070, 2590, 3110, 3620, 4140, 4660], caps: { 50: 7 } },
+        { id: "arena-star", name: "Arena Star", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 510, 1030, 1550, 2070, 2590, 3110, 3620, 4140, 4660], caps: { 50: 10 } },
+        { id: "legacy", name: "Legacy", max: 10, books: [0, 600, 1200, 1800, 2400, 3e3, 3600, 4200, 4800, 5400], minutes: [0, 1380, 2760, 4140, 5530, 6910, 8290, 9670, 11060, 12440] }
+      ]
+    },
+    {
+      id: "romulus",
+      name: "Romulus",
+      gen: 1,
+      estimated: false,
+      affinity: [1e3, 1100, 1160, 1210, 1270, 1320, 1430, 1540, 1650, 1760, 1870, 1980, 2090, 2200, 2310, 2420, 2530, 2640, 2750, 2860, 2970, 3080, 3190, 3300, 3410, 3520, 3630, 3740, 3850, 4020, 4180, 4350, 4510, 4680, 4840, 5010, 5170, 5340, 5500, 5720, 5940, 6160, 6380, 6600, 6820, 7040, 7260, 7480, 7700, 7980, 8250, 8530, 8800, 9080, 9350, 9630, 9900, 10180, 10450, 10730, 11e3, 11280, 11550, 11830, 12100, 12380, 12650, 12930, 13200, 13480, 13750, 14030, 14300, 14580, 14850, 15130, 15400, 15680, 15950, 16230, 16500, 16780, 17050, 17330, 17600, 17880, 18150, 18430, 18700, 18980, 19250, 19530, 19800, 20080, 20350, 20630, 20900, 21180, 21450, 21730],
+      sigils: [20, 40, 80, 120, 160, 200, 240, 280, 320, 360],
+      skills: [
+        { id: "call-of-war", name: "Call of War", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 510, 1030, 1550, 2070, 2590, 3110, 3620, 4140, 4660] },
+        { id: "last-line", name: "Last Line", max: 20, books: [0, 500, 1e3, 1500, 2e3, 2500, 3e3, 3500, 4e3, 4500, 5e3, 5500, 6e3, 7e3, 8e3, 8e3, 9e3, 9e3, 1e4, 1e4], minutes: [0, 1440, 2880, 4320, 5760, 7200, 8640, 10080, 11520, 12960, 14400, 15840, 17280, 20160, 23040, 23040, 25920, 25920, 28800, 28800] },
+        { id: "spirit-of-aeetis", name: "Spirit of Aeetis", max: 20, books: [0, 800, 1500, 2200, 3e3, 3800, 4500, 5200, 6e3, 6800, 7500, 8200, 9e3, 10500, 12e3, 12e3, 13500, 13500, 15e3, 15e3], minutes: [0, 2650, 4960, 7280, 9930, 12580, 14900, 17220, 19870, 22520, 24840, 27150, 29800, 34770, 39740, 39740, 44710, 44710, 49680, 49680] },
+        { id: "one-heart", name: "One Heart", max: 20, books: [0, 800, 1500, 2200, 3e3, 3800, 4500, 5200, 6e3, 6800, 7500, 8200, 9e3, 10500, 12e3, 12e3, 13500, 13500, 15e3, 15e3], minutes: [0, 2990, 5610, 8230, 11230, 14220, 16840, 19460, 22460, 25460, 28080, 30700, 33690, 39310, 44920, 44920, 50540, 50540, 56160, 56160] }
+      ]
+    },
+    {
+      id: "baldur",
+      name: "Baldur",
+      gen: 2,
+      estimated: false,
+      affinity: [1e3, 400, 420, 440, 460, 480, 520, 560, 600, 640, 680, 720, 760, 800, 840, 880, 920, 960, 1e3, 1040, 1080, 1120, 1160, 1200, 1240, 1280, 1320, 1360, 1400, 1460, 1520, 1580, 1640, 1700, 1760, 1820, 1880, 1940, 2e3, 2080, 2160, 2240, 2320, 2400, 2480, 2560, 2640, 2720, 2800, 2900, 3e3, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4e3, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5e3, 5100, 5200, 5300, 5400, 5500, 5600, 5700, 5800, 5900, 6e3, 6100, 6200, 6300, 6400, 6500, 6600, 6700, 6800, 6900, 7e3, 7100, 7200, 7300, 7400, 7500, 7600, 7700, 7800, 7900],
+      sigils: [6, 12, 18, 24, 30, 36, 42, 48, 54, 60],
+      skills: [
+        { id: "blazing-sunrise", name: "Blazing Sunrise", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 430, 860, 1290, 1720, 2160, 2590, 3020, 3450, 3880], caps: { 60: 9, 70: 10 } },
+        { id: "honored-conquest", name: "Honored Conquest", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 430, 860, 1290, 1720, 2160, 2590, 3020, 3450, 3880] },
+        { id: "bounty-hunter", name: "Bounty Hunter", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 430, 860, 1290, 1720, 2160, 2590, 3020, 3450, 3880] },
+        { id: "dawn-hymn", name: "Dawn Hymn", max: 10, books: [0, 500, 1e3, 1500, 2e3, 2500, 3e3, 3500, 4e3, 4500], minutes: [0, 860, 1720, 2590, 3450, 4320, 5180, 6040, 6910, 7770] }
+      ]
+    },
+    {
+      id: "fabian",
+      name: "Fabian",
+      gen: 2,
+      estimated: false,
+      affinity: [1e3, 1e3, 1050, 1100, 1150, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2e3, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3e3, 3100, 3200, 3300, 3400, 3500, 3650, 3800, 3950, 4100, 4250, 4400, 4550, 4700, 4850, 5e3, 5200, 5400, 5600, 5800, 6e3, 6200, 6400, 6600, 6800, 7e3, 7250, 7500, 7750, 8e3, 8250, 8500, 8750, 9e3, 9250, 9500, 9750, 1e4, 10250, 10500, 10750, 11e3, 11250, 11500, 11750, 12e3, 12250, 12500, 12750, 13e3, 13250, 13500, 13750, 14e3, 14250, 14500, 14750, 15e3, 15250, 15500, 15750, 16e3, 16250, 16500, 16750, 17e3, 17250, 17500, 17750, 18e3, 18250, 18500, 18750, 19e3, 19250, 19500, 19750],
+      sigils: [12, 24, 36, 48, 60, 72, 84, 96, 108, 120],
+      skills: [
+        { id: "salvager", name: "Salvager", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 430, 860, 1290, 1720, 2160, 2590, 3020, 3450, 3880] },
+        { id: "crisis-rescue", name: "Crisis Rescue", max: 10, books: [0, 500, 1e3, 1500, 2e3, 2500, 3e3, 3500, 4e3, 4500], minutes: [0, 551, 1790, 2680, 3580, 4480, 5370, 6270, 7160, 8060] },
+        { id: "heightened-firepower", name: "Heightened Firepower", max: 20, books: [0, 200, 500, 700, 1e3, 1200, 1500, 1700, 2e3, 2300, 2500, 2700, 3e3, 3500, 4e3, 4e3, 4500, 4500, 5100, 5100], minutes: [0, 460, 1150, 1610, 2300, 2760, 3450, 3910, 4600, 5300, 5760, 6220, 6910, 8060, 9210, 9210, 10360, 10360, 11750, 11750] },
+        { id: "battle-bulwark", name: "Battle Bulwark", max: 20, books: [0, 300, 700, 1e3, 1400, 1800, 2100, 2400, 2800, 3200, 3500, 3800, 4200, 4900, 5700, 5700, 6400, 6400, 7100, 7100], minutes: [0, 770, 1810, 2590, 3620, 4660, 5440, 6220, 7250, 8290, 9070, 9850, 10880, 12700, 14770, 14770, 16580, 16580, 18400, 18400] }
+      ]
+    },
+    {
+      id: "valeria",
+      name: "Valeria",
+      gen: 2,
+      estimated: false,
+      affinity: [1e3, 1840, 1940, 2030, 2120, 2210, 2400, 2580, 2760, 2950, 3130, 3320, 3500, 3680, 3870, 4050, 4240, 4420, 4600, 4790, 4970, 5160, 5340, 5520, 5710, 5890, 6080, 6260, 6440, 6720, 7e3, 7275, 7550, 7825, 8100, 8375, 8650, 8925, 9200, 9570, 9940, 10310, 10680, 11040, 11410, 11780, 12150, 12520, 12880, 13340, 13800, 14260, 14720, 15180, 15640, 16100, 16560, 17020, 17480, 17940, 18400, 18860, 19320, 19780, 20240, 20700, 21160, 21620, 22080, 22540, 23e3, 23460, 23920, 24380, 24840, 25300, 25760, 26220, 26680, 27140, 27600, 28060, 28520, 28980, 29440, 29900, 30360, 30820, 31280, 31740, 32200, 32660, 33120, 33580, 34040, 34500, 34960, 35420, 35880, 36340],
+      sigils: [20, 40, 60, 80, 100, 120, 140, 160, 180, 200],
+      skills: [
+        { id: "well-prepared", name: "Well Prepared", max: 10, books: [0, 500, 1e3, 1500, 2e3, 2500, 3e3, 3500, 4e3, 4500], minutes: [0, 720, 1440, 2160, 2880, 3600, 4320, 5040, 5760, 6480] },
+        { id: "radiant-honor", name: "Radiant Honor", max: 10, books: [0, 500, 1e3, 1500, 2e3, 2500, 3e3, 3500, 4e3, 4500], minutes: [0, 1e3, 2010, 3020, 4030, 5040, 6040, 7050, 8060, 9070] },
+        { id: "battle-concerto", name: "Battle Concerto", max: 20, books: [0, 800, 1500, 2200, 3e3, 3800, 4500, 5200, 6e3, 6800, 7500, 8200, 9e3, 10500, 12e3, 12e3, 13500, 13500, 15e3, 15e3], minutes: [0, 1840, 3450, 5060, 6910, 8750, 10360, 11980, 13820, 15660, 17280, 18890, 20730, 24190, 27640, 27640, 31100, 31100, 34560, 34560] },
+        { id: "crushing-force", name: "Crushing Force", max: 20, books: [0, 800, 1500, 2200, 3e3, 3800, 4500, 5200, 6e3, 6800, 7500, 8200, 9e3, 10500, 12e3, 12e3, 13500, 13500, 15e3, 15e3], minutes: [0, 2070, 3880, 5700, 7770, 9850, 11660, 13470, 15550, 17620, 19440, 21250, 23320, 27210, 31100, 31100, 34990, 34990, 38880, 38880] }
+      ]
+    },
+    {
+      id: "ronne",
+      name: "Ronne",
+      gen: 2,
+      estimated: true,
+      affinity: [678, 678, 678, 678, 678, 678, 678, 678, 678, 678, 1290, 1290, 1290, 1290, 1290, 1290, 1290, 1290, 1290, 1290, 1893, 1893, 1893, 1893, 1893, 1893, 1893, 1893, 1893, 1893, 2688, 2688, 2688, 2688, 2688, 2688, 2688, 2688, 2688, 2688, 3783, 3783, 3783, 3783, 3783, 3783, 3783, 3783, 3783, 3783, 5175, 5175, 5175, 5175, 5175, 5175, 5175, 5175, 5175, 5175, 6675, 6675, 6675, 6675, 6675, 6675, 6675, 6675, 6675, 6675, 8175, 8175, 8175, 8175, 8175, 8175, 8175, 8175, 8175, 8175, 9675, 9675, 9675, 9675, 9675, 9675, 9675, 9675, 9675, 9675, 11175, 11175, 11175, 11175, 11175, 11175, 11175, 11175, 11175, 11175],
+      sigils: [8, 16, 24, 32, 40, 48, 56, 64, 72, 80],
+      skills: [
+        { id: "cartographic-memory", name: "Cartographic Memory", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 430, 860, 1290, 1720, 2160, 2590, 3020, 3450, 3880] },
+        { id: "treasure-scent", name: "Treasure Scent", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 600, 1210, 1810, 2420, 3020, 3620, 4230, 4830, 5440], caps: { 30: 4 } },
+        { id: "giving-back", name: "Giving Back", max: 10, books: [0, 600, 1200, 1800, 2400, 3e3, 3600, 4200, 4800, 5400], minutes: [0, 1380, 2760, 4140, 5530, 6910, 8290, 9670, 11060, 12440] },
+        { id: "gold-class", name: "Gold Class", max: 10, books: [0, 1200, 2400, 3600, 4800, 6e3, 7200, 8400, 9600, 10800], minutes: [0, 3110, 6220, 9330, 12440, 15550, 18660, 21770, 24880, 27990] }
+      ]
+    },
+    {
+      id: "kathy",
+      name: "Kathy",
+      gen: 3,
+      estimated: true,
+      affinity: [1018, 1018, 1018, 1018, 1018, 1018, 1018, 1018, 1018, 1018, 1935, 1935, 1935, 1935, 1935, 1935, 1935, 1935, 1935, 1935, 2840, 2840, 2840, 2840, 2840, 2840, 2840, 2840, 2840, 2840, 4034, 4034, 4034, 4034, 4034, 4034, 4034, 4034, 4034, 4034, 5675, 5675, 5675, 5675, 5675, 5675, 5675, 5675, 5675, 5675, 7765, 7765, 7765, 7765, 7765, 7765, 7765, 7765, 7765, 7765, 10015, 10015, 10015, 10015, 10015, 10015, 10015, 10015, 10015, 10015, 12265, 12265, 12265, 12265, 12265, 12265, 12265, 12265, 12265, 12265, 14515, 14515, 14515, 14515, 14515, 14515, 14515, 14515, 14515, 14515, 16765, 16765, 16765, 16765, 16765, 16765, 16765, 16765, 16765, 16765],
+      sigils: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+      skills: [
+        { id: "icefire-hunter", name: "Icefire Hunter", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 430, 860, 1290, 1720, 2160, 2590, 3020, 3450, 3880] },
+        { id: "valorous-cold", name: "Valorous Cold", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 600, 1210, 1810, 2420, 3020, 3620, 4230, 4830, 5440] },
+        { id: "winter-treasures", name: "Winter Treasures", max: 10, books: [0, 1e3, 2e3, 3e3, 4e3, 5e3, 6e3, 7e3, 8e3, 9e3], minutes: [0, 2300, 4600, 6910, 9210, 11520, 13820, 16120, 18430, 20730] },
+        { id: "efficient-mining", name: "Efficient Mining", max: 10, books: [0, 1200, 2400, 3600, 4800, 6e3, 7200, 8400, 9600, 10800], minutes: [0, 3110, 6220, 9330, 12440, 15550, 18660, 21770, 24880, 27990] }
+      ]
+    },
+    {
+      id: "gareth",
+      name: "Gareth",
+      gen: 3,
+      estimated: false,
+      affinity: [1e3, 3e3, 3150, 3300, 3450, 3600, 3900, 4200, 4500, 4800, 5100, 5400, 5700, 6e3, 6300, 6600, 6900, 7200, 7500, 7800, 8100, 8400, 8700, 9e3, 9300, 9600, 9900, 10200, 10500, 10950, 11400, 11850, 12300, 12750, 13200, 13650, 14100, 14550, 15e3, 15600, 16200, 16800, 17400, 18e3, 18600, 19200, 19800, 20400, 21e3, 21750, 22500, 23250, 24e3, 24750, 25500, 26250, 27e3, 27750, 28500, 29250, 3e4, 30750, 31500, 32250, 33e3, 33750, 34500, 35250, 36e3, 36750, 37500, 38250, 39e3, 39750, 40500, 41250, 42e3, 42750, 43500, 44250, 45e3, 45750, 46500, 47250, 48e3, 48750, 49500, 50250, 51e3, 51750, 52500, 53250, 54e3, 54750, 55500, 56250, 57e3, 57750, 58500, 59250],
+      sigils: [30, 60, 120, 180, 240, 300, 360, 420, 480, 540],
+      skills: [
+        { id: "gifts-of-iron", name: "Gifts of Iron", max: 10, books: [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700], minutes: [0, 430, 860, 1290, 1720, 2160, 2590, 3020, 3450, 3880] },
+        { id: "porcupine", name: "Porcupine", max: 20, books: [0, 1250, 2500, 3750, 5e3, 6250, 7500, 8750, 1e4, 11250, 12500, 13750, 15e3, 17500, 2e4, 2e4, 22500, 22500, 25e3, 25e3], minutes: [0, 2880, 5760, 8640, 11520, 14400, 17280, 20160, 23040, 25920, 28800, 31680, 34560, 40320, 46080, 46080, 51840, 51840, 57600, 57600] },
+        { id: "undefeated-will", name: "Undefeated Will", max: 20, books: [0, 1250, 2500, 3750, 5e3, 6250, 7500, 8750, 1e4, 11250, 12500, 13750, 15e3, 17500, 2e4, 2e4, 22500, 22500, 25e3, 25e3], minutes: [0, 3240, 6480, 9720, 12960, 16200, 19440, 22680, 25920, 29160, 32400, 35640, 38880, 45360, 51840, 51840, 58320, 58320, 64800, 64800], caps: { 10: 5, 20: 10, 30: 14, 40: 19, 50: 20 } },
+        { id: "fearsome-reputation", name: "Fearsome Reputation", max: 20, books: [0, 4e3, 8e3, 12e3, 16e3, 2e4, 24e3, 28e3, 32e3, 36e3, 4e4, 44e3, 48e3, 56e3, 64e3, 64e3, 72e3, 72e3, 8e4, 8e4], minutes: [0, 12670, 25340, 38010, 50680, 63360, 76030, 88700, 101370, 114040, 126720, 139390, 152060, 177400, 202750, 202750, 228090, 228090, 253440, 253440] }
+      ]
+    },
+    // Justus added by hand 2026-10-29 (the generator script is gone): affinity per 10 levels from a r/whiteoutsurvival
+    // chart (user's choice over wostools, whose numbers copy Ronne's), split evenly inside each range; books, minutes and
+    // requirements match the chart and the wostools wiki. Keep it when regenerating.
+    {
+      id: "justus",
+      name: "Justus",
+      gen: 3,
+      estimated: true,
+      affinity: [1e3, 867, 867, 867, 867, 867, 867, 866, 866, 866, 1350, 1350, 1350, 1350, 1350, 1350, 1350, 1350, 1350, 1350, 1959, 1959, 1959, 1959, 1959, 1959, 1959, 1959, 1959, 1959, 2784, 2784, 2784, 2784, 2784, 2784, 2784, 2784, 2784, 2784, 3909, 3909, 3909, 3909, 3909, 3909, 3909, 3909, 3909, 3909, 5325, 5325, 5325, 5325, 5325, 5325, 5325, 5325, 5325, 5325, 6825, 6825, 6825, 6825, 6825, 6825, 6825, 6825, 6825, 6825, 8325, 8325, 8325, 8325, 8325, 8325, 8325, 8325, 8325, 8325, 9825, 9825, 9825, 9825, 9825, 9825, 9825, 9825, 9825, 9825, 10125, 10125, 10125, 10125, 10125, 10125, 10125, 10125, 10125, 10125],
+      sigils: [8, 16, 24, 32, 40, 48, 56, 64, 72, 80],
+      skills: [
+        { id: "glorious-gains", name: "Glorious Gains", max: 5, books: [0, 1200, 2400, 3600, 4800], minutes: [0, 1720, 3450, 5180, 6910], caps: { 10: 2, 30: 4, 50: 5 } },
+        { id: "treasure-seeker", name: "Treasure Seeker", max: 5, books: [0, 1500, 3e3, 4500, 6e3], minutes: [0, 3020, 6040, 9070, 12090], caps: { 20: 2, 40: 4, 60: 5 } },
+        { id: "master-diplomat", name: "Master Diplomat", max: 5, books: [0, 1500, 3e3, 4500, 6e3], minutes: [0, 3450, 6910, 10360, 13810], totalNeeds: { 3: 8, 5: 12 } },
+        { id: "fortune-wayfarer", name: "Fortune Wayfarer", max: 10, books: [0, 700, 1400, 2100, 2800, 3500, 4200, 4900, 5600, 6300], minutes: [0, 1810, 3620, 5440, 7250, 9070, 10880, 12690, 14510, 16330], totalNeeds: { 5: 15, 8: 20, 10: 24 } }
+      ]
+    }
+  ];
+  var REL_MAX = 100;
+  var GIFTS = [
+    { id: "sail", affinity: 1e3 },
+    { id: "heart", affinity: 100 },
+    { id: "compass", affinity: 10 }
+  ];
+  var expertById = (id) => {
+    var _a;
+    return (_a = EXPERTS.find((e) => e.id === id)) != null ? _a : EXPERTS[0];
+  };
+  var normRel = (r) => {
+    const level = Math.min(Math.max(Math.round(r.level) || 0, 0), REL_MAX);
+    return { level, adv: level > 0 && level % 10 === 0 && r.adv };
+  };
+  var relValue = (r) => r.level > 0 && r.level % 10 === 0 && !r.adv ? r.level - 0.5 : r.level;
+  function relCost(e, from, to) {
+    const a = relValue(normRel(from));
+    const b = relValue(normRel(to));
+    if (b <= a) return { affinity: 0, sigils: 0 };
+    const affinity = e.affinity.slice(Math.ceil(a), Math.ceil(b)).reduce((n, x) => n + x, 0);
+    let sigils = 0;
+    for (let lv = 10; lv <= REL_MAX; lv += 10) if (lv > a && lv <= b) sigils += e.sigils[lv / 10 - 1];
+    return { affinity, sigils };
+  }
+  var skillUnlock = (k) => (k + 1) * 10;
+  function skillNeeds(skill, k, level) {
+    if (level <= 0) return 0;
+    const unlock = skillUnlock(k);
+    if (!skill.caps) return unlock;
+    const steps = Object.keys(skill.caps).map(Number).sort((x, y) => x - y);
+    for (const step of steps) {
+      if (skill.caps[step] >= level) return Math.max(step, unlock);
+    }
+    return Math.max(steps[steps.length - 1] + 10, unlock);
+  }
+  var relReaches = (r, need) => 10 * Math.floor(relValue(normRel(r)) / 10) >= need;
+  function totalNeed(skill, a, b) {
+    if (!skill.totalNeeds) return null;
+    const lv = Object.keys(skill.totalNeeds).map(Number).filter((x) => x > a && x <= b).sort((x, y) => y - x)[0];
+    return lv === void 0 ? null : { lv, n: skill.totalNeeds[lv] };
+  }
+  function skillCost(skill, a, b) {
+    const from = Math.max(0, Math.min(a, skill.max));
+    const to = Math.min(skill.max, b);
+    if (to <= from) return { books: 0, minutes: 0 };
+    const sum = (xs) => xs.slice(from, to).reduce((n, x) => n + x, 0);
+    return { books: sum(skill.books), minutes: sum(skill.minutes) };
+  }
+  var giftCount = (affinity, per) => Math.ceil(affinity / per);
+  return __toCommonJS(experts_exports);
+})();
+</script>
+<script>/* calculator data: hero gear (generated from Masa-st-yedek kutuphane/veri/heroGear.ts) */
+var CALC_HEROGEAR = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // ../../../../../../home/user/Masa-st-yedek/kutuphane/veri/heroGear.ts
+  var heroGear_exports = {};
+  __export(heroGear_exports, {
+    ENHANCE_MAX: () => ENHANCE_MAX,
+    ENHANCE_PLAIN: () => ENHANCE_PLAIN,
+    HG_PIECES: () => HG_PIECES,
+    HG_ZERO: () => HG_ZERO,
+    MASTERY_STEPS: () => MASTERY_STEPS,
+    XP_ITEMS: () => XP_ITEMS,
+    addHg: () => addHg,
+    enhanceCost: () => enhanceCost,
+    enhanceLabel: () => enhanceLabel,
+    masteryCost: () => masteryCost,
+    masteryLevel: () => masteryLevel
+  });
+  var ENHANCE = [[10, 0, 0], [15, 0, 0], [20, 0, 0], [25, 0, 0], [30, 0, 0], [35, 0, 0], [40, 0, 0], [45, 0, 0], [50, 0, 0], [55, 0, 0], [60, 0, 0], [65, 0, 0], [70, 0, 0], [75, 0, 0], [80, 0, 0], [85, 0, 0], [90, 0, 0], [95, 0, 0], [100, 0, 0], [105, 0, 0], [110, 0, 0], [115, 0, 0], [120, 0, 0], [125, 0, 0], [130, 0, 0], [135, 0, 0], [140, 0, 0], [145, 0, 0], [150, 0, 0], [160, 0, 0], [170, 0, 0], [180, 0, 0], [190, 0, 0], [200, 0, 0], [210, 0, 0], [220, 0, 0], [230, 0, 0], [240, 0, 0], [250, 0, 0], [270, 0, 0], [290, 0, 0], [310, 0, 0], [330, 0, 0], [350, 0, 0], [370, 0, 0], [390, 0, 0], [410, 0, 0], [430, 0, 0], [450, 0, 0], [470, 0, 0], [490, 0, 0], [510, 0, 0], [530, 0, 0], [550, 0, 0], [570, 0, 0], [590, 0, 0], [610, 0, 0], [630, 0, 0], [650, 0, 0], [680, 0, 0], [710, 0, 0], [740, 0, 0], [770, 0, 0], [800, 0, 0], [830, 0, 0], [860, 0, 0], [890, 0, 0], [920, 0, 0], [950, 0, 0], [990, 0, 0], [1030, 0, 0], [1070, 0, 0], [1110, 0, 0], [1150, 0, 0], [1190, 0, 0], [1230, 0, 0], [1270, 0, 0], [1310, 0, 0], [1350, 0, 0], [1400, 0, 0], [1450, 0, 0], [1500, 0, 0], [1550, 0, 0], [1600, 0, 0], [1650, 0, 0], [1700, 0, 0], [1750, 0, 0], [1800, 0, 0], [1850, 0, 0], [1900, 0, 0], [1950, 0, 0], [2e3, 0, 0], [2050, 0, 0], [2100, 0, 0], [2150, 0, 0], [2200, 0, 0], [2250, 0, 0], [2300, 0, 0], [2350, 0, 0], [2400, 0, 0], [0, 0, 2], [2500, 0, 0], [2550, 0, 0], [2600, 0, 0], [2650, 0, 0], [2700, 0, 0], [2750, 0, 0], [2800, 0, 0], [2850, 0, 0], [2900, 0, 0], [2950, 0, 0], [3e3, 0, 0], [3050, 0, 0], [3100, 0, 0], [3150, 0, 0], [3200, 0, 0], [3250, 0, 0], [3300, 0, 0], [3350, 0, 0], [0, 10, 3], [3500, 0, 0], [3550, 0, 0], [3600, 0, 0], [3650, 0, 0], [3700, 0, 0], [3750, 0, 0], [3800, 0, 0], [3850, 0, 0], [3900, 0, 0], [3950, 0, 0], [4e3, 0, 0], [4050, 0, 0], [4100, 0, 0], [4150, 0, 0], [4200, 0, 0], [4250, 0, 0], [4300, 0, 0], [4350, 0, 0], [4400, 0, 0], [0, 20, 5], [4450, 0, 0], [4500, 0, 0], [4550, 0, 0], [4600, 0, 0], [4650, 0, 0], [4700, 0, 0], [4750, 0, 0], [4800, 0, 0], [4850, 0, 0], [4900, 0, 0], [4950, 0, 0], [5e3, 0, 0], [5050, 0, 0], [5100, 0, 0], [5150, 0, 0], [5200, 0, 0], [5250, 0, 0], [5300, 0, 0], [5350, 0, 0], [0, 30, 5], [5500, 0, 0], [5600, 0, 0], [5700, 0, 0], [5800, 0, 0], [5900, 0, 0], [6e3, 0, 0], [6100, 0, 0], [6200, 0, 0], [6300, 0, 0], [6400, 0, 0], [6500, 0, 0], [6600, 0, 0], [6700, 0, 0], [6800, 0, 0], [6900, 0, 0], [7e3, 0, 0], [7100, 0, 0], [7200, 0, 0], [7300, 0, 0], [0, 40, 10], [7500, 0, 0], [7600, 0, 0], [7700, 0, 0], [7800, 0, 0], [7900, 0, 0], [8e3, 0, 0], [8100, 0, 0], [8200, 0, 0], [8300, 0, 0], [8400, 0, 0], [8500, 0, 0], [8600, 0, 0], [8700, 0, 0], [8800, 0, 0], [8900, 0, 0], [9e3, 0, 0], [9100, 0, 0], [9200, 0, 0], [9300, 0, 0], [0, 50, 10]];
+  var MASTERY = [[10, 0], [20, 0], [30, 0], [40, 0], [10, 0], [10, 0], [10, 0], [10, 0], [10, 0], [12, 0], [12, 0], [12, 0], [12, 0], [12, 0], [14, 0], [14, 0], [14, 0], [14, 0], [14, 0], [16, 0], [16, 0], [16, 0], [16, 0], [16, 0], [18, 0], [18, 0], [18, 0], [18, 0], [18, 0], [20, 0], [20, 0], [20, 0], [20, 0], [20, 0], [22, 0], [22, 0], [22, 0], [22, 0], [22, 1], [24, 0], [24, 0], [24, 1], [24, 0], [24, 1], [26, 0], [26, 1], [26, 0], [26, 1], [26, 1], [28, 0], [28, 1], [28, 1], [28, 1], [28, 1], [30, 1], [30, 1], [30, 1], [30, 1], [30, 1], [32, 1], [32, 1], [32, 1], [32, 1], [32, 2], [34, 1], [34, 1], [34, 2], [34, 1], [34, 2], [36, 1], [36, 2], [36, 1], [36, 2], [36, 2], [38, 1], [38, 2], [38, 2], [38, 2], [38, 2], [40, 2], [40, 2], [40, 2], [40, 2], [40, 2]];
+  var HG_ZERO = { xp: 0, mithril: 0, mythic: 0, essence: 0 };
+  var ENHANCE_MAX = ENHANCE.length;
+  var MASTERY_STEPS = MASTERY.length;
+  var HG_PIECES = ["goggles", "gloves", "belt", "boots"];
+  var XP_ITEMS = [
+    { id: "epic", xp: 150 },
+    { id: "rare", xp: 60 },
+    { id: "uncommon", xp: 30 },
+    { id: "common", xp: 10 }
+  ];
+  var clamp = (n, max) => Math.min(Math.max(Math.floor(n) || 0, 0), max);
+  var ENHANCE_PLAIN = 100;
+  var enhanceLabel = (e) => e > ENHANCE_PLAIN ? { n: e - ENHANCE_PLAIN, ascended: true } : { n: e, ascended: false };
+  function enhanceCost(a, b) {
+    const out = __spreadValues({}, HG_ZERO);
+    for (let i = clamp(a, ENHANCE_MAX); i < clamp(b, ENHANCE_MAX); i++) {
+      out.xp += ENHANCE[i][0];
+      out.mithril += ENHANCE[i][1];
+      out.mythic += ENHANCE[i][2];
+    }
+    return out;
+  }
+  function masteryLevel(s) {
+    const step = clamp(s, MASTERY_STEPS);
+    if (step < 4) return { level: step, part: 0 };
+    return { level: 4 + Math.floor((step - 4) / 5), part: (step - 4) % 5 };
+  }
+  function masteryCost(a, b) {
+    const out = __spreadValues({}, HG_ZERO);
+    for (let i = clamp(a, MASTERY_STEPS); i < clamp(b, MASTERY_STEPS); i++) {
+      out.essence += MASTERY[i][0];
+      out.mythic += MASTERY[i][1];
+    }
+    return out;
+  }
+  var addHg = (a, b) => ({ xp: a.xp + b.xp, mithril: a.mithril + b.mithril, mythic: a.mythic + b.mythic, essence: a.essence + b.essence });
+  return __toCommonJS(heroGear_exports);
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -3136,7 +3769,7 @@ function homeModules(){
       go:open('rules',function(){ RULES_TAB='board'; RULES_SELECTED=null; })},
     {id:'goLibrary',mod:'library',group:'State',key:'library',color:MOD_COLORS.library.text,title:'Library',short:'Library',sub:'Announcements & knowledge archive',
       go:open('library',function(){ LIBRARY_SELECTED=null; LIBRARY_EDIT=undefined; })},
-    {id:'goCalc',mod:'calculators',group:'Tools',key:'calculators',color:MOD_COLORS.calculators.text,title:'Calculators',short:'Calculators',sub:'Building & pet upgrade costs',
+    {id:'goCalc',mod:'calculators',group:'Tools',key:'calculators',color:MOD_COLORS.calculators.text,title:'Calculators',short:'Calculators',sub:'Buildings, pets, gear, charms, experts',
       go:open('calculators')}
   ].filter(Boolean);
 }
@@ -5757,6 +6390,9 @@ function renderRulesAdmin(el){
 // the old Library calculators. Inputs stay on this device only (localStorage):
 // nothing is sent to the server.
 var CALC_TAB='buildings';
+var CX_TABS=[['buildings','Buildings',function(){ cxBldRender(); }],['pets','Pets',function(){ cxPetRender(); }],
+  ['gear','Chief Gear',function(){ cxGearRender(); }],['charms','Charms',function(){ cxCharmRender(); }],
+  ['experts','Experts',function(){ cxExpRender(); }],['herogear','Hero Gear',function(){ cxHgRender(); }]];
 var CX_NF=new Intl.NumberFormat('en-US');
 var CX_CF=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1});
 function cxN(n){ return CX_NF.format(n); }
@@ -5766,9 +6402,9 @@ function cxSave(key,v){ try{ localStorage.setItem(key,JSON.stringify(v)); }catch
 
 function renderCalculatorsApp(app){
   app.innerHTML=
-    buildModuleHeader('calculators','🧮','Calculators','Building & pet upgrade costs')+
+    buildModuleHeader('calculators','🧮','Calculators','Upgrade costs, worked out for you')+
     '<div class="nav">'+
-      [['buildings','Buildings'],['pets','Pets']].map(function(t){
+      CX_TABS.map(function(t){
         return '<button class="nav-btn'+(CALC_TAB===t[0]?' on':'')+'" data-cxtab="'+t[0]+'">'+t[1]+'</button>';
       }).join('')+
     '</div>'+
@@ -5778,7 +6414,10 @@ function renderCalculatorsApp(app){
   app.querySelectorAll('[data-cxtab]').forEach(function(b){
     b.addEventListener('click',function(){ CALC_TAB=b.dataset.cxtab; render(); });
   });
-  if(CALC_TAB==='pets') cxPetRender(); else cxBldRender();
+  var tab=CX_TABS.find(function(t){ return t[0]===CALC_TAB; })||CX_TABS[0];
+  tab[2]();
+  // keep the chosen tab in view on narrow phones
+  var on=app.querySelector('[data-cxtab].on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'center'});
 }
 
 // ── Buildings ─────────────────────────────────────────────
@@ -5987,15 +6626,16 @@ function cxPetLoad(){
     mode:v.mode==='owned'?'owned':'target',ref:Array.isArray(v.ref)?[g(v.ref[0]),g(v.ref[1])]:[0,0]};
 }
 function cxPetLv(p){ return p.adv?'Lv '+p.level+' + advancement':'Lv '+p.level; }
-function cxStepper(id,label,max,val,advLabel,toMax){
+function cxStepper(id,label,max,val,advLabel,toMax,min){
+  if(min==null) min=1;
   return '<div class="cx-lvf"><label class="lbl" for="'+id+'">'+label+'</label>'+
     '<div class="cx-stepper">'+
-      '<button class="icon-btn" data-cxstep="'+id+'" data-d="-1"'+(val.level<=1?' disabled':'')+' aria-label="One level down">−</button>'+
-      '<input class="inp" id="'+id+'" type="number" inputmode="numeric" min="1" max="'+max+'" value="'+val.level+'">'+
+      '<button class="icon-btn" data-cxstep="'+id+'" data-d="-1"'+(val.level<=min?' disabled':'')+' aria-label="One level down">−</button>'+
+      '<input class="inp" id="'+id+'" type="number" inputmode="numeric" min="'+min+'" max="'+max+'" value="'+val.level+'">'+
       '<button class="icon-btn" data-cxstep="'+id+'" data-d="1"'+(val.level>=max?' disabled':'')+' aria-label="One level up">+</button>'+
       (toMax?'<button class="btn btn-sm btn-g" id="'+id+'Max">Max</button>':'')+
     '</div>'+
-    (val.level%10===0?'<label class="cx-sw"><input type="checkbox" class="sw" id="'+id+'Adv"'+(val.adv?' checked':'')+'><span>'+advLabel+'</span></label>':'')+
+    (val.level>0&&val.level%10===0?'<label class="cx-sw"><input type="checkbox" class="sw" id="'+id+'Adv"'+(val.adv?' checked':'')+'><span>'+advLabel+'</span></label>':'')+
   '</div>';
 }
 function cxPetRender(){
@@ -6004,7 +6644,7 @@ function cxPetRender(){
   if(!CX_PET) CX_PET=cxPetLoad();
   var S=CX_PET, tier=P.tierOf(S.pet), from=P.norm(tier,S.from), to=P.norm(tier,S.to), mode=S.mode;
   var html='<div class="cx-cols"><div>'+
-    '<div class="seg">'+[['target','What does a target cost?'],['owned','How far does my stock go?']].map(function(m){
+    '<div class="seg">'+[['target','Cost to target'],['owned','How far can I go?']].map(function(m){
       return '<button type="button" class="nav-btn'+(mode===m[0]?' on':'')+'" data-cxmode="'+m[0]+'">'+m[1]+'</button>';
     }).join('')+'</div>'+
     '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Pet</div>'+
@@ -6048,19 +6688,8 @@ function cxPetRender(){
     var nt=P.tierOf(b.dataset.cxpet);
     CX_PET.pet=b.dataset.cxpet; CX_PET.from=P.norm(nt,CX_PET.from); CX_PET.to=P.norm(nt,CX_PET.to); save(); cxPetRender();
   }); });
-  [['cxFrom',from,setFrom,false],['cxTo',to,setTo,true]].forEach(function(x){
-    var inp=document.getElementById(x[0]); if(!inp) return;
-    var cur=x[1], set=x[2];
-    // stepping onto a multiple of 10 ticks the advancement only for the target
-    el.querySelectorAll('[data-cxstep="'+x[0]+'"]').forEach(function(b){
-      b.addEventListener('click',function(){ set({level:cur.level+Number(b.dataset.d),adv:x[3]}); });
-    });
-    inp.addEventListener('change',function(){ var n=Number(inp.value); if(n>=1) set({level:Math.min(n,tier.max),adv:cur.adv}); else inp.value=cur.level; });
-    var adv=document.getElementById(x[0]+'Adv');
-    if(adv) adv.addEventListener('change',function(){ set({level:cur.level,adv:adv.checked}); });
-    var mx=document.getElementById(x[0]+'Max');
-    if(mx) mx.addEventListener('click',function(){ set({level:tier.max,adv:true}); });
-  });
+  cxBindStepper(el,'cxFrom',from,tier.max,false,1,setFrom);
+  cxBindStepper(el,'cxTo',to,tier.max,true,1,setTo);
   el.querySelectorAll('[data-cxref]').forEach(function(b){ b.addEventListener('click',function(){
     var w=Number(b.dataset.cxref), g=Number(b.dataset.g), r=CX_PET.ref;
     CX_PET.ref=w===0?[g,Math.max(g,r[1])]:[Math.min(r[0],g),g]; save(); cxPetRender();
@@ -6071,6 +6700,19 @@ function cxPetRender(){
     });
   });
   cxPetResult();
+}
+// Wires a cxStepper: −/+ buttons, typed level, advancement box and Max.
+// Stepping onto a multiple of 10 ticks the advancement only for a target.
+function cxBindStepper(el,id,cur,max,isTarget,min,set){
+  var inp=document.getElementById(id); if(!inp) return;
+  el.querySelectorAll('[data-cxstep="'+id+'"]').forEach(function(b){
+    b.addEventListener('click',function(){ set({level:cur.level+Number(b.dataset.d),adv:isTarget}); });
+  });
+  inp.addEventListener('change',function(){ var n=Number(inp.value); if(inp.value!==''&&n>=min) set({level:Math.min(Math.floor(n),max),adv:cur.adv}); else inp.value=cur.level; });
+  var adv=document.getElementById(id+'Adv');
+  if(adv) adv.addEventListener('change',function(){ set({level:cur.level,adv:adv.checked}); });
+  var mx=document.getElementById(id+'Max');
+  if(mx) mx.addEventListener('click',function(){ set({level:max,adv:true}); });
 }
 function cxPetResult(){
   var box=document.getElementById('cxPetRes'); if(!box) return;
@@ -6129,6 +6771,425 @@ function cxPetResult(){
       '<div class="cx-tot-i'+(marks.advanced?'':' zero')+'"><span>Advanced Wild Mark</span><b>'+cxN(marks.advanced)+'</b></div></div>';
   }
   box.innerHTML=html;
+}
+
+// ── Shared bits for the four piece-based calculators ──────
+var CX_PIECE_NAME={helmet:'Helmet',watch:'Watch',jacket:'Jacket',pants:'Pants',ring:'Ring',cane:'Cane'};
+var CX_CLS_NAME={lan:'Lancer',inf:'Infantry',mar:'Marksman'};
+var CX_CLS_COL={lan:'#7fa6c9',inf:'#c4756a',mar:'#a9b877'};
+// "What I have" boxes; res = [[key,label],…]. The missing lines are filled by cxMissing().
+function cxOwnedHtml(pre,res,owned,open){
+  var has=res.some(function(r){ return owned[r[0]]>0; });
+  return '<details class="cx-det"'+(has||open?' open':'')+'><summary>What I have</summary>'+
+    '<div class="cx-help">Enter what you have: we show what is still missing.</div><div class="cx-owned">'+
+    res.map(function(r){
+      return '<div><label class="lbl">'+r[1]+'</label><input class="inp" type="number" inputmode="numeric" min="0" placeholder="0" data-'+pre+'own="'+r[0]+'" value="'+(owned[r[0]]||'')+'">'+
+        '<div class="cx-miss" id="'+pre+'Miss-'+r[0]+'"></div></div>';
+    }).join('')+'</div></details>';
+}
+function cxBindOwned(el,pre,res,state,total,moving,save){
+  function upd(){
+    var has=res.some(function(r){ return state.owned[r[0]]>0; });
+    res.forEach(function(r){
+      var m=document.getElementById(pre+'Miss-'+r[0]); if(!m) return;
+      if(!moving||!has||!total[r[0]]){ m.textContent=''; m.className='cx-miss'; return; }
+      var short=total[r[0]]-state.owned[r[0]];
+      m.textContent=short>0?cxN(short)+' missing':'Enough';
+      m.className='cx-miss '+(short>0?'short':'ok');
+    });
+  }
+  el.querySelectorAll('[data-'+pre+'own]').forEach(function(inp){
+    inp.addEventListener('input',function(){
+      state.owned[inp.getAttribute('data-'+pre+'own')]=Math.max(0,Math.floor(Number(inp.value))||0); save(); upd();
+    });
+  });
+  upd();
+}
+function cxTotHtml(res,total){
+  return '<div class="cx-tot">'+res.map(function(r){
+    return '<div class="cx-tot-i'+(total[r[0]]?'':' zero')+'"><span>'+r[1]+'</span><b>'+cxN(total[r[0]])+'</b></div>';
+  }).join('')+'</div>';
+}
+function cxResLine(res,vals){
+  return res.filter(function(r){ return vals[r[0]]>0; }).map(function(r){
+    return cxN(vals[r[0]])+' <small>'+r[1]+'</small>';
+  }).join(' · ')||'–';
+}
+// A one-shot "set all" select: applies its value, then shows its prompt again.
+function cxAllSel(id,label,opts){
+  return '<div><label class="lbl">'+label+'</label><select class="sel" id="'+id+'"><option value="" selected disabled>Choose…</option>'+opts+'</select></div>';
+}
+function cxNum(n,max){ return typeof n==='number'&&n>=0?Math.min(Math.floor(n),max):0; }
+
+// ── Chief Gear ────────────────────────────────────────────
+var CX_GEAR_KEY='s3044-calc-gear', CX_GEAR=null;
+var CX_GEAR_RES=[['alloy','Hardened Alloy'],['polish','Polishing Solution'],['plans','Design Plans'],['amber','Lunar Amber']];
+var CX_GEAR_TIER={green:['Green',0],blue:['Blue',0],purple:['Purple',0],purpleT1:['Purple',1],gold:['Gold',0],goldT1:['Gold',1],goldT2:['Gold',2],
+  red:['Red',0],redT1:['Red',1],redT2:['Red',2],redT3:['Red',3],redT4:['Red',4],redT5:['Red',5],redT6:['Red',6]};
+function cxGearTier(t){ var x=CX_GEAR_TIER[t]; return x[0]+(x[1]?' T'+x[1]:''); }
+function cxGearStep(st){ return !st.tier?'Not started':cxGearTier(st.tier)+' '+st.stars+'★'+(st.sub?' ('+st.sub+'/'+st.subs+')':''); }
+function cxGearOpts(min,sel){
+  var G=CALC_GEAR, html='', grp;
+  G.STEPS.forEach(function(st,i){
+    if(i<min) return;
+    if(st.tier!==grp){ if(grp) html+='</optgroup>'; if(st.tier) html+='<optgroup label="'+cxGearTier(st.tier)+'">'; grp=st.tier; }
+    html+='<option value="'+st.id+'"'+(st.id===sel?' selected':'')+'>'+cxGearStep(st)+'</option>';
+  });
+  return html+(grp?'</optgroup>':'');
+}
+function cxGearLoad(){
+  var G=CALC_GEAR, v=cxLoad(CX_GEAR_KEY)||{}, pieces={};
+  G.PIECES.forEach(function(p){
+    var o=(v.pieces||{})[p.id]||{}, from=G.STEPS[G.stepIndex(o.from||'none')].id;
+    pieces[p.id]={from:from,to:G.STEPS[Math.max(G.stepIndex(from),G.stepIndex(o.to||'none'))].id};
+  });
+  return {pieces:pieces,owned:Object.assign({},G.ZERO,v.owned||{})};
+}
+function cxGearRender(){
+  var el=document.getElementById('cxContent'); if(!el) return;
+  var G=CALC_GEAR; if(!CX_GEAR) CX_GEAR=cxGearLoad();
+  var S=CX_GEAR, si=G.stepIndex;
+  var costs=G.PIECES.map(function(p){ return {id:p.id,cls:p.cls,cost:G.gearCost(S.pieces[p.id].from,S.pieces[p.id].to)}; });
+  var moving=costs.filter(function(x){ return si(x.cost.to.id)>si(x.cost.from.id); });
+  var total=G.sumCosts(moving.map(function(x){ return x.cost; }));
+  var html='<div class="cx-cols"><div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Set all at once</div><div class="cx-two">'+
+      cxAllSel('cxGAllF','All now',cxGearOpts(0))+cxAllSel('cxGAllT','All target',cxGearOpts(0))+'</div></div>'+
+    G.GEAR_CLASSES.map(function(cls){
+      return '<div class="card cx-card"><div class="cx-title cx-cls" style="color:'+CX_CLS_COL[cls]+'">'+CX_CLS_NAME[cls]+'</div>'+
+        G.PIECES.filter(function(p){ return p.cls===cls; }).map(function(p){
+          var v=S.pieces[p.id];
+          return '<div class="cx-piece"><div class="cx-piece-n">'+CX_PIECE_NAME[p.id]+'</div><div class="cx-two">'+
+            '<div><label class="lbl">Now</label><select class="sel" data-cxgf="'+p.id+'">'+cxGearOpts(0,v.from)+'</select></div>'+
+            '<div><label class="lbl">Target</label><select class="sel" data-cxgt="'+p.id+'">'+cxGearOpts(si(v.from),v.to)+'</select></div>'+
+          '</div></div>';
+        }).join('')+'</div>';
+    }).join('')+
+  '</div><div><div class="card cx-card cx-res">'+
+    '<div class="cx-res-h"><div class="cx-title cx-res-t">You need</div>'+(moving.length?'<small>'+moving.length+' piece'+(moving.length>1?'s':'')+'</small>':'')+'</div>';
+  if(!moving.length) html+='<div class="cx-empty">Set a piece\'s target above its current step.</div>';
+  else {
+    html+=cxTotHtml(CX_GEAR_RES,total.res)+
+      '<div class="cx-line"><span>Power</span><b>+'+cxN(total.power)+'</b></div>'+
+      (total.cap>0?'<div class="cx-line"><span>Deployment capacity</span><b>+'+cxN(total.cap)+'</b></div>':'')+
+      '<div class="cx-next"><div>Attack / defense for the piece\'s class:</div><ul>'+
+        moving.map(function(x){
+          var ap=x.cost.from.sub||x.cost.to.sub?'≈ ':'';
+          return '<li><span style="color:'+CX_CLS_COL[x.cls]+'">●</span> '+CX_PIECE_NAME[x.id]+': <b>'+ap+cxPct(x.cost.from.stat)+' → '+cxPct(x.cost.to.stat)+'</b> <small class="cx-plus">+'+cxPct(x.cost.to.stat-x.cost.from.stat)+'</small></li>';
+        }).join('')+'</ul></div>'+
+      '<details class="cx-det"><summary>By class</summary><ol class="cx-steps">'+
+        G.GEAR_CLASSES.map(function(cls){
+          var sum=G.sumCosts(costs.filter(function(x){ return x.cls===cls; }).map(function(x){ return x.cost; }));
+          return '<li><div><span>'+CX_CLS_NAME[cls]+'</span><b>'+cxResLine(CX_GEAR_RES,sum.res)+'</b></div></li>';
+        }).join('')+'</ol></details>';
+  }
+  html+=cxOwnedHtml('cxg',CX_GEAR_RES,S.owned)+
+    '<details class="cx-det"><summary>Material exchange</summary>'+
+      '<div class="cx-help">Opens in game once a piece reaches Gold T2 3★. You trade in game yourself; the totals above leave it out.</div><ol class="cx-steps">'+
+      G.EXCHANGE.map(function(x){
+        var nm=function(k){ return CX_GEAR_RES.find(function(r){ return r[0]===k; })[1]; };
+        return '<li><div><span>'+cxN(x.give)+' '+nm(x.from)+' → '+cxN(x.get)+' '+nm(x.to)+'</span><small>up to '+cxN(x.week)+' a week</small></div></li>';
+      }).join('')+'</ol></details>'+
+    '<div class="cx-help">Values marked ≈ are approximate on the red tiers\' in-between steps.</div>'+
+  '</div></div></div>';
+  el.innerHTML=html;
+  function save(){ cxSave(CX_GEAR_KEY,CX_GEAR); }
+  function setP(id,which,step){
+    var p=CX_GEAR.pieces[id]; p[which]=step;
+    if(si(p.to)<si(p.from)) p.to=p.from;
+  }
+  el.querySelectorAll('[data-cxgf]').forEach(function(s){ s.addEventListener('change',function(){ setP(s.dataset.cxgf,'from',s.value); save(); cxGearRender(); }); });
+  el.querySelectorAll('[data-cxgt]').forEach(function(s){ s.addEventListener('change',function(){ setP(s.dataset.cxgt,'to',s.value); save(); cxGearRender(); }); });
+  [['cxGAllF','from'],['cxGAllT','to']].forEach(function(x){
+    document.getElementById(x[0]).addEventListener('change',function(e){
+      G.PIECES.forEach(function(p){ setP(p.id,x[1],e.target.value); }); save(); cxGearRender();
+    });
+  });
+  cxBindOwned(el,'cxg',CX_GEAR_RES,CX_GEAR,total.res,moving.length>0,save);
+}
+
+// ── Chief Charms ──────────────────────────────────────────
+var CX_CHARM_KEY='s3044-calc-charm', CX_CHARM=null;
+var CX_CHARM_RES=[['guides','Charm Guide'],['designs','Charm Design'],['secrets','Jewel Secret']];
+function cxCharmOpts(min,sel){
+  var C=CALC_CHARMS, html='', grp=null;
+  C.CHARM_STEPS.forEach(function(st){
+    if(st.i<min) return;
+    if(st.level!==grp){ if(grp) html+='</optgroup>'; if(st.level) html+='<optgroup label="Lv '+st.level+'">'; grp=st.level; }
+    html+='<option value="'+st.i+'"'+(st.i===sel?' selected':'')+'>'+(st.i===0?'Not unlocked':'Lv '+st.level+(st.part?' ('+st.part+'/'+st.parts+')':''))+'</option>';
+  });
+  return html+(grp?'</optgroup>':'');
+}
+function cxCharmLoad(){
+  var C=CALC_CHARMS, G=CALC_GEAR, v=cxLoad(CX_CHARM_KEY)||{}, pieces={};
+  G.PIECES.forEach(function(p){
+    var o=(v.pieces||{})[p.id], piece={split:false,charms:[{from:0,to:0},{from:0,to:0},{from:0,to:0}]};
+    if(o&&Array.isArray(o.charms)){
+      piece.split=!!o.split;
+      piece.charms=piece.charms.map(function(_,k){
+        var c=o.charms[k]||{}, f=cxNum(c.from,C.CHARM_MAX); return {from:f,to:Math.max(f,cxNum(c.to,C.CHARM_MAX))};
+      });
+    }
+    pieces[p.id]=piece;
+  });
+  var ow=v.owned||{};
+  return {pieces:pieces,owned:{guides:cxNum(ow.guides,1e9),designs:cxNum(ow.designs,1e9),secrets:cxNum(ow.secrets,1e9)}};
+}
+function cxCharmRender(){
+  var el=document.getElementById('cxContent'); if(!el) return;
+  var C=CALC_CHARMS, G=CALC_GEAR; if(!CX_CHARM) CX_CHARM=cxCharmLoad();
+  var S=CX_CHARM;
+  var charmsOf=function(p){ return p.split?p.charms:[p.charms[0],p.charms[0],p.charms[0]]; };
+  var pieces=G.PIECES.map(function(p){
+    var costs=charmsOf(S.pieces[p.id]).map(function(ch){ return C.charmCost(ch.from,ch.to); });
+    return {id:p.id,cls:p.cls,costs:costs,
+      statFrom:costs.reduce(function(n,x){ return n+x.from.stat; },0), statTo:costs.reduce(function(n,x){ return n+x.to.stat; },0),
+      approx:costs.some(function(x){ return x.from.part||x.to.part; }), moving:costs.some(function(x){ return x.to.i>x.from.i; })};
+  });
+  var moving=pieces.filter(function(x){ return x.moving; });
+  var total=C.sumCharm([].concat.apply([],moving.map(function(x){ return x.costs; })));
+  function pair(id,k,ch){
+    return '<div class="cx-two">'+
+      '<div><label class="lbl">Now</label><select class="sel" data-cxcf="'+id+'" data-k="'+k+'">'+cxCharmOpts(0,ch.from)+'</select></div>'+
+      '<div><label class="lbl">Target</label><select class="sel" data-cxct="'+id+'" data-k="'+k+'">'+cxCharmOpts(ch.from,ch.to)+'</select></div></div>';
+  }
+  var html='<div class="cx-cols"><div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Set all at once</div><div class="cx-two">'+
+      cxAllSel('cxCAllF','All 18 now',cxCharmOpts(0))+cxAllSel('cxCAllT','All 18 target',cxCharmOpts(0))+'</div></div>'+
+    G.GEAR_CLASSES.map(function(cls){
+      return '<div class="card cx-card"><div class="cx-title cx-cls" style="color:'+CX_CLS_COL[cls]+'">'+CX_CLS_NAME[cls]+'</div>'+
+        G.PIECES.filter(function(p){ return p.cls===cls; }).map(function(p){
+          var pc=S.pieces[p.id];
+          return '<div class="cx-piece"><div class="cx-piece-n">'+CX_PIECE_NAME[p.id]+'</div>'+
+            (pc.split?pc.charms.map(function(ch,k){ return '<div class="cx-charm-no">Charm '+(k+1)+'</div>'+pair(p.id,k,ch); }).join(''):pair(p.id,0,pc.charms[0]))+
+            '<label class="cx-sw"><input type="checkbox" class="sw" data-cxsplit="'+p.id+'"'+(pc.split?' checked':'')+'><span>Enter the charms one by one</span></label></div>';
+        }).join('')+'</div>';
+    }).join('')+
+  '</div><div><div class="card cx-card cx-res">'+
+    '<div class="cx-res-h"><div class="cx-title cx-res-t">You need</div>'+(moving.length?'<small>'+moving.length+' piece'+(moving.length>1?'s':'')+'</small>':'')+'</div>';
+  if(!moving.length) html+='<div class="cx-empty">Set a target above the current level on a piece\'s charms.</div>';
+  else {
+    html+=cxTotHtml(CX_CHARM_RES,total.res)+
+      '<div class="cx-line"><span>Power</span><b>+'+cxN(total.power)+'</b></div>'+
+      '<div class="cx-next"><div>The piece\'s 3 charms, lethality / health for its class:</div><ul>'+
+        moving.map(function(x){
+          return '<li><span style="color:'+CX_CLS_COL[x.cls]+'">●</span> '+CX_PIECE_NAME[x.id]+': <b>'+(x.approx?'≈ ':'')+cxPct(x.statFrom)+' → '+cxPct(x.statTo)+'</b> <small class="cx-plus">+'+cxPct(x.statTo-x.statFrom)+'</small></li>';
+        }).join('')+'</ul></div>'+
+      '<details class="cx-det"><summary>By class</summary><ol class="cx-steps">'+
+        G.GEAR_CLASSES.map(function(cls){
+          var sum=C.sumCharm([].concat.apply([],pieces.filter(function(x){ return x.cls===cls; }).map(function(x){ return x.costs; })));
+          return '<li><div><span>'+CX_CLS_NAME[cls]+'</span><b>'+cxResLine(CX_CHARM_RES,sum.res)+'</b></div></li>';
+        }).join('')+'</ol></details>';
+  }
+  html+=cxOwnedHtml('cxc',CX_CHARM_RES,S.owned)+
+    '<details class="cx-det"><summary>Material exchange</summary>'+
+      '<div class="cx-help">Opens in game once a charm reaches Lv '+C.CHARM_EXCHANGE_LEVEL+'. No weekly limit. You trade in game yourself; the totals above leave it out.</div><ol class="cx-steps">'+
+      C.CHARM_EXCHANGE.map(function(x){
+        var nm=function(k){ return CX_CHARM_RES.find(function(r){ return r[0]===k; })[1]; };
+        return '<li><div><span>'+cxN(x.give)+' '+nm(x.from)+' → '+cxN(x.get)+' '+nm(x.to)+'</span></div></li>';
+      }).join('')+'</ol></details>'+
+    '<div class="cx-help">Values marked ≈ are approximate on a level\'s in-between steps.</div>'+
+  '</div></div></div>';
+  el.innerHTML=html;
+  function save(){ cxSave(CX_CHARM_KEY,CX_CHARM); }
+  function setC(id,k,which,n){
+    var p=CX_CHARM.pieces[id], idx=p.split?[k]:[0,1,2];
+    p.charms=p.charms.map(function(ch,j){
+      if(idx.indexOf(j)<0) return ch;
+      var nx=Object.assign({},p.split?ch:p.charms[0]); nx[which]=n; if(nx.to<nx.from) nx.to=nx.from; return nx;
+    });
+  }
+  el.querySelectorAll('[data-cxcf]').forEach(function(s){ s.addEventListener('change',function(){ setC(s.dataset.cxcf,Number(s.dataset.k),'from',Number(s.value)); save(); cxCharmRender(); }); });
+  el.querySelectorAll('[data-cxct]').forEach(function(s){ s.addEventListener('change',function(){ setC(s.dataset.cxct,Number(s.dataset.k),'to',Number(s.value)); save(); cxCharmRender(); }); });
+  el.querySelectorAll('[data-cxsplit]').forEach(function(b){ b.addEventListener('change',function(){
+    var p=CX_CHARM.pieces[b.dataset.cxsplit]; p.split=b.checked;
+    // turning "one by one" off makes the three charms follow the first one again
+    if(!b.checked) p.charms=[p.charms[0],Object.assign({},p.charms[0]),Object.assign({},p.charms[0])];
+    save(); cxCharmRender();
+  }); });
+  [['cxCAllF','from'],['cxCAllT','to']].forEach(function(x){
+    document.getElementById(x[0]).addEventListener('change',function(e){
+      var n=Number(e.target.value);
+      G.PIECES.forEach(function(p){
+        CX_CHARM.pieces[p.id].charms=CX_CHARM.pieces[p.id].charms.map(function(ch){
+          var nx=Object.assign({},ch); nx[x[1]]=n; if(nx.to<nx.from) nx.to=nx.from; return nx;
+        });
+      });
+      save(); cxCharmRender();
+    });
+  });
+  cxBindOwned(el,'cxc',CX_CHARM_RES,CX_CHARM,total.res,moving.length>0,save);
+}
+
+// ── Experts ───────────────────────────────────────────────
+var CX_EXP_KEY='s3044-calc-expert', CX_EXP=null;
+var CX_EXP_RES=[['affinity','Affinity'],['sigils','Sigils'],['books','Books of Knowledge']];
+var CX_GIFT_NAME={sail:'Sail of Conquest',heart:'Fiery Heart',compass:'Compass'};
+function cxExpLoad(){
+  var E=CALC_EXPERTS, v=cxLoad(CX_EXP_KEY)||{}, ow=v.owned||{};
+  return {expert:E.EXPERTS.some(function(e){ return e.id===v.expert; })?v.expert:E.EXPERTS[0].id,
+    plans:v.plans&&typeof v.plans==='object'?v.plans:{},
+    owned:{affinity:cxNum(ow.affinity,1e9),sigils:cxNum(ow.sigils,1e9),books:cxNum(ow.books,1e9)}};
+}
+function cxExpPlan(id){
+  var E=CALC_EXPERTS, e=E.expertById(id), p=CX_EXP.plans[id]||{}, Z={level:0,adv:false};
+  var from=E.normRel(p.from||Z), to=E.normRel(p.to||Z);
+  return {from:from,to:E.relValue(to)<E.relValue(from)?from:to,
+    skills:e.skills.map(function(sk,k){
+      var o=(p.skills||[])[k]||{}, f=cxNum(o.from,sk.max); return {from:f,to:Math.max(f,cxNum(o.to,sk.max))};
+    })};
+}
+function cxDurMin(min){ return cxDuration(min*60); }
+function cxExpRender(){
+  var el=document.getElementById('cxContent'); if(!el) return;
+  var E=CALC_EXPERTS; if(!CX_EXP) CX_EXP=cxExpLoad();
+  var S=CX_EXP, e=E.expertById(S.expert), plan=cxExpPlan(e.id);
+  var rel=E.relCost(e,plan.from,plan.to);
+  var skills=e.skills.map(function(sk,k){ return {sk:sk,k:k,plan:plan.skills[k],cost:E.skillCost(sk,plan.skills[k].from,plan.skills[k].to)}; });
+  var books=skills.reduce(function(n,x){ return n+x.cost.books; },0), minutes=skills.reduce(function(n,x){ return n+x.cost.minutes; },0);
+  var total={affinity:rel.affinity,sigils:rel.sigils,books:books};
+  var anything=CX_EXP_RES.some(function(r){ return total[r[0]]>0; });
+  var gens=[]; E.EXPERTS.forEach(function(x){ if(gens.indexOf(x.gen)<0) gens.push(x.gen); });
+  var lvOpts=function(min,max,sel){ var h=''; for(var n=min;n<=max;n++) h+='<option value="'+n+'"'+(n===sel?' selected':'')+'>'+(n===0?'Not learned':'Lv '+n)+'</option>'; return h; };
+  var html='<div class="cx-cols"><div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Expert</div>'+
+      gens.map(function(g){
+        return '<div class="cx-tier"><div class="cx-tier-h"><b>Gen '+g+'</b></div><div class="cx-chips">'+
+          E.EXPERTS.filter(function(x){ return x.gen===g; }).map(function(x){
+            return '<button type="button" class="cx-chip'+(x.id===e.id?' on':'')+'" data-cxexp="'+x.id+'">'+escHtml(x.name)+'</button>';
+          }).join('')+'</div></div>';
+      }).join('')+
+      (e.estimated?'<div class="cx-help">This expert\'s affinity numbers are estimates; the source says so too.</div>':'')+
+    '</div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Relationship level</div>'+
+      cxStepper('cxEFrom','Current level',E.REL_MAX,plan.from,'Lv '+plan.from.level+' advancement done',false,0)+
+      cxStepper('cxETo','Target level',E.REL_MAX,plan.to,'Also do the Lv '+plan.to.level+' advancement',true,0)+
+    '</div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:4px;">Skills</div>'+
+      skills.map(function(x){
+        var sp=x.plan, need=E.skillNeeds(x.sk,x.k,sp.to), locked=sp.to>0&&!E.relReaches(plan.to,need), tn=E.totalNeed(x.sk,sp.from,sp.to);
+        return '<div class="cx-piece"><div class="cx-piece-n">'+escHtml(x.sk.name)+'</div><div class="cx-two">'+
+          '<div><label class="lbl">Now</label><select class="sel" data-cxsf="'+x.k+'">'+lvOpts(0,x.sk.max,sp.from)+'</select></div>'+
+          '<div><label class="lbl">Target</label><select class="sel" data-cxst="'+x.k+'">'+lvOpts(sp.from,x.sk.max,sp.to)+'</select></div></div>'+
+          (locked?'<div class="cx-note">Lv '+sp.to+' needs the relationship Lv '+need+' advancement. Raise the target relationship level.</div>'
+            :'<div class="cx-help">Unlocks with the relationship Lv '+E.skillUnlock(x.k)+' advancement. Max Lv '+x.sk.max+'.</div>')+
+          (tn?'<div class="cx-help">The game asks for total expert skills '+tn.n+' for Lv '+tn.lv+'.</div>':'')+
+        '</div>';
+      }).join('')+
+    '</div>'+
+  '</div><div><div class="card cx-card cx-res">'+
+    '<div class="cx-res-h"><div class="cx-title cx-res-t">You need</div><small>'+escHtml(e.name)+'</small></div>';
+  if(!anything) html+='<div class="cx-empty">Set the target relationship level or a skill target above the current one.</div>';
+  else {
+    html+=cxTotHtml(CX_EXP_RES,total)+
+      (E.relValue(plan.to)>E.relValue(plan.from)?'<div class="cx-line"><span>Relationship</span><b>'+cxPetLv(plan.from)+' → '+cxPetLv(plan.to)+'</b></div>':'')+
+      (minutes>0?'<div class="cx-line"><span>Learning time</span><b>'+cxDurMin(minutes)+'</b></div>':'')+
+      (rel.affinity>0?'<div class="cx-next"><div>This affinity in one kind of gift:</div><ul>'+
+        E.GIFTS.map(function(g){ return '<li><b>'+cxN(E.giftCount(rel.affinity,g.affinity))+'</b> '+CX_GIFT_NAME[g.id]+' <small class="cx-mut">('+cxN(g.affinity)+' each)</small></li>'; }).join('')+'</ul></div>':'')+
+      (books>0?'<details class="cx-det"><summary>By skill</summary><ol class="cx-steps">'+
+        skills.filter(function(x){ return x.cost.books>0||x.cost.minutes>0; }).map(function(x){
+          return '<li><div><span>'+escHtml(x.sk.name)+' · Lv '+x.plan.from+' → Lv '+x.plan.to+'</span><b>'+cxN(x.cost.books)+' <small>books</small> · '+cxDurMin(x.cost.minutes)+'</b></div></li>';
+        }).join('')+'</ol></details>':'');
+  }
+  html+=cxOwnedHtml('cxe',CX_EXP_RES,S.owned)+
+    '<div class="cx-help">The talent levels up by itself and is left out. Inputs are kept per expert.</div></div></div></div>';
+  el.innerHTML=html;
+  function save(){ cxSave(CX_EXP_KEY,CX_EXP); }
+  function setPlan(f){ var p=cxExpPlan(e.id); f(p); CX_EXP.plans[e.id]=p; save(); cxExpRender(); }
+  el.querySelectorAll('[data-cxexp]').forEach(function(b){ b.addEventListener('click',function(){ CX_EXP.expert=b.dataset.cxexp; save(); cxExpRender(); }); });
+  cxBindStepper(el,'cxEFrom',plan.from,E.REL_MAX,false,0,function(r){ setPlan(function(p){
+    var f=E.normRel(r), nx=E.normRel({level:Math.min(E.REL_MAX,Math.floor(f.level/10)*10+10),adv:true});
+    p.from=f; if(!(E.relValue(p.to)>E.relValue(f))) p.to=nx;
+  }); });
+  cxBindStepper(el,'cxETo',plan.to,E.REL_MAX,true,0,function(r){ setPlan(function(p){ p.to=E.normRel(r); }); });
+  el.querySelectorAll('[data-cxsf],[data-cxst]').forEach(function(s){ s.addEventListener('change',function(){
+    var k=Number(s.dataset.cxsf!=null?s.dataset.cxsf:s.dataset.cxst), which=s.dataset.cxsf!=null?'from':'to';
+    setPlan(function(p){ var sk=p.skills[k]; sk[which]=Number(s.value); if(sk.to<sk.from) sk.to=sk.from; });
+  }); });
+  cxBindOwned(el,'cxe',CX_EXP_RES,CX_EXP,total,anything,save);
+}
+
+// ── Hero Gear ─────────────────────────────────────────────
+var CX_HG_KEY='s3044-calc-herogear', CX_HG=null;
+var CX_HG_RES=[['xp','Enhancement XP'],['essence','Essence Stones'],['mithril','Mithril'],['mythic','Mythic gear']];
+var CX_HG_PIECE={goggles:'Goggles',gloves:'Gloves',belt:'Belt',boots:'Boots'};
+var CX_HG_ITEM={epic:'Epic gear',rare:'Rare gear',uncommon:'Uncommon gear',common:'Common gear'};
+function cxHgTidy(p){ p.eTo=Math.max(p.eFrom,p.eTo); p.mTo=Math.max(p.mFrom,p.mTo); return p; }
+function cxHgLoad(){
+  var H=CALC_HEROGEAR, v=cxLoad(CX_HG_KEY)||{}, pieces={}, o=v.owned||{};
+  H.HG_PIECES.forEach(function(id){
+    var p=(v.pieces||{})[id]||{};
+    pieces[id]=cxHgTidy({eFrom:cxNum(p.eFrom,H.ENHANCE_MAX),eTo:cxNum(p.eTo,H.ENHANCE_MAX),mFrom:cxNum(p.mFrom,H.MASTERY_STEPS),mTo:cxNum(p.mTo,H.MASTERY_STEPS)});
+  });
+  return {pieces:pieces,owned:{xp:cxNum(o.xp,1e10),mithril:cxNum(o.mithril,1e9),mythic:cxNum(o.mythic,1e9),essence:cxNum(o.essence,1e9)}};
+}
+function cxHgEOpts(min,sel,step){
+  var H=CALC_HEROGEAR, plain='', asc='';
+  for(var e=min;e<=H.ENHANCE_MAX;e++){
+    if(step&&e%step!==0&&e!==min) continue;
+    var l=H.enhanceLabel(e), o='<option value="'+e+'"'+(e===sel?' selected':'')+'>'+(l.ascended?'+'+l.n:'Lv '+l.n)+'</option>';
+    if(e<=H.ENHANCE_PLAIN) plain+=o; else asc+=o;
+  }
+  return (plain?'<optgroup label="Enhance 0-100">'+plain+'</optgroup>':'')+(asc?'<optgroup label="Ascended +1…+100">'+asc+'</optgroup>':'');
+}
+function cxHgMOpts(min,sel){
+  var H=CALC_HEROGEAR, h='';
+  for(var s=min;s<=H.MASTERY_STEPS;s++){
+    var m=H.masteryLevel(s);
+    h+='<option value="'+s+'"'+(s===sel?' selected':'')+'>'+(m.level===0?'None':'Lv '+m.level+(m.part?' ('+m.part+'/5)':''))+'</option>';
+  }
+  return h;
+}
+function cxHgRender(){
+  var el=document.getElementById('cxContent'); if(!el) return;
+  var H=CALC_HEROGEAR; if(!CX_HG) CX_HG=cxHgLoad();
+  var S=CX_HG;
+  var rows=H.HG_PIECES.map(function(id){
+    var p=S.pieces[id], e=H.enhanceCost(p.eFrom,p.eTo), m=H.masteryCost(p.mFrom,p.mTo);
+    return {id:id,p:p,cost:H.addHg(e,m),moving:e.xp+e.mithril+e.mythic+m.essence+m.mythic>0};
+  });
+  var moving=rows.filter(function(r){ return r.moving; });
+  var total=moving.reduce(function(a,r){ return H.addHg(a,r.cost); },H.HG_ZERO);
+  var html='<div class="cx-cols"><div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Set all at once</div><div class="cx-two">'+
+      cxAllSel('cxHAll-eFrom','All Enhance now',cxHgEOpts(0,-1,10))+cxAllSel('cxHAll-eTo','All Enhance target',cxHgEOpts(0,-1,10))+
+      cxAllSel('cxHAll-mFrom','All Mastery now',cxHgMOpts(0,-1))+cxAllSel('cxHAll-mTo','All Mastery target',cxHgMOpts(0,-1))+'</div></div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:4px;">Pieces</div>'+
+      rows.map(function(r){
+        var p=r.p;
+        return '<div class="cx-piece"><div class="cx-piece-n">'+CX_HG_PIECE[r.id]+'</div>'+
+          '<div class="cx-track">Enhance (0-100, then +1…+100)</div><div class="cx-two">'+
+            '<div><label class="lbl">Now</label><select class="sel" data-cxh="'+r.id+'" data-f="eFrom">'+cxHgEOpts(0,p.eFrom)+'</select></div>'+
+            '<div><label class="lbl">Target</label><select class="sel" data-cxh="'+r.id+'" data-f="eTo">'+cxHgEOpts(p.eFrom,p.eTo)+'</select></div></div>'+
+          '<div class="cx-track">Mastery Forging (0-20)</div><div class="cx-two">'+
+            '<div><label class="lbl">Now</label><select class="sel" data-cxh="'+r.id+'" data-f="mFrom">'+cxHgMOpts(0,p.mFrom)+'</select></div>'+
+            '<div><label class="lbl">Target</label><select class="sel" data-cxh="'+r.id+'" data-f="mTo">'+cxHgMOpts(p.mFrom,p.mTo)+'</select></div></div>'+
+        '</div>';
+      }).join('')+
+    '</div>'+
+  '</div><div><div class="card cx-card cx-res">'+
+    '<div class="cx-res-h"><div class="cx-title cx-res-t">You need</div>'+(moving.length?'<small>'+moving.length+' piece'+(moving.length>1?'s':'')+'</small>':'')+'</div>';
+  if(!moving.length) html+='<div class="cx-empty">Set a piece\'s Enhance or Mastery target above the current one.</div>';
+  else {
+    html+=cxTotHtml(CX_HG_RES,total)+
+      (total.xp>0?'<div class="cx-next"><div>This XP from one kind of melted gear:</div><ul>'+
+        H.XP_ITEMS.map(function(it){ return '<li><b>'+cxN(Math.ceil(total.xp/it.xp))+'</b> '+CX_HG_ITEM[it.id]+' <small class="cx-mut">('+cxN(it.xp)+' each)</small></li>'; }).join('')+'</ul></div>':'')+
+      '<details class="cx-det"><summary>By piece</summary><ol class="cx-steps">'+
+        moving.map(function(r){ return '<li><div><span>'+CX_HG_PIECE[r.id]+'</span><b>'+cxResLine(CX_HG_RES,r.cost)+'</b></div></li>'; }).join('')+'</ol></details>';
+  }
+  html+=cxOwnedHtml('cxh',CX_HG_RES,S.owned)+'<div class="cx-help">For one hero\'s 4 mythic pieces. Power and stat gains are not shown.</div></div></div></div>';
+  el.innerHTML=html;
+  function save(){ cxSave(CX_HG_KEY,CX_HG); }
+  el.querySelectorAll('[data-cxh]').forEach(function(s){ s.addEventListener('change',function(){
+    var p=CX_HG.pieces[s.dataset.cxh]; p[s.dataset.f]=Number(s.value); cxHgTidy(p); save(); cxHgRender();
+  }); });
+  ['eFrom','eTo','mFrom','mTo'].forEach(function(f){
+    document.getElementById('cxHAll-'+f).addEventListener('change',function(e){
+      H.HG_PIECES.forEach(function(id){ CX_HG.pieces[id][f]=Number(e.target.value); cxHgTidy(CX_HG.pieces[id]); });
+      save(); cxHgRender();
+    });
+  });
+  cxBindOwned(el,'cxh',CX_HG_RES,CX_HG,total,moving.length>0,save);
 }
 
 function renderLibraryApp(app){

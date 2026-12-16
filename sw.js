@@ -1,4 +1,4 @@
-const CACHE = 'state3044-v64';
+const CACHE = 'state3044-v65';
 
 const CORE = [
   '/',
