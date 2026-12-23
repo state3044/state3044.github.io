@@ -548,6 +548,65 @@ body.auth-intro #authFx{opacity:.9;}
 
 .panel{background:var(--surface);border:1px solid var(--b);border-radius:14px;padding:14px;}
 
+/* STRONGHOLDS & FORTS */
+.sh-steps{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:14px;}
+.sh-steps i{height:5px;border-radius:3px;background:rgba(200,217,233,.13);}
+.sh-steps i.done{background:rgba(159,199,235,.45);}
+.sh-steps i.now{background:var(--gold);box-shadow:0 0 10px rgba(159,199,235,.45);}
+.sh-al{padding:14px 16px;margin-bottom:10px;border-color:color-mix(in srgb,var(--c) 24%,transparent);}
+.sh-al.mine{border-color:color-mix(in srgb,var(--c) 55%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 13%,transparent),transparent 62%),var(--surface);}
+.sh-al-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.sh-al-n{font-size:17px;font-weight:800;color:var(--c);letter-spacing:.3px;}
+.sh-al-n small{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:0;margin-left:7px;}
+.sh-al-c{font-size:12px;font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums;}
+.sh-do{margin-top:12px;display:grid;gap:9px;}
+.sh-do div{display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:13px;line-height:1.5;color:var(--t2);align-items:baseline;}
+.sh-do div>span{font-size:12px;font-weight:700;color:var(--t2);}
+.sh-do b{color:var(--t);font-weight:700;}
+.sh-do .reg>span{color:var(--gold);}
+.sh-do .reg b{font-size:16px;font-weight:800;}
+.sh-do .drop>span{color:#d9a06f;}
+.sh-warn{margin-top:10px;font-size:12px;line-height:1.45;color:#d9a06f;}
+.sh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.sh-grid.four{grid-template-columns:repeat(4,1fr);margin-bottom:8px;}
+.sh-t{--c:#8997a3;position:relative;min-width:0;min-height:86px;display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 34%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);font-family:inherit;color:var(--t);}
+.sh-t.free{border-style:dashed;border-color:var(--b2);background:transparent;}
+.sh-t-n{font-size:11px;font-weight:700;color:var(--t2);}
+.sh-t-a{font-size:15px;font-weight:800;color:var(--c);overflow-wrap:anywhere;line-height:1.2;}
+.sh-t.free .sh-t-a{color:var(--t3);font-size:13px;font-weight:700;}
+.sh-t-r{font-size:11px;line-height:1.3;color:var(--t2);margin-top:auto;}
+.sh-t-new{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(159,199,235,.7);}
+button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(--b-act);}
+.sh-t.chg{outline:2px solid #d9a06f;outline-offset:-1px;}
+.sh-key{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t3);margin:10px 4px 0;line-height:1.4;}
+.sh-key i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);}
+.sh-key i.chg{background:#d9a06f;}
+.sh-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
+.sh-tbl th,.sh-tbl td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--b);}
+.sh-tbl th:first-child,.sh-tbl td:first-child{text-align:left;padding-left:0;color:var(--t2);font-weight:600;}
+.sh-tbl th{font-size:13px;font-weight:800;}
+.sh-tbl td{font-weight:700;color:var(--t);}
+.sh-tbl tr:last-child td{border-bottom:none;}
+.sh-tbl tr.sum td{color:var(--gold);}
+.sh-tbl td.nil{color:var(--t3);font-weight:500;}
+.sh-seg{display:flex;gap:2px;padding:3px;margin-bottom:12px;background:var(--surface2);border:1px solid var(--b);border-radius:12px;}
+.sh-seg button{flex:1;padding:9px 8px;border:none;border-radius:9px;background:none;color:var(--t2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.sh-seg button.on{background:#132534;color:var(--t);box-shadow:0 1px 4px rgba(0,0,0,.45);}
+.sh-note{font-size:12px;color:var(--t2);line-height:1.5;margin:0 4px 10px;}
+.sh-off{padding:14px;margin-bottom:10px;}
+.sh-off p{font-size:14px;line-height:1.5;color:var(--t);}
+.sh-off small{display:block;font-size:12px;color:var(--t3);margin-top:3px;}
+.sh-off-b{display:flex;gap:8px;margin-top:12px;}
+.sh-off-b .btn{flex:1;padding:11px;}
+.sh-lot{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--b);}
+.sh-lot:last-child{border-bottom:none;}
+.sh-lot small{display:block;font-size:11px;line-height:1.4;color:var(--t3);margin-top:5px;grid-column:1/-1;}
+.sh-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.sh-pick button{padding:14px 10px;border-radius:12px;border:1px solid var(--b2);background:var(--surface2);color:var(--c,var(--t));font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;}
+.sh-pick button.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);}
+@media(min-width:900px){.sh-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 28px;align-items:start;}}
+@media(max-width:360px){.sh-t-r{font-size:10px;}.sh-t{padding:8px;}}
+
 /* BEAR TRAP */
 .bt-wave{margin-bottom:10px;}
 .bt-wave-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;}
@@ -2872,6 +2931,7 @@ var ROLE_INFO = {
   bear_admin:       { label:'Bear Trap Admin', guideKey:'beartrap', desc:'You make the BT1 and BT2 wave lists of your own alliance and copy the announcement. Other alliances stay hidden from you.' },
   svslog_viewer:    { label:'SvS Prep Records Access', guideKey:'svslog', desc:'You can open SvS Prep Records and see the top alliances and players of past SvS preparations. View only.' },
   svslog_admin:     { label:'SvS Prep Records Admin', guideKey:'svslog', desc:'You can add, edit and delete SvS Prep Records and their screenshots.' },
+  stronghold_admin: { label:'Stronghold Admin', guideKey:'strongholds', desc:'You set up the Strongholds & Forts season, enter the weekly rewards and results, and choose the alliance representatives.' },
   moderator:       { label:'Moderator',       guideKey:null,       desc:'You have moderator status.' }
 };
 // One badge per role, coloured by kind: super admin gold, module admins
@@ -3048,6 +3108,7 @@ var LIBRARY_EDIT     = undefined; // undefined=hidden, {}=new, obj=editing
 
 // MODULE HEADER CONFIGS
 var MOD_COLORS = {
+  strongholds:{grad:'linear-gradient(90deg,#5d6fa8,#93a7dd)', icon:'linear-gradient(135deg,rgba(93,111,168,.3),rgba(147,167,221,.2))', text:'#93a7dd'},
   transfer:  {grad:'linear-gradient(90deg,#7d5a8c,#a883b8)', icon:'linear-gradient(135deg,rgba(125,90,140,.3),rgba(168,131,184,.2))', text:'#b494c4'},
   adminpanel:{grad:'linear-gradient(90deg,#7fa6c9,#9fc7eb)', icon:'linear-gradient(135deg,rgba(127,166,201,.3),rgba(159,199,235,.2))', text:'#9fc7eb'},
   rules:     {grad:'linear-gradient(90deg,#5c8a7a,#8fb8a8)', icon:'linear-gradient(135deg,rgba(92,138,122,.3),rgba(143,184,168,.2))', text:'#8fb8a8'},
@@ -3062,6 +3123,7 @@ var MOD_COLORS = {
 
 // Line icons, 24px grid, stroked with currentColor. Module keys match MOD_COLORS.
 var ICONS = {
+  strongholds:'<path d="M3 21h18"/><path d="M5 21V8l3 2V6l4-3 4 3v4l3-2v13"/><path d="M10 21v-4a2 2 0 014 0v4"/>',
   troopdata:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
   alliances:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/>',
   transfer:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
@@ -3149,7 +3211,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v54'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v67'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -3306,7 +3368,8 @@ async function loadAll(){
     sb.from('war_teams').select('*').order('created_at'),
     sb.from('war_team_members').select('*').order('position'),
     sb.from('alliance_colors').select('*').order('ord').order('alliance'),
-    sb.rpc('my_troops')
+    sb.rpc('my_troops'),
+    shFetch().then(function(e){ return {data:null,error:e}; },function(){ return {data:null,error:null}; }) // Home line; the module loads again on open
   ]));
   var r3=results[0],r5=results[2],r6=results[3];
   var r10=results[7];
@@ -3418,14 +3481,14 @@ var _lastView=null;
 // Phones discard a backgrounded PWA and reload it on return. Remember the
 // current screen so init() can put the user back where they were.
 var VIEW_KEY='s3044-view', VIEW_MAX_AGE=12*3600*1000;
-var VIEW_MODULES=['transfer','crazyjoe','warteam','rallytimer','beartrap','svslog','rules','library','calculators','adminpanel'];
+var VIEW_MODULES=['strongholds','transfer','crazyjoe','warteam','rallytimer','beartrap','svslog','rules','library','calculators','adminpanel'];
 function saveViewState(y){
   if(!SESSION||SESSION.pending||SESSION.needsProfile) return;
   try{
     localStorage.setItem(VIEW_KEY,JSON.stringify({
       name:SESSION.name, t:Date.now(), y:Math.round(y==null?window.scrollY:y),
       MODULE:MODULE, ADMIN_TAB:ADMIN_TAB, PROFILE_OPEN:PROFILE_OPEN,
-      TR_TAB:TR_TAB, CJ_TAB:CJ_TAB, WAR_TAB:WAR_TAB, RULES_TAB:RULES_TAB, CALC_TAB:CALC_TAB,
+      TR_TAB:TR_TAB, CJ_TAB:CJ_TAB, WAR_TAB:WAR_TAB, RULES_TAB:RULES_TAB, CALC_TAB:CALC_TAB, SH_TAB:SH_TAB,
       rules:RULES_SELECTED&&RULES_SELECTED.id, lib:LIBRARY_SELECTED&&LIBRARY_SELECTED.id
     }));
   }catch(e){}
@@ -3438,7 +3501,7 @@ function restoreViewState(){
   if(v.MODULE&&VIEW_MODULES.indexOf(v.MODULE)<0) return null;
   MODULE=v.MODULE||null; PROFILE_OPEN=!MODULE&&!!v.PROFILE_OPEN;
   ADMIN_TAB=MODULE==='adminpanel'?(v.ADMIN_TAB||null):null;
-  ['TR_TAB','CJ_TAB','WAR_TAB','RULES_TAB','CALC_TAB'].forEach(function(k){
+  ['TR_TAB','CJ_TAB','WAR_TAB','RULES_TAB','CALC_TAB','SH_TAB'].forEach(function(k){
     if(typeof v[k]==='string') window[k]=v[k];
   });
   if(MODULE==='rules'&&v.rules!=null) RULES_SELECTED=RULES_TOPICS.find(function(x){ return x.id===v.rules; })||null;
@@ -3600,6 +3663,7 @@ function renderView(){
   if(PROFILE_OPEN){ renderProfile(app); return; }
   if(!MODULE){ renderHome(app); return; }
 
+  if(MODULE==='strongholds') renderStrongholdsApp(app);
   if(MODULE==='transfer') renderTransferApp(app);
   if(MODULE==='crazyjoe')  renderCrazyJoeApp(app);
   if(MODULE==='warteam')   renderWarTeamApp(app);
@@ -3747,6 +3811,8 @@ function homeModules(){
   var hasAlliance=isSuperAdmin(SESSION.name)||(myP&&myP.alliance);
   function open(mod,reset){ return function(){ PROFILE_OPEN=false; MODULE=mod; if(reset) reset(); render(); }; }
   return [
+    {id:'goSh',mod:'strongholds',group:'Events',key:'strongholds',color:MOD_COLORS.strongholds.text,title:'Strongholds & Forts',short:'Strongholds',sub:escHtml(shHomeSub()),
+      go:open('strongholds',function(){ SH_TAB='board'; SH_LOADED=false; SH_DRAFT=null; SH_RW=null; SH_SETUP=null; SH_OFFER=null; })},
     hasAlliance&&{id:'goCj',mod:'crazyjoe',group:'Events',key:'crazyjoe',color:MOD_COLORS.crazyjoe.text,title:'Crazy Joe',short:'Crazy Joe',sub:'Team assignments for the event',
       go:open('crazyjoe',function(){ CJ_TAB='board'; CJ_VIEW_ALLIANCE=null; })},
     {id:'goWar',mod:'warteam',group:'Events',key:'warteam',color:MOD_COLORS.warteam.text,title:'War Team Builder',short:'War Teams',sub:'Rally leader & squad formations',
@@ -5539,6 +5605,7 @@ async function deletePlayerAccount(pl){
 // Roles a super admin can hand out, in the order they are listed.
 var ROLE_LIST=[
   {role:'moderator',        icon:'roles',      color:'#7a9c72', short:'General moderator status'},
+  {role:'stronghold_admin', icon:'strongholds',color:'#93a7dd', short:'Strongholds & Forts · season, results & reps'},
   {role:'cj_admin',         icon:'crazyjoe',   color:'#c48f6a', short:'Edits own alliance\'s Crazy Joe teams'},
   {role:'war_admin',        icon:'warteam',    color:'#c97b6b', short:'War Team boards & hero list'},
   {role:'rally_user',       icon:'rallytimer', color:'#7fa6c9', short:'Rally Timer · Access (use)'},
@@ -5683,6 +5750,7 @@ function renderAdminStats(ac){
 // server) and JS errors from players' devices
 // (client_errors). Both tables are readable by super admin only via RLS.
 var AUDIT_TABLE_LABEL = {
+  sh_state:'Strongholds season', sh_weeks:'Strongholds weeks', sh_swaps:'Strongholds swaps',
   players:'Players', admin_roles:'Roles', alliance_reps:'Alliance reps', alliance_colors:'Alliance colours',
   transfer_periods:'Transfer periods', transfer_invites:'Transfer invites', id_change_requests:'Name/ID requests',
   rules_topics:'Rules', library_entries:'Library',
@@ -5888,6 +5956,7 @@ function renderLogsGuideContent(rc){
 
 // ── "HOW TO USE" GUIDE MODAL (generic, reused per module) ────────────
 var GUIDE_CONTENT = {
+  strongholds:{ title:'🏰 Strongholds & Forts — How to use', render: renderStrongholdsGuideContent },
   library:  { title:'📚 Library — How to use',            render: renderLibraryGuideContent },
   warteam:  { title:'⚔️ War Team Builder — How to use',   render: renderWarTeamGuideContent },
   rallytimer:{ title:'⏱️ Rally Timer — How to use',       render: renderRallyTimerGuideContent },
@@ -9647,6 +9716,487 @@ function allianceChip(al,big){
   var c=ALLIANCE_COLORS[al]||'#8997a3';
   return '<span style="display:inline-block;padding:'+(big?'6px 14px':'2px 8px')+';border-radius:8px;font-weight:800;font-size:'+(big?'18px':'11px')+';letter-spacing:.5px;color:'+c+';background:rgba('+hexToRgb(c)+',.12);border:1px solid rgba('+hexToRgb(c)+',.35);">'+escHtml(al)+'</span>';
 }
+
+// ═══════════════════════════════════════════════════════
+// STRONGHOLDS & FORTS MODULE (step06)
+// ═══════════════════════════════════════════════════════
+// A fair share of the 16 buildings, not a turn order. Buildings are S1..S4 and F1..F12.
+// Every week is one map {building: alliance}. In game, whatever an alliance held last week is
+// registered for it automatically; one more Stronghold and one more Fort a week can be
+// registered by hand. A season has 8 phases and starts empty, so the first weeks fill up.
+// sh_state.plan = [{from: phase, owners: {...}, first: [...]}]: the share each alliance is heading for.
+var SH_STATE=null, SH_WEEKS=[], SH_SWAPS=[];
+var SH_TAB='board', SH_LOADED=false, SH_ERR=null, SH_BUSY=false;
+var SH_BAL='all';     // Balance: 'all' = whole season with the plan, 'past' = played weeks only
+var SH_DRAFT=null;    // Admin: {key, owners} edits of the open week, not saved yet
+var SH_RW=null;       // Admin: {key, rewards, each} rewards form
+var SH_SETUP=null;    // Admin: {season, order:[...]} new season form
+var SH_OFFER=null;    // Swaps: {from, give, to, want}
+var SH_OUT='OTHER';   // an alliance outside the plan
+var SH_S=['S1','S2','S3','S4'], SH_F=['F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'], SH_ALL=SH_S.concat(SH_F);
+var SH_FORT_RW=['Hero Shards','Teleport','Speedups','Buffs','Pet Stones','Gear XP'];
+var SH_BUFF=['Health Buff','Lethality Buff','Capacity Buff'];
+var SH_SH_RW=['Hero Shards','Fire Crystals','Gear Chests','Pet Chests'];
+
+function isShAdmin(name){ return isChief(name)||hasRole(name,'stronghold_admin'); }
+function shIsS(s){ return s.charAt(0)==='S'; }
+function shName(s){ return (shIsS(s)?'SH ':'Fort ')+s.slice(1); }
+function shAlName(a){ return a===SH_OUT?'Outside':a; }
+function shCol(a){ return a===SH_OUT?'#8997a3':(/^#[0-9a-f]{6}$/i.test(ALLIANCE_COLORS[a]||'')?ALLIANCE_COLORS[a]:'#7fa6c9'); }
+function shSort(list){ return list.slice().sort(function(a,b){ return SH_ALL.indexOf(a)-SH_ALL.indexOf(b); }); }
+function shHeld(owners,a){ return SH_ALL.filter(function(s){ return owners[s]===a; }); }
+function shCount(owners,a){ var h=shHeld(owners,a), s=h.filter(shIsS).length; return {s:s,f:h.length-s}; }
+function shCountTxt(c){ return c.s+' SH · '+c.f+(c.f===1?' Fort':' Forts'); }
+function shCopyMap(o){ var r={}; SH_ALL.forEach(function(s){ if(o&&o[s]) r[s]=o[s]; }); return r; }
+function shSame(a,b){ return SH_ALL.every(function(s){ return (a[s]||'')===(b[s]||''); }); }
+
+// Expected rewards. They move one building on every week in blocks of four, and Forts
+// 1-5-9, 2-6-10, 3-7-11 and 4-8-12 always share a kind. Taken from ten weeks of State 3044
+// and phase 8 of season 10 here; the admin corrects them when the game shows something else.
+function shExpected(phase){
+  var k=(phase-1)%4, base=phase<=4?['Hero Shards','Teleport','Speedups','Buffs']:['Pet Stones','Gear XP','Speedups','Buffs'], r={};
+  var sh=[['Hero Shards','Fire Crystals','Gear Chests','Pet Chests'],['Pet Chests','Hero Shards','Fire Crystals','Gear Chests'],
+          ['Gear Chests','Pet Chests','Hero Shards','Fire Crystals'],['Hero Shards','Fire Crystals','Pet Chests','Hero Shards']][k];
+  SH_S.forEach(function(s,i){ r[s]=sh[i]; });
+  SH_F.forEach(function(f,i){ var t=base[(i-k+8)%4]; r[f]=t==='Buffs'?SH_BUFF[Math.floor(i/4)]:t; });
+  return r;
+}
+function shRewards(w,phase){ var has=w&&w.rewards&&Object.keys(w.rewards).length; return {map:has?w.rewards:shExpected(phase),sure:!!has}; }
+
+// The share for a season. order[0] starts with the travelling Stronghold SH 2, which gives
+// Fire Crystals most often; it moves on in phase 5 and 7, each time against one Fort.
+function shMakePlan(order){
+  function own(lots){ var o={F11:SH_OUT}; lots.forEach(function(l,i){ l.forEach(function(s){ o[s]=order[i]; }); }); return o; }
+  if(order.length===4) return [{from:1,first:[],owners:own([['S1','F1','F2','F3'],['S2','F4','F5','F6'],['S3','F7','F8','F9'],['S4','F10','F11','F12']])}];
+  return [
+    {from:1,first:['S2'],owners:own([['S1','S2','F3','F7','F9'],['S3','F1','F2','F10','F12'],['S4','F4','F5','F6','F8']])},
+    {from:5,first:['S2'],owners:own([['S1','F3','F7','F9','F10'],['S2','S3','F1','F2','F12'],['S4','F4','F5','F6','F8']])},
+    {from:7,first:['S2'],owners:own([['S1','F3','F7','F9','F10'],['S3','F1','F2','F8','F12'],['S2','S4','F4','F5','F6']])}
+  ];
+}
+function shStage(plan,phase){ var s=null; (plan||[]).forEach(function(x){ if(+x.from<=phase) s=x; }); return s||{owners:{},first:[]}; }
+// Next week's board: last result stays (automatic registration), then each alliance takes at
+// most one Stronghold and one Fort it should have by plan and does not hold yet.
+function shSuggest(plan,held,phase,alliances){
+  var st=shStage(plan,phase), next=shCopyMap(held), first=st.first||[];
+  SH_ALL.forEach(function(s){ if(!next[s]&&st.owners[s]===SH_OUT) next[s]=SH_OUT; });
+  alliances.forEach(function(a){
+    [SH_S,SH_F].forEach(function(kind){
+      var want=first.filter(function(s){ return kind.indexOf(s)>=0; }).concat(kind.filter(function(s){ return first.indexOf(s)<0; }))
+        .find(function(s){ return st.owners[s]===a&&next[s]!==a&&next[s]!==SH_OUT; });
+      if(want) next[want]=a;
+    });
+  });
+  return next;
+}
+function shWeek(phase){ return SH_STATE?SH_WEEKS.find(function(w){ return w.season===SH_STATE.season&&w.phase===phase; })||null:null; }
+function shPrev(phase){ var w=phase>1?shWeek(phase-1):null; return w?w.owners:{}; }
+function shOpenWeek(){ var w=SH_STATE?shWeek(SH_STATE.phase):null; return w&&!w.confirmed?w:null; }
+// What an alliance has to do in game: auto = stays, reg = register by hand, drop = do not defend.
+function shTodo(prev,owners,a){
+  var r={auto:[],reg:[],drop:[]};
+  SH_ALL.forEach(function(s){
+    if(owners[s]===a) (prev[s]===a?r.auto:r.reg).push(s);
+    else if(prev[s]===a&&owners[s]) r.drop.push(s);
+  });
+  r.over=r.reg.filter(shIsS).length>1||r.reg.filter(function(s){ return !shIsS(s); }).length>1;
+  return r;
+}
+// All eight weeks: played and open ones as stored, later ones as the plan would run.
+function shSeason(){
+  var out=[], held={};
+  for(var p=1;p<=8;p++){
+    var w=shWeek(p), o=w?shCopyMap(w.owners):shSuggest(SH_STATE.plan,held,p,SH_STATE.alliances);
+    out.push({phase:p,owners:o,rewards:shRewards(w,p).map,past:!!(w&&w.confirmed),stored:!!w}); held=o;
+  }
+  return out;
+}
+function shRewardKind(r){ return SH_BUFF.indexOf(r)>=0?'Buffs':r; }
+
+async function shFetch(){
+  var res=await Promise.all([sb.from('sh_state').select('*').eq('id',1).maybeSingle(),
+    sb.from('sh_weeks').select('*').order('season').order('phase'),
+    sb.from('sh_swaps').select('*').order('created_at',{ascending:false}).limit(60)]);
+  var bad=res.find(function(r){ return r.error; });
+  if(bad) return bad.error.message;
+  SH_STATE=res[0].data||null; SH_WEEKS=res[1].data||[]; SH_SWAPS=res[2].data||[];
+  return null;
+}
+async function shReload(){
+  SH_ERR=await shFetch(); SH_LOADED=true;
+  if(MODULE==='strongholds') render();
+}
+// One write at a time; the server answers in plain words when something has moved on.
+async function shRun(fn,args,okMsg){
+  if(SH_BUSY) return false; SH_BUSY=true;
+  var r;
+  try{ r=await sb.rpc(fn,args); }catch(e){ r={error:e}; }
+  SH_BUSY=false;
+  if(r.error){ toast(r.error.message||'Something went wrong'); await shReload(); return false; }
+  toast(okMsg); SH_DRAFT=null; SH_RW=null; await shReload(); return true;
+}
+
+function shHomeSub(){
+  var w=shOpenWeek(); if(!w) return 'Shares, swaps & weekly rewards';
+  var me=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; }), a=me&&me.alliance;
+  if(SH_STATE.alliances.indexOf(a)<0) return 'Season '+SH_STATE.season+' · Phase '+SH_STATE.phase+' of 8';
+  var reg=shTodo(shPrev(w.phase),w.owners,a).reg;
+  return 'Phase '+w.phase+' · '+(reg.length?'Register '+reg.map(shName).join(' + '):'Nothing to register');
+}
+
+function renderStrongholdsApp(app){
+  var adm=isShAdmin(SESSION.name);
+  if(SH_TAB==='admin'&&!adm) SH_TAB='board';
+  var openN=SH_SWAPS.filter(function(s){ return s.status==='open'; }).length;
+  var tabs=[['board','Board'],['balance','Balance'],['swaps','Swaps'+(openN?' · '+openN:'')]]; if(adm) tabs.push(['admin','Admin']);
+  app.innerHTML=
+    buildModuleHeader('strongholds','🏰','Strongholds & Forts','A fair share for every alliance','strongholds')+
+    '<div class="content" id="shContent"></div>'+
+    '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>'+
+    '<div class="nav">'+tabs.map(function(t){ return '<button class="nav-btn'+(SH_TAB===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'; }).join('')+'</div>';
+  document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
+  document.getElementById('guideBtn').addEventListener('click',function(){ openGuideModal('strongholds'); });
+  app.querySelectorAll('.nav-btn').forEach(function(b){ b.addEventListener('click',function(){ SH_TAB=b.dataset.tab; render(); window.scrollTo(0,0); }); });
+  var el=document.getElementById('shContent');
+  if(!SH_LOADED){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; shReload(); return; }
+  if(SH_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><p>Could not load Strongholds & Forts.<br>'+escHtml(SH_ERR)+'</p></div>'; return; }
+  if(SH_TAB==='admin'){ renderShAdmin(el); return; }
+  if(!SH_STATE){
+    el.innerHTML='<div class="empty"><div class="empty-icon">🏰</div><p style="font-size:16px;font-weight:800;color:var(--t);margin-bottom:6px;">No season yet</p>'+
+      '<p>'+(adm?'Set up the season in the Admin tab. The first plan shows here right away.':'The plan appears here when an admin sets up the new season.')+'</p></div>';
+    return;
+  }
+  if(SH_TAB==='board') renderShBoard(el);
+  if(SH_TAB==='balance') renderShBalance(el);
+  if(SH_TAB==='swaps') renderShSwaps(el);
+}
+
+function shHero(){
+  var st=SH_STATE, open=shOpenWeek(), steps='';
+  for(var p=1;p<=8;p++) steps+='<i class="'+(p<st.phase||(p===st.phase&&!open)?'done':p===st.phase?'now':'')+'"></i>';
+  return '<div class="hero"><div class="hero-top"><span class="home-eyebrow">Season '+st.season+'</span>'+
+      '<span class="home-pill '+(open?'open':'closed')+'"><span class="dot"></span>'+(open?'This week\'s plan':'Season finished')+'</span></div>'+
+    '<div class="hero-mid"><span class="hero-big">Phase '+st.phase+' <span style="font-size:16px;color:var(--t3);font-weight:700;">of 8</span></span></div>'+
+    '<div class="sh-steps" aria-hidden="true">'+steps+'</div></div>';
+}
+function shTile(s,owners,prev,rewards,opts){
+  opts=opts||{};
+  var a=owners[s], cls='sh-t'+(a?'':' free')+(opts.base&&(opts.base[s]||'')!==(a||'')?' chg':''), tag=opts.edit?'button':'div';
+  return '<'+tag+' class="'+cls+'"'+(opts.edit?' data-slot="'+s+'"':'')+(a?' style="--c:'+shCol(a)+';"':'')+'>'+
+    (a&&a!==SH_OUT&&prev[s]!==a&&!opts.edit?'<span class="sh-t-new" title="Register by hand"></span>':'')+
+    '<span class="sh-t-n">'+shName(s)+'</span><span class="sh-t-a">'+(a?escHtml(shAlName(a)):'Free')+'</span>'+
+    (opts.edit?'':'<span class="sh-t-r">'+escHtml(rewards[s]||'')+'</span>')+'</'+tag+'>';
+}
+function shGrid(owners,prev,rewards,opts){
+  return '<div class="sh-grid four">'+SH_S.map(function(s){ return shTile(s,owners,prev,rewards,opts); }).join('')+'</div>'+
+    '<div class="sh-grid">'+SH_F.map(function(s){ return shTile(s,owners,prev,rewards,opts); }).join('')+'</div>';
+}
+function shListTxt(list){ return list.map(shName).join(', ')||'–'; }
+
+function renderShBoard(el){
+  var st=SH_STATE, w=shWeek(st.phase), prev=shPrev(st.phase), rw=shRewards(w,st.phase), open=!w.confirmed;
+  var me=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; }), mine=me&&me.alliance;
+  var order=st.alliances.slice().sort(function(a,b){ return (b===mine)-(a===mine); });
+  var cards=order.map(function(a){
+    var t=shTodo(prev,w.owners,a);
+    return '<div class="panel sh-al'+(a===mine?' mine':'')+'" style="--c:'+shCol(a)+';"><div class="sh-al-h"><span class="sh-al-n">'+escHtml(a)+(a===mine?'<small>your alliance</small>':'')+'</span>'+
+      '<span class="sh-al-c">'+shCountTxt(shCount(w.owners,a))+'</span></div><div class="sh-do">'+
+      (open?'<div class="reg"><span>Register</span><b>'+(t.reg.length?t.reg.map(shName).join(' + '):'Nothing this week')+'</b></div>':'')+
+      (open?'<div><span>Automatic</span><b>'+(t.auto.length?shListTxt(t.auto):'Nothing yet')+'</b></div>':'<div><span>Holds</span><b>'+shListTxt(shHeld(w.owners,a))+'</b></div>')+
+      (open&&t.drop.length?'<div class="drop"><span>Don\'t defend</span><b>'+t.drop.map(function(s){ return shName(s)+' → '+escHtml(shAlName(w.owners[s])); }).join('<br>')+'</b></div>':'')+
+      '</div>'+(open&&t.over?'<div class="sh-warn">More than one new Stronghold or Fort: the game may accept only one of each by hand this week.</div>':'')+'</div>';
+  }).join('');
+  el.innerHTML=shHero()+
+    '<div class="sh-cols"><div><div class="glabel">'+(open?'What to do in game':'Final result')+'</div>'+cards+
+      (open?'<button class="btn btn-g" id="shCopy">Copy for alliance chat</button>':'')+'</div>'+
+    '<div><div class="glabel">All buildings</div>'+shGrid(w.owners,open?prev:w.owners,rw.map)+
+      (open?'<div class="sh-key"><i></i>New this week, register it by hand</div>':'')+
+      (rw.sure?'':'<div class="sh-key">Rewards are expected, not confirmed yet.</div>')+'</div></div>';
+  var c=document.getElementById('shCopy'); if(c) c.addEventListener('click',function(){ btCopy(shChatText()); });
+}
+function shChatText(){
+  var st=SH_STATE, w=shWeek(st.phase), prev=shPrev(st.phase);
+  return 'State 3044 · Strongholds & Forts\nSeason '+st.season+', phase '+st.phase+' of 8\n\n'+st.alliances.map(function(a){
+    var t=shTodo(prev,w.owners,a);
+    return '['+a+']\nRegister: '+(t.reg.length?t.reg.map(shName).join(', '):'nothing')+'\nAutomatic: '+(t.auto.length?t.auto.map(shName).join(', '):'none yet')+
+      (t.drop.length?'\nDo not defend: '+t.drop.map(function(s){ return shName(s)+' (goes to '+shAlName(w.owners[s])+')'; }).join(', '):'');
+  }).join('\n\n');
+}
+
+function renderShBalance(el){
+  var st=SH_STATE, all=shSeason(), use=SH_BAL==='past'?all.filter(function(w){ return w.past; }):all, al=st.alliances;
+  function cells(fn,cls){ return al.map(function(a){ var n=fn(a); return '<td class="'+(n?'':'nil')+'">'+n+'</td>'; }).join(''); }
+  function sum(a,fn){ return use.reduce(function(t,w){ return t+shHeld(w.owners,a).filter(function(s){ return fn(s,w); }).length; },0); }
+  var head='<tr><th></th>'+al.map(function(a){ return '<th style="color:'+shCol(a)+';">'+escHtml(a)+'</th>'; }).join('')+'</tr>';
+  var now=shWeek(st.phase).owners;
+  function kindRows(isS){
+    var kinds={}; use.forEach(function(w){ SH_ALL.forEach(function(s){ if(shIsS(s)===isS&&al.indexOf(w.owners[s])>=0&&w.rewards[s]) kinds[shRewardKind(w.rewards[s])]=1; }); });
+    return Object.keys(kinds).sort().map(function(k){ return '<tr><td>'+escHtml(k)+'</td>'+cells(function(a){ return sum(a,function(s,w){ return shIsS(s)===isS&&shRewardKind(w.rewards[s])===k; }); })+'</tr>'; }).join('');
+  }
+  el.innerHTML=
+    '<div class="glabel" style="margin-top:4px;">Buildings this week</div><div class="panel"><table class="sh-tbl">'+head+
+      '<tr><td>Strongholds</td>'+cells(function(a){ return shCount(now,a).s; })+'</tr><tr><td>Forts</td>'+cells(function(a){ return shCount(now,a).f; })+'</tr>'+
+      '<tr class="sum"><td>Total</td>'+cells(function(a){ var c=shCount(now,a); return c.s+c.f; })+'</tr></table></div>'+
+    '<div class="glabel">Season '+st.season+' in weeks held</div>'+
+    '<div class="sh-seg"><button data-b="all" class="'+(SH_BAL==='all'?'on':'')+'">Whole season</button><button data-b="past" class="'+(SH_BAL==='past'?'on':'')+'">Played so far</button></div>'+
+    (use.length?'<p class="sh-note">'+(SH_BAL==='all'?'Played weeks plus the plan for the rest. Rewards of later weeks are expected.':'Only weeks an admin confirmed after the battle.')+' One building held for one week counts as 1.</p>'+
+      '<div class="panel" style="margin-bottom:10px;"><table class="sh-tbl">'+head+'<tr><td>Strongholds</td>'+cells(function(a){ return sum(a,shIsS); })+'</tr>'+
+      '<tr><td>Forts</td>'+cells(function(a){ return sum(a,function(s){ return !shIsS(s); }); })+'</tr><tr class="sum"><td>Total</td>'+cells(function(a){ return sum(a,function(){ return true; }); })+'</tr></table></div>'+
+      '<div class="panel" style="margin-bottom:10px;"><table class="sh-tbl">'+head.replace('<th></th>','<th style="font-size:12px;">Stronghold rewards</th>')+kindRows(true)+'</table></div>'+
+      '<div class="panel"><table class="sh-tbl">'+head.replace('<th></th>','<th style="font-size:12px;">Fort rewards</th>')+kindRows(false)+'</table></div>':
+      '<div class="empty"><p>No week has been confirmed yet.</p></div>');
+  el.querySelectorAll('[data-b]').forEach(function(b){ b.addEventListener('click',function(){ SH_BAL=b.dataset.b; render(); }); });
+}
+
+// ── Swaps ────────────────────────────────────────────────
+function shMySides(){
+  if(!SH_STATE) return [];
+  return SH_STATE.alliances.filter(function(a){ return isShAdmin(SESSION.name)||MY_ALLIANCES.indexOf(a)>=0; });
+}
+function shSwapText(s){
+  return '<b>'+escHtml(s.from_alliance)+'</b> gives '+shName(s.give)+' to <b>'+escHtml(s.to_alliance)+'</b>'+(s.want?' for '+shName(s.want):', nothing back');
+}
+function shAfterSwap(o){
+  var w=shOpenWeek(), n=shCopyMap(w.owners); n[o.give]=o.to; if(o.want) n[o.want]=o.from; return n;
+}
+function renderShSwaps(el){
+  var w=shOpenWeek(), sides=shMySides(), st=SH_STATE;
+  var open=SH_SWAPS.filter(function(s){ return s.status==='open'; });
+  var done=SH_SWAPS.filter(function(s){ return s.season===st.season&&s.status==='accepted'; });
+  var form='';
+  if(w&&sides.length){
+    var o=SH_OFFER; if(!o||sides.indexOf(o.from)<0) o=SH_OFFER={from:sides[0],give:'',to:'',want:''};
+    var others=st.alliances.filter(function(a){ return a!==o.from; });
+    if(others.indexOf(o.to)<0) o.to=others[0];
+    var g=shHeld(w.owners,o.from), t=shHeld(w.owners,o.to);
+    if(g.indexOf(o.give)<0) o.give='';
+    if(t.indexOf(o.want)<0) o.want='';
+    var opt=function(list,val){ return list.map(function(x){ return '<option value="'+escHtml(x)+'"'+(x===val?' selected':'')+'>'+escHtml(/^[SF]\d/.test(x)&&SH_ALL.indexOf(x)>=0?shName(x):x)+'</option>'; }).join(''); };
+    var info='';
+    if(o.give){
+      var n=shAfterSwap(o), prev=shPrev(st.phase);
+      info='<p class="sh-note" style="margin:2px 0 12px;">After the swap: '+[o.from,o.to].map(function(a){ return '<b style="color:'+shCol(a)+';">'+escHtml(a)+'</b> '+shCountTxt(shCount(n,a)); }).join(', ')+'.'+
+        ([o.from,o.to].some(function(a){ return shTodo(prev,n,a).over; })?'<span class="sh-warn" style="display:block;">One side would need two new Strongholds or two new Forts this week. The game may accept only one of each by hand.</span>':'')+'</p>';
+    }
+    form='<div class="glabel" style="margin-top:4px;">Offer a swap</div><div class="panel">'+
+      (sides.length>1?'<div class="field"><label class="lbl" for="shFrom">From</label><select class="sel" id="shFrom">'+opt(sides,o.from)+'</select></div>':'')+
+      '<div class="cx-two"><div class="field"><label class="lbl" for="shGive">'+escHtml(o.from)+' gives</label><select class="sel" id="shGive"><option value="">Pick a building</option>'+opt(g,o.give)+'</select></div>'+
+        '<div class="field"><label class="lbl" for="shTo">To</label><select class="sel" id="shTo">'+opt(others,o.to)+'</select></div></div>'+
+      '<div class="field"><label class="lbl" for="shWant">'+escHtml(o.from)+' gets back</label><select class="sel" id="shWant"><option value="">Nothing</option>'+opt(t,o.want)+'</select></div>'+
+      info+'<button class="btn btn-p" id="shOffer"'+(o.give?'':' disabled')+'>Send offer to '+escHtml(o.to)+'</button></div>';
+  } else form='<p class="sh-note" style="margin-top:4px;">'+(w?'Alliance representatives offer and accept swaps. You can follow them here.':'The season is finished. Swaps open again with the next one.')+'</p>';
+  el.innerHTML=form+
+    '<div class="glabel">Open offers<span class="glabel-n">'+open.length+'</span></div>'+
+    (open.length?open.map(function(s){
+      var can=sides.indexOf(s.to_alliance)>=0, own=sides.indexOf(s.from_alliance)>=0;
+      return '<div class="panel sh-off"><p>'+shSwapText(s)+'</p><small>'+escHtml(s.created_by)+' · '+fmtStamp(s.created_at)+'</small>'+
+        (can||own?'<div class="sh-off-b">'+(can?'<button class="btn btn-p" data-id="'+s.id+'" data-a="accept">Accept</button><button class="btn btn-g" data-id="'+s.id+'" data-a="decline">Decline</button>':'')+
+          (own&&!can?'<button class="btn btn-g" data-id="'+s.id+'" data-a="cancel">Take back</button>':'')+'</div>':'')+'</div>';
+    }).join(''):'<div class="empty" style="padding:22px 16px;"><p>No open offers.</p></div>')+
+    (done.length?'<div class="glabel">Done this season</div><div class="panel">'+done.map(function(s){ return '<div class="sh-off" style="padding:8px 0;margin:0;"><p>'+shSwapText(s)+'</p><small>Phase '+s.phase+' · accepted by '+escHtml(s.decided_by||'')+'</small></div>'; }).join('')+'</div>':'');
+  [['shFrom','from'],['shGive','give'],['shTo','to'],['shWant','want']].forEach(function(x){
+    var i=document.getElementById(x[0]); if(i) i.addEventListener('change',function(){ SH_OFFER[x[1]]=i.value; render(); });
+  });
+  var b=document.getElementById('shOffer');
+  if(b) b.addEventListener('click',async function(){
+    var o=SH_OFFER;
+    if(await shRun('sh_swap_offer',{p_from:o.from,p_give:o.give,p_to:o.to,p_want:o.want||null},'Offer sent to '+o.to)) { SH_OFFER=null; render(); }
+  });
+  el.querySelectorAll('[data-a]').forEach(function(btn){
+    btn.addEventListener('click',async function(){
+      var s=SH_SWAPS.find(function(x){ return x.id===btn.dataset.id; }), a=btn.dataset.a; if(!s) return;
+      if(a==='accept'){
+        var txt=s.from_alliance+' gives '+shName(s.give)+' to '+s.to_alliance+(s.want?' for '+shName(s.want):'')+'.\n\nIn game, '+s.to_alliance+' registers '+shName(s.give)+' by hand'+
+          (s.want?', '+s.from_alliance+' registers '+shName(s.want):'')+', and nobody defends what they gave away. The swap stays for the rest of the season.';
+        if(!await confirmDanger(txt,{title:'Accept this swap?',confirmLabel:'Accept',danger:false})) return;
+      }
+      shRun('sh_swap_answer',{p_id:s.id,p_answer:a},a==='accept'?'Swap done':a==='decline'?'Offer declined':'Offer taken back');
+    });
+  });
+}
+
+// ── Admin ────────────────────────────────────────────────
+function shKey(){ return SH_STATE?SH_STATE.season+'/'+SH_STATE.phase:''; }
+function renderShAdmin(el){
+  var w=shOpenWeek(), html='';
+  if(w&&!SH_SETUP) html+=shAdmWeekHtml(w)+shAdmRewardsHtml(w);
+  html+=shAdmSetupHtml(w)+shAdmRepsHtml();
+  el.innerHTML=html;
+  if(w&&!SH_SETUP){ shAdmWeekWire(el,w); shAdmRewardsWire(el,w); }
+  shAdmSetupWire(el); shAdmRepsWire(el);
+}
+function shAdmWeekHtml(w){
+  if(!SH_DRAFT||SH_DRAFT.key!==shKey()) SH_DRAFT={key:shKey(),owners:shCopyMap(w.owners)};
+  var dirty=!shSame(SH_DRAFT.owners,w.owners);
+  return '<div class="glabel" style="margin-top:4px;">Phase '+w.phase+' result</div>'+
+    '<p class="sh-note">After the battle, tap every building that ended differently, then confirm. Next week\'s automatic registrations come from this result.</p>'+
+    shGrid(SH_DRAFT.owners,{}, {},{edit:true,base:w.owners})+
+    (dirty?'<div class="sh-key"><i class="chg"></i>Changed, not saved yet</div>':'')+
+    '<div style="display:grid;gap:8px;margin-top:14px;">'+
+      '<button class="btn btn-p" id="shConfirm">'+(dirty?'Confirm this result':'Everything went as planned')+(w.phase<8?', open phase '+(w.phase+1):', finish season')+'</button>'+
+      (dirty?'<div class="cx-two"><button class="btn btn-g" id="shSavePlan">Only change the plan</button><button class="btn btn-g" id="shDrop">Discard changes</button></div>':'')+
+      (w.phase>1?'<button class="cx-link" id="shUndo" style="justify-self:center;">Confirmed by mistake? Go back to phase '+(w.phase-1)+'</button>':'')+'</div>';
+}
+function shAdmWeekWire(el,w){
+  el.querySelectorAll('[data-slot]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var s=b.dataset.slot, cur=SH_DRAFT.owners[s]||'', opts=SH_STATE.alliances.concat([SH_OUT,'']);
+      var m=openModal({title:shName(s),size:'sm',bodyHtml:'<div class="sh-pick">'+opts.map(function(a){
+        return '<button type="button" data-own="'+escHtml(a)+'" class="'+(a===cur?'on':'')+'" style="--c:'+(a?shCol(a):'var(--t2)')+';">'+(a?escHtml(shAlName(a)):'Nobody')+'</button>'; }).join('')+'</div>'});
+      m.body.querySelectorAll('[data-own]').forEach(function(x){ x.addEventListener('click',function(){
+        if(x.dataset.own) SH_DRAFT.owners[s]=x.dataset.own; else delete SH_DRAFT.owners[s];
+        m.close(); render();
+      }); });
+    });
+  });
+  document.getElementById('shConfirm').addEventListener('click',async function(){
+    var res=shCopyMap(SH_DRAFT.owners), last=w.phase>=8, next=last?{}:shSuggest(SH_STATE.plan,res,w.phase+1,SH_STATE.alliances);
+    var msg=last?'This closes season '+SH_STATE.season+'.':'Phase '+(w.phase+1)+' opens with these registrations by hand:\n\n'+SH_STATE.alliances.map(function(a){
+      var t=shTodo(res,next,a); return a+': '+(t.reg.length?t.reg.map(shName).join(', '):'nothing'); }).join('\n');
+    if(!await confirmDanger(msg,{title:'Confirm phase '+w.phase+'?',confirmLabel:'Confirm',danger:false})) return;
+    if(await shRun('sh_next_week',{p_season:w.season,p_phase:w.phase,p_result:res,p_next_owners:next,p_next_rewards:{}},last?'Season finished':'Phase '+(w.phase+1)+' is open')) window.scrollTo(0,0);
+  });
+  var sp=document.getElementById('shSavePlan'), d=document.getElementById('shDrop'), u=document.getElementById('shUndo');
+  if(sp) sp.addEventListener('click',function(){ shRun('sh_save_week',{p_season:w.season,p_phase:w.phase,p_owners:shCopyMap(SH_DRAFT.owners),p_rewards:null},'Plan changed for this week'); });
+  if(d) d.addEventListener('click',function(){ SH_DRAFT=null; render(); });
+  if(u) u.addEventListener('click',async function(){
+    if(!await confirmDanger('Phase '+w.phase+' is removed and phase '+(w.phase-1)+' opens again. Use this only if the result was confirmed by mistake.',{title:'Go back one phase?',confirmLabel:'Go back'})) return;
+    shRun('sh_undo_week',{p_season:w.season,p_phase:w.phase},'Phase '+(w.phase-1)+' is open again');
+  });
+}
+function shAdmRewardsHtml(w){
+  if(!SH_RW||SH_RW.key!==shKey()) SH_RW={key:shKey(),rewards:shCopyMap(shRewards(w,w.phase).map),each:false};
+  var r=SH_RW.rewards;
+  function sel(id,list,val,label){ return '<div class="field"><label class="lbl" for="shr-'+id+'">'+label+'</label><select class="sel" id="shr-'+id+'" data-rw="'+id+'">'+
+    (list.indexOf(val)<0&&val?[val]:[]).concat(list).map(function(x){ return '<option'+(x===val?' selected':'')+'>'+escHtml(x)+'</option>'; }).join('')+'</select></div>'; }
+  var fortOpts=SH_FORT_RW.filter(function(x){ return x!=='Buffs'; }).concat(SH_BUFF);
+  return '<div class="glabel">Phase '+w.phase+' rewards</div><div class="panel">'+
+    '<p class="sh-note" style="margin:0 0 12px;">'+(shRewards(w,w.phase).sure?'Saved. Change them if the game shows something else.':'Filled in from the usual pattern. Compare with Battle Rewards in game, then save.')+'</p>'+
+    '<div class="cx-two" style="gap:0 10px;">'+SH_S.map(function(s){ return sel(s,SH_SH_RW,r[s],shName(s)); }).join('')+
+    (SH_RW.each?SH_F.map(function(f){ return sel(f,fortOpts,r[f],shName(f)); }).join(''):
+      [0,1,2,3].map(function(i){ return sel('G'+i,SH_FORT_RW,shRewardKind(r[SH_F[i]]),'Forts '+(i+1)+', '+(i+5)+', '+(i+9)); }).join(''))+'</div>'+
+    '<button class="btn btn-g" id="shRwSave">Save rewards</button>'+
+    '<button class="cx-link" id="shRwEach" style="margin-top:4px;">'+(SH_RW.each?'Set Forts in groups':'Set each Fort on its own')+'</button></div>';
+}
+function shAdmRewardsWire(el,w){
+  el.querySelectorAll('[data-rw]').forEach(function(s){ s.addEventListener('change',function(){
+    var id=s.dataset.rw;
+    if(id.charAt(0)==='G') [0,4,8].forEach(function(k,n){ SH_RW.rewards[SH_F[+id.slice(1)+k]]=s.value==='Buffs'?SH_BUFF[n]:s.value; });
+    else SH_RW.rewards[id]=s.value;
+  }); });
+  document.getElementById('shRwEach').addEventListener('click',function(){ SH_RW.each=!SH_RW.each; render(); });
+  document.getElementById('shRwSave').addEventListener('click',function(){ shRun('sh_save_week',{p_season:w.season,p_phase:w.phase,p_owners:null,p_rewards:SH_RW.rewards},'Rewards saved'); });
+}
+// First season here is 11. Later ones move every alliance one share on, so nobody keeps the same one.
+function shSetupStart(){
+  var list=getAllAlliances();
+  if(SH_STATE){
+    var fresh=SH_STATE.phase===1&&shOpenWeek();
+    return {season:fresh?SH_STATE.season:SH_STATE.season+1,order:fresh?SH_STATE.alliances.slice():SH_STATE.alliances.slice(1).concat(SH_STATE.alliances[0])};
+  }
+  var pref=[['SDX','RKR'],['PHX'],['SSS']].map(function(x){ return x.find(function(a){ return list.indexOf(a)>=0; }); }).filter(Boolean);
+  return {season:11,order:pref.concat(list.filter(function(a){ return pref.indexOf(a)<0; })).slice(0,3)};
+}
+function shLotTxt(plan,a){
+  var rows=[];
+  plan.forEach(function(s,i){
+    var to=i<plan.length-1?+plan[i+1].from-1:8, h=shHeld(s.owners,a), f=h.filter(function(x){ return !shIsS(x); });
+    var t=h.filter(shIsS).map(shName).join(', ')+' + Fort '+f.map(function(x){ return x.slice(1); }).join(', '), last=rows[rows.length-1];
+    if(last&&last.t===t) last.to=to; else rows.push({from:+s.from,to:to,t:t});
+  });
+  return rows.map(function(r){ return (rows.length>1?'Phase '+r.from+'–'+r.to+': ':'')+r.t; }).join('<br>');
+}
+function shAdmSetupHtml(w){
+  if(SH_STATE&&w&&!SH_SETUP) return w.phase===1?'<div class="glabel">Season '+SH_STATE.season+'</div><button class="btn btn-g" id="shSetupOpen">Change the shares</button>':'';
+  if(!SH_SETUP) SH_SETUP=shSetupStart();
+  var f=SH_SETUP, list=getAllAlliances(), ok=f.order.length>=3&&f.order.every(function(a,i){ return a&&f.order.indexOf(a)===i; });
+  if(list.length<3) return '<div class="empty"><p>Add at least three alliances in Admin → Alliances first.</p></div>';
+  var plan=ok?shMakePlan(f.order):null, sim=[], held={};
+  if(plan) for(var p=1;p<=4;p++){ var o=shSuggest(plan,held,p,f.order); sim.push(f.order.map(function(a){ return shTodo(held,o,a).reg; })); held=o; }
+  return '<div class="glabel" style="margin-top:4px;">Set up season</div><div class="panel">'+
+    '<div class="cx-two"><div class="field"><label class="lbl" for="shSeason">Season</label><input class="inp" id="shSeason" type="number" inputmode="numeric" min="1" max="999" value="'+f.season+'"></div>'+
+      '<div class="field"><label class="lbl" for="shCountSel">Alliances</label><select class="sel" id="shCountSel">'+[3,4].filter(function(n){ return n<=list.length; }).map(function(n){ return '<option'+(n===f.order.length?' selected':'')+'>'+n+'</option>'; }).join('')+'</select></div></div>'+
+    f.order.map(function(a,i){ return '<div class="sh-lot"><label class="lbl" style="margin:0;" for="shLot'+i+'">Share '+(i+1)+'</label><select class="sel" id="shLot'+i+'" data-lot="'+i+'">'+
+      list.map(function(x){ return '<option'+(x===a?' selected':'')+'>'+escHtml(x)+'</option>'; }).join('')+'</select>'+(plan?'<small>'+shLotTxt(plan,a)+'</small>':'')+'</div>'; }).join('')+
+    (ok?'':'<div class="sh-warn">Pick each alliance once.</div>')+'</div>'+
+    (plan?'<div class="glabel">Registrations by hand</div><div class="panel"><table class="sh-tbl"><tr><th>Phase</th>'+f.order.map(function(a){ return '<th style="color:'+shCol(a)+';">'+escHtml(a)+'</th>'; }).join('')+'</tr>'+
+      sim.map(function(r,i){ return '<tr><td>'+(i+1)+'</td>'+r.map(function(x){ return '<td class="'+(x.length?'':'nil')+'">'+(x.length?x.map(shName).join('<br>'):'–')+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></div>'+
+      (f.order.length===3?'<p class="sh-note" style="margin-top:10px;">Fort 11 stays with the alliance outside the plan and does not count.</p>':''):'')+
+    '<div style="display:grid;gap:8px;margin-top:12px;"><button class="btn btn-p" id="shStart"'+(ok?'':' disabled')+'>Start season '+f.season+'</button>'+
+    (SH_STATE&&w?'<button class="btn btn-g" id="shSetupClose">Cancel</button>':'')+'</div>';
+}
+function shAdmSetupWire(el){
+  var o=document.getElementById('shSetupOpen'), c=document.getElementById('shSetupClose'), s=document.getElementById('shStart');
+  if(o) o.addEventListener('click',function(){ SH_SETUP=shSetupStart(); render(); window.scrollTo(0,0); });
+  if(c) c.addEventListener('click',function(){ SH_SETUP=null; render(); });
+  if(!s) return;
+  document.getElementById('shSeason').addEventListener('change',function(e){ SH_SETUP.season=Math.max(1,Math.min(999,parseInt(e.target.value,10)||11)); render(); });
+  document.getElementById('shCountSel').addEventListener('change',function(e){
+    var n=+e.target.value, list=getAllAlliances(), or=SH_SETUP.order.slice(0,n);
+    list.forEach(function(a){ if(or.length<n&&or.indexOf(a)<0) or.push(a); });
+    SH_SETUP.order=or; render();
+  });
+  el.querySelectorAll('[data-lot]').forEach(function(x){ x.addEventListener('change',function(){
+    // Picking an alliance that already has a share trades the two shares.
+    var i=+x.dataset.lot, or=SH_SETUP.order, j=or.indexOf(x.value); if(j>=0) or[j]=or[i]; or[i]=x.value; render();
+  }); });
+  s.addEventListener('click',async function(){
+    var f=SH_SETUP, plan=shMakePlan(f.order);
+    if(!await confirmDanger('Season '+f.season+' starts empty at phase 1 with '+f.order.join(', ')+'. Do this after the game has reset the buildings.',{title:'Start season '+f.season+'?',confirmLabel:'Start',danger:false})) return;
+    SH_SETUP=null;
+    if(await shRun('sh_start_season',{p_season:f.season,p_alliances:f.order,p_plan:plan,p_owners:shSuggest(plan,{},1,f.order),p_rewards:{}},'Season '+f.season+' is open')){ SH_TAB='board'; render(); window.scrollTo(0,0); }
+    else { SH_SETUP=f; render(); }
+  });
+}
+function shAdmRepsHtml(){
+  var al=(SH_STATE?SH_STATE.alliances:SH_SETUP?SH_SETUP.order:[]).filter(Boolean);
+  var reps=ALLIANCE_REPS.filter(function(r){ return al.indexOf(r.alliance)>=0; });
+  return '<div class="glabel">Alliance representatives</div><div class="panel"><p class="sh-note" style="margin:0 0 12px;">Representatives offer and accept swaps for their alliance.</p>'+
+    '<div class="cx-two"><select class="sel" id="shRepP" aria-label="Player">'+groupedPlayerOpts(ALL_PLAYERS.filter(function(p){ return p.status!=='pending'; }))+'</select>'+
+    '<select class="sel" id="shRepA" aria-label="Alliance">'+al.map(function(a){ return '<option>'+escHtml(a)+'</option>'; }).join('')+'</select></div>'+
+    '<button class="btn btn-g" id="shRepAdd" style="margin-top:10px;">Add representative</button>'+
+    (reps.length?'<div style="margin-top:12px;">'+al.map(function(a){ return reps.filter(function(r){ return r.alliance===a; }).map(function(r){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--b);">'+allianceChip(a)+'<span style="flex:1;min-width:0;font-size:14px;font-weight:600;overflow-wrap:anywhere;">'+escHtml(r.player_name)+'</span>'+
+        '<button class="btn btn-d btn-sm" data-rep="'+escHtml(r.player_name)+'" data-ral="'+escHtml(a)+'">Remove</button></div>'; }).join(''); }).join('')+'</div>':'')+'</div>';
+}
+function shAdmRepsWire(el){
+  document.getElementById('shRepAdd').addEventListener('click',async function(){
+    var p=document.getElementById('shRepP').value, a=document.getElementById('shRepA').value;
+    if(!p||!a){ toast('Pick a player and an alliance'); return; }
+    if(ALLIANCE_REPS.some(function(r){ return r.player_name===p&&r.alliance===a; })){ toast(p+' already represents '+a); return; }
+    var r=await sb.from('alliance_reps').insert([{player_name:p,alliance:a,granted_by:SESSION.name}]).select().single();
+    if(r.error){ toast('Error: '+r.error.message); return; }
+    ALLIANCE_REPS.push(r.data); if(sameName(p,SESSION.name)) MY_ALLIANCES.push(a);
+    toast(p+' represents '+a); render();
+  });
+  el.querySelectorAll('[data-rep]').forEach(function(b){ b.addEventListener('click',async function(){
+    var p=b.dataset.rep, a=b.dataset.ral;
+    if(!await confirmDanger(p+' can no longer offer or accept swaps for '+a+'.',{title:'Remove representative?',confirmLabel:'Remove'})) return;
+    var r=await sb.from('alliance_reps').delete().eq('player_name',p).eq('alliance',a);
+    if(r.error){ toast('Error: '+r.error.message); return; }
+    ALLIANCE_REPS=ALLIANCE_REPS.filter(function(x){ return !(x.player_name===p&&x.alliance===a); });
+    if(sameName(p,SESSION.name)) MY_ALLIANCES=MY_ALLIANCES.filter(function(x){ return x!==a; });
+    toast('Removed'); render();
+  }); });
+}
+function renderStrongholdsGuideContent(rc){
+  rc.innerHTML=
+    guideSection('How it works')+
+    guideStep(1,'All 12 Forts and 4 Strongholds are shared fairly between the alliances. Nobody waits for a turn.')+
+    guideStep(2,'The game registers you <strong>automatically</strong> for what you held last week. By hand you add one new Stronghold and one new Fort a week.')+
+    guideStep(3,'A season has 8 phases and starts empty. The shares fill up in the first weeks, then everyone holds the same number of buildings.')+
+    guideStep(4,'<strong>Board</strong> shows what each alliance registers this week, what comes automatically, and what it should not defend.')+
+    guideSection('Fairness')+
+    guideStep('•','Rewards move to the next building every week, so over four weeks each Fort gives every kind of reward.')+
+    guideStep('•','Strongholds are not equal: SH 2 gives Fire Crystals most often. It changes hands in phase 5 and phase 7, each time against one Fort.')+
+    guideStep('•','<strong>Balance</strong> counts buildings and rewards per alliance.')+
+    guideSection('Swaps')+
+    guideStep('•','A representative offers one building, with or without one in return. Once the other side accepts, the board changes for the rest of the season.')+
+    (isShAdmin(SESSION.name)?guideSection('Admin','var(--gold)')+
+      guideStep('•','Each week: check the rewards, and after the battle confirm the result. The next phase opens with the automatic registrations already filled in.')+
+      guideStep('•','When the season is over, start the next one here. The shares move on by one alliance, so nobody keeps the same one.'):'');
+}
+
 
 async function init(){
   var restoreY=null;
