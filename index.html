@@ -16,14 +16,15 @@
 /* ── RESET & VARS ── */
 *{box-sizing:border-box;margin:0;padding:0;}
 :root{
+  color-scheme:dark;
   --bg:#020a14;--bg2:#040f1a;
   --surface:rgba(194,216,236,.045);--surface2:rgba(194,216,236,.075);
   --input:rgba(0,0,0,.4);
   --b:rgba(134,167,197,.12);--b2:rgba(134,167,197,.2);--b-act:rgba(134,177,216,.5);
-  --t:#dde9f4;--t2:rgba(200,217,233,.62);--t3:rgba(200,217,233,.42);
+  --t:#dde9f4;--t2:rgba(200,217,233,.76);--t3:rgba(200,217,233,.6);
   --ac:#7fa6c9;--ac2:#5c7d9a;--ac-glow:rgba(127,166,201,.25);
   --grad:linear-gradient(135deg,#4c6a84,#91b8dc);
-  --green:#7a9c72;--orange:#c17a45;--red:#b5554a;--gold:#9fc7eb;--purple:#8f7aa8;--steel:#a3b3c2;
+  --green:#7a9c72;--orange:#c17a45;--red:#b5554a;--red-t:#dd8a7f;--gold:#9fc7eb;--purple:#8f7aa8;--steel:#a3b3c2;
   --glass:blur(20px) saturate(130%);
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --serif:'Marcellus SC','Iowan Old Style','Palatino Linotype',Georgia,serif;
@@ -62,11 +63,11 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 /* MODULE TABS — segmented control under the large title (render() moves .nav there) */
 .nav,.seg{display:flex;gap:2px;margin:0 16px 14px;padding:3px;background:var(--surface2);border:1px solid var(--b);border-radius:12px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:2;}
 .nav::-webkit-scrollbar{display:none;}
-.nav-btn{flex:1 0 auto;padding:8px 12px;background:none;border:none;border-radius:9px;color:var(--t2);font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .2s var(--ease),color .2s var(--ease);}
+.nav-btn{flex:1 0 auto;min-height:42px;padding:8px 12px;background:none;border:none;border-radius:9px;color:var(--t2);font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .2s var(--ease),color .2s var(--ease);}
 .nav-btn .ic{display:none;}
 .nav-btn.on{color:var(--t);background:#132534;box-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(228,244,255,.07);}
 .seg{margin:0 0 14px;}
-.icon-btn{width:34px;height:34px;flex-shrink:0;border-radius:10px;background:var(--surface2);border:1px solid var(--b);font-size:14px;cursor:pointer;}
+.icon-btn{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;padding:0;color:var(--t2);border-radius:11px;background:var(--surface2);border:1px solid var(--b);font-size:18px;cursor:pointer;}
 .icon-btn.danger{background:rgba(181,85,74,.09);border-color:rgba(181,85,74,.22);}
 .icon-btn:active{transform:scale(.94);}
 
@@ -74,6 +75,55 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 
 /* ICONS — inline SVG line icons from icon(name) */
 .i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block;}
+
+/* An icon inside a line of text or a button */
+.ii{display:inline-block;width:1.2em;height:1.2em;margin-right:.45em;vertical-align:-.24em;}
+/* Tick boxes that belong to the dark theme */
+input[type=checkbox]:not(.sw){appearance:none;-webkit-appearance:none;flex-shrink:0;width:24px;height:24px;margin:0;border-radius:7px;border:1.5px solid rgba(159,199,235,.45);background:var(--input);cursor:pointer;}
+input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23061522' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/18px no-repeat;}
+/* Phones zoom the page into any field under 16px */
+@media(pointer:coarse){.inp,.sel{font-size:16px!important;}}
+
+/* PROFILE — one row per setting, the form opens under it */
+.fold+.fold{border-top:1px solid var(--b);}
+.fold summary{list-style:none;}.fold summary::-webkit-details-marker{display:none;}
+.fold .row-chev{transition:transform .2s var(--ease);}.fold[open] .row-chev{transform:rotate(90deg);}
+.fold-b{padding:4px 14px 16px;}
+.fold-b>p{font-size:12px;line-height:1.5;color:var(--t2);margin-top:8px;}
+.fold-f{display:flex;gap:8px;}.fold-f>.inp,.fold-f>.sel{flex:1;min-width:0;}.fold-f .btn{flex-shrink:0;}
+.fold-wait{color:#e0a37a;font-weight:700;}
+.prof-since{text-align:center;font-size:12px;color:var(--t3);margin-top:16px;}
+
+/* War team form: full-width pickers on phones, side by side on wide screens */
+.form-h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px;}
+.mem-r{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+@media(max-width:560px){
+  .form-h{grid-template-columns:1fr;}
+  .mem-r{flex-wrap:wrap;}.mem-r .sel{flex-basis:110px!important;}.mem-r .inp{order:3;flex-basis:100%!important;}
+}
+
+/* ADMIN → PLAYERS */
+.pl-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 8px 8px 14px;}
+.pl-row+.pl-row,.q-card+.q-card{border-top:1px solid var(--b);}
+.pl-row[hidden],.pl-g[hidden]{display:none;}
+.pl-m{flex:1;min-width:0;}
+.pl-n{font-size:15px;font-weight:700;color:var(--t);line-height:1.3;overflow-wrap:anywhere;}
+.pl-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px;font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums;}
+.pl-s b{color:var(--gold);}
+.pl-bad{color:var(--red-t);font-weight:700;}
+.pl-pick{display:none;}.picking .pl-pick{display:grid;place-items:center;width:44px;height:44px;margin:-4px 0 -4px -10px;}
+.picking .pl-more{visibility:hidden;}
+.pl-more{background:none;border-color:transparent;font-size:20px;}.pl-more .i{stroke-width:3;}
+.pl-lock{width:42px;display:grid;place-items:center;color:var(--t3);font-size:16px;}
+.pl-bar{display:flex;align-items:center;gap:8px;margin:10px 0 0;}.pl-bar .link-btn{margin:0 -4px 0 auto;}
+.pl-g .glabel{margin-top:18px;}
+#bulkActionBar{display:none;}
+.picking #bulkActionBar{display:flex;align-items:center;gap:8px;position:sticky;top:calc(52px + var(--safe-t));z-index:20;margin-top:10px;padding:8px 8px 8px 14px;border-radius:14px;border:1px solid var(--b2);background:#0a1a28;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+#bulkSelCount{flex:1;font-size:13px;font-weight:700;}
+.glabel.q-lbl{color:#e0a37a;margin-top:4px;}.group.q-grp{border-color:rgba(193,122,69,.42);margin-bottom:20px;}
+.q-card{padding:13px 14px;}
+.q-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px;}
+.role-rep{background:rgba(127,166,201,.12);color:#a9cbe8;border:1px solid rgba(127,166,201,.32);}
 
 /* GROUPED LIST — iOS inset list, used by Home and Admin */
 .glabel{font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin:22px 4px 8px;}
@@ -86,14 +136,14 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .row-title{display:block;font-size:15px;font-weight:600;color:var(--t);line-height:1.25;}
 .row-sub{display:block;font-size:12px;color:var(--t2);margin-top:2px;line-height:1.35;}
 .row-val{font-size:14px;color:var(--t2);font-variant-numeric:tabular-nums;}
-.row-badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
+.row-badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;}
 .row-chev{color:var(--t3);font-size:16px;}
 /* iOS-style switch on a checkbox */
 .sw{appearance:none;-webkit-appearance:none;flex-shrink:0;width:46px;height:28px;border-radius:14px;background:rgba(200,217,233,.14);position:relative;cursor:pointer;transition:background .2s var(--ease);margin:0;}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#dde9f4;box-shadow:0 2px 5px rgba(0,0,0,.4);transition:transform .2s var(--ease);}
 .sw:checked{background:linear-gradient(135deg,#5c7d9a,#91b8dc);}
 .sw:checked::after{transform:translateX(18px);}
-.role-chg{font-size:11px;font-weight:700;color:var(--gold);margin-left:8px;}
+.role-chg{font-size:12px;font-weight:700;color:var(--gold);margin-left:8px;}
 
 
 /* CALCULATORS */
@@ -108,7 +158,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .cx-two .sel{padding:11px 30px 11px 12px;font-size:13px;}
 .cx-fixed{background:var(--input);border:1px dashed var(--b2);border-radius:11px;padding:11px 12px;font-size:13px;font-weight:700;color:var(--t);}
 .cx-auto{border-style:dashed;}
-.cx-tag{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#c9a45a;background:rgba(201,164,90,.12);border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:middle;}
+.cx-tag{display:inline-block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#c9a45a;background:rgba(201,164,90,.12);border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:middle;}
 .cx-note{font-size:12px;color:#c9a45a;margin-top:8px;}
 .cx-help{font-size:12px;color:var(--t2);line-height:1.45;margin-top:8px;}
 .cx-sw{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t);margin-top:6px;cursor:pointer;}
@@ -119,7 +169,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .cx-empty{font-size:13px;color:var(--t2);padding:6px 0;}
 .cx-tot{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .cx-tot-i{background:var(--surface2);border:1px solid var(--b);border-radius:11px;padding:10px 12px;min-width:0;}
-.cx-tot-i span{display:block;font-size:11px;color:var(--t2);font-weight:700;}
+.cx-tot-i span{display:block;font-size:12px;color:var(--t2);font-weight:700;}
 .cx-tot-i b{display:block;font-size:16px;color:var(--t);font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere;}
 .cx-tot-i.zero{opacity:.45;}
 .cx-line{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--t2);margin-top:10px;}
@@ -136,17 +186,18 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .cx-steps small{color:var(--t3);}
 .cx-owned{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
 .cx-owned .inp{padding:10px 12px;}
-.cx-miss{font-size:11px;font-weight:700;margin-top:4px;min-height:0;display:block;}
+.cx-miss{font-size:12px;font-weight:700;margin-top:4px;min-height:0;display:block;}
 .cx-miss.short{color:#d98a7f;}
 .cx-miss.ok{color:#a6cf9c;}
 .cx-tier{margin-bottom:12px;}
 .cx-tier-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:13px;}
-.cx-tier-h small{color:var(--t3);font-size:11px;}
+.cx-tier-h small{color:var(--t3);font-size:12px;}
 .cx-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.cx-chip{min-height:38px;padding:8px 12px;border-radius:10px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.cx-chip{min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
 .cx-chip.on{color:var(--t);background:rgba(127,166,201,.16);border-color:rgba(127,166,201,.6);}
 .cx-lvf{margin-bottom:12px;}
 .cx-stepper{display:flex;gap:8px;align-items:center;}
+.btn-sm>.i:only-child{font-size:18px;}
 .cx-stepper .icon-btn{width:44px;height:44px;font-size:20px;color:var(--t);}
 .cx-stepper .icon-btn:disabled{opacity:.35;}
 .cx-stepper .inp{text-align:center;font-size:16px;font-weight:700;padding:10px;flex:1;min-width:0;}
@@ -161,7 +212,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .cx-piece{padding:12px 0;border-top:1px solid var(--b);}
 .cx-piece:first-of-type{border-top:none;}
 .cx-piece-n{font-size:13px;font-weight:700;color:var(--t);margin-bottom:8px;}
-.cx-charm-no,.cx-track{font-size:11px;font-weight:700;color:var(--t2);margin:8px 0 6px;}
+.cx-charm-no,.cx-track{font-size:12px;font-weight:700;color:var(--t2);margin:8px 0 6px;}
 .cx-mut{color:var(--t3);}
 .cx-sub{font-size:13px;font-weight:700;color:var(--t);margin:14px 0 8px;}
 
@@ -170,11 +221,12 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 
 /* FIELDS */
 .field{margin-bottom:14px;}
-.lbl{display:block;font-size:10px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;}
+.lbl{display:block;font-size:11.5px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;}
 .inp,.sel{width:100%;background:var(--input);border:1px solid var(--b2);border-radius:11px;padding:12px 14px;color:var(--t);font-family:'Manrope',sans-serif;font-size:14px;font-weight:500;outline:none;transition:border-color .18s,box-shadow .18s;}
 .inp:focus,.sel:focus{border-color:var(--b-act);box-shadow:0 0 0 3px rgba(127,166,201,.1);}
 .inp::placeholder{color:var(--t3);font-weight:400;}
 .sel{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(200,217,233,0.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;}
+@media(max-width:560px){.sel{padding-right:30px;background-position:right 11px center;}}
 .sel option{background:#081623;color:var(--t);}
 .sel:disabled{opacity:.4;}
 .sel-locked{flex:0 0 34px;text-align:center;background:var(--input);border:1px solid var(--b);border-radius:11px;color:var(--t3);font-size:12px;padding:12px 0;}
@@ -187,9 +239,9 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .btn-p:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shadow:none!important;}
 .btn-g{background:var(--surface2);border:1px solid var(--b2);color:var(--ac);}
 .btn-g:hover{background:rgba(127,166,201,.1);}
-.btn-d{background:rgba(181,85,74,.09);border:1px solid rgba(181,85,74,.25);color:var(--red);}
+.btn-d{background:rgba(181,85,74,.09);border:1px solid rgba(181,85,74,.25);color:var(--red-t);}
 .btn-d:hover{background:rgba(181,85,74,.15);}
-.btn-sm{padding:8px 14px;font-size:12px;width:auto;display:inline-block;border-radius:10px;}
+.btn-sm{padding:8px 14px;min-height:44px;min-width:44px;font-size:13px;width:auto;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;}
 
 /* TOGGLE */
 .tog{padding:13px;border-radius:11px;border:1px solid;font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .18s;text-align:center;background:transparent;}
@@ -209,10 +261,10 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .auth.gate-in{animation:gateIn .5s var(--ease);}
 @keyframes gateIn{0%{opacity:0;transform:scale(.94) translateY(6px);}100%{opacity:1;transform:scale(1) translateY(0);}}
 .auth-title{font-family:var(--serif);font-size:22px;color:var(--ac);text-align:center;letter-spacing:.5px;line-height:1.15;text-wrap:balance;}
-.auth-state{font-size:10px;color:var(--t2);letter-spacing:3.5px;text-transform:uppercase;text-align:center;margin-top:-12px;}
+.auth-state{font-size:12px;color:var(--t2);letter-spacing:2.5px;text-transform:uppercase;text-align:center;margin-top:-12px;}
 .auth-sub{font-size:13px;color:var(--t2);text-align:center;line-height:1.65;max-width:300px;text-wrap:pretty;}
 .auth-card{width:100%;max-width:340px;}
-.err{font-size:12px;color:var(--red);text-align:center;min-height:18px;margin:4px 0;font-weight:600;}
+.err{font-size:12px;color:var(--red-t);text-align:center;min-height:18px;margin:4px 0;font-weight:600;}
 .pin-dots{display:flex;gap:9px;justify-content:center;margin-bottom:18px;}
 .pin-dot{
   width:38px;height:44px;background:var(--input);border:1px solid var(--b2);
@@ -232,7 +284,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
   box-shadow:inset 0 1px 0 rgba(228,244,255,.12),inset 0 -3px 6px rgba(0,0,0,.28);
 }
 .nk:active{background:rgba(127,166,201,.2);border-color:var(--b-act);transform:scale(.92);}
-.nk-del{color:var(--orange);}
+.nk-del{color:var(--orange);display:grid;place-items:center;font-size:23px;}
 .nk-empty{pointer-events:none;border-color:transparent;background:transparent;}
 
 /* STATS */
@@ -240,7 +292,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .stat{background:var(--surface);border:1px solid var(--b);border-radius:var(--r);padding:11px 8px;text-align:center;position:relative;overflow:hidden;}
 .stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--grad);opacity:.35;}
 .stat-n{font-size:22px;font-weight:800;color:var(--t);line-height:1;font-variant-numeric:tabular-nums;}
-.stat-l{font-size:9px;color:var(--t2);margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;}
+.stat-l{font-size:11.5px;color:var(--t2);margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;}
 
 /* LIMIT BAR */
 
@@ -281,8 +333,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .modal-panel{background:#061522;border:1px solid rgba(134,167,197,.22);border-radius:16px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;padding:18px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.5);}
 .modal-panel.sm{max-width:340px;}
 .modal-panel.lg{max-width:480px;}
-.modal-close{position:absolute;top:10px;right:10px;background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer;line-height:1;padding:4px;}
-.modal-title{font-family:var(--serif);font-size:15px;color:var(--ac);margin-bottom:14px;padding-right:24px;line-height:1.2;text-wrap:balance;}
+.modal-close{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer;}
+.modal-title{font-family:var(--serif);font-size:19px;color:var(--t);margin-bottom:14px;padding-right:36px;line-height:1.2;text-wrap:balance;}
 .modal-body{font-size:13px;color:#c8d9e9;line-height:1.65;}
 .modal-actions{display:flex;gap:8px;margin-top:16px;}
 .modal-actions .btn{flex:1;}
@@ -291,14 +343,16 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
   .modal-overlay{align-items:flex-end;padding:var(--safe-t) 0 0;}
   .modal-panel,.modal-panel.sm,.modal-panel.lg{max-width:none;border-radius:22px 22px 0 0;border-width:1px 0 0;padding:28px 18px calc(22px + var(--safe-b));max-height:88vh;animation:sheetUp .34s cubic-bezier(.2,.9,.25,1);}
   .modal-panel::before{content:'';position:absolute;top:9px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(200,217,233,.22);}
-  .modal-close{top:16px;right:12px;}
+  .modal-close{top:14px;right:6px;}
 }
 @keyframes sheetUp{from{transform:translateY(100%);}to{transform:none;}}
 
 /* EMPTY/LOADING */
 .empty{text-align:center;padding:52px 20px;color:var(--t3);}
-.empty-icon{font-size:40px;margin-bottom:12px;opacity:.5;}
-.empty p{font-size:13px;line-height:1.7;}
+.empty-icon,.rules-empty-icon,.auth-logo{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:29px;color:var(--gold);
+  background:radial-gradient(circle at 50% 30%,rgba(159,199,235,.2),rgba(159,199,235,.05) 70%);border:1px solid rgba(159,199,235,.26);}
+.auth-logo{margin-bottom:0;}
+.empty p{font-size:14px;line-height:1.7;}
 
 /* LOOKUP */
 
@@ -314,12 +368,12 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .md-row+.md-row{border-top:1px solid var(--b);}
 .md-main{flex:1;min-width:0;}
 .md-name{font-size:15px;font-weight:700;}
-.md-sub{font-size:12px;color:var(--t2);margin-top:3px;line-height:1.5;}
+.md-sub{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--t2);margin-top:3px;line-height:1.5;}
 .md-fc{font-size:13px;font-weight:800;color:var(--gold);white-space:nowrap;}
 .md-miss{font-size:12px;color:var(--t3);}
 
 /* Admin → Players: furnace & troop levels at a glance */
-.lv-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;border:1px solid;}
+.lv-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;border:1px solid;}
 .lv-tag.ok{color:#a6cf9c;border-color:rgba(122,156,114,.4);background:rgba(122,156,114,.12);}
 .lv-tag.miss{color:#e0a37a;border-color:rgba(193,122,69,.45);background:rgba(193,122,69,.12);}
 
@@ -342,9 +396,10 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .al-num{width:18px;text-align:center;font-size:12px;color:var(--t3);flex-shrink:0;}
 .al-color{width:32px;height:32px;padding:0;border:1px solid var(--b2);border-radius:8px;background:none;cursor:pointer;flex-shrink:0;}
 .al-name{flex:1;min-width:0;font-size:16px;font-weight:800;letter-spacing:.5px;display:flex;flex-direction:column;}
-.al-count{font-size:12px;font-weight:600;color:var(--t3);letter-spacing:0;}
+.al-count{white-space:nowrap;font-size:12px;font-weight:600;color:var(--t3);letter-spacing:0;}
 .al-acts{display:flex;gap:2px;flex-shrink:0;}
-.al-btn{width:40px;height:44px;border:none;border-radius:10px;background:none;color:var(--t2);font-size:14px;cursor:pointer;}
+.al-btn{width:40px;height:44px;border:none;border-radius:10px;background:none;color:var(--t2);font-size:19px;display:grid;place-items:center;padding:0;cursor:pointer;}
+@media(max-width:360px){.al-btn{width:34px;}.al-acts{gap:0;}}
 .al-btn:active{background:var(--surface2);}
 .al-btn:disabled{opacity:.25;cursor:default;}
 
@@ -353,17 +408,18 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 /* HOME — large title, this-week summary, grouped module list */
 .home{padding:calc(16px + var(--safe-t)) 16px calc(28px + var(--safe-b));}
 .home.has-tabs{padding-bottom:calc(92px + var(--safe-b));}
+.home .glabel,.home .home-date{color:rgba(200,217,233,.6);}
 .home-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;}
 .home-date{font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;}
-.home-title{font-family:var(--serif);font-size:32px;font-weight:900;letter-spacing:1px;line-height:1.1;margin-top:3px;
+.home-title{font-family:var(--serif);font-size:24px;font-weight:900;letter-spacing:1px;line-height:1.1;margin-top:3px;
   background:linear-gradient(135deg,#c8dff4 0%,#7fa6c9 40%,#dbebfa 70%,#c8dff4 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200% auto;animation:shimmer 8s linear infinite;}
-.home-avatar{width:38px;height:38px;border-radius:50%;border:none;flex-shrink:0;cursor:pointer;background:var(--grad);color:#061522;font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;box-shadow:0 0 0 2px rgba(159,199,235,.22);}
+.home-avatar{width:44px;height:44px;border-radius:50%;border:none;flex-shrink:0;cursor:pointer;background:var(--grad);color:#061522;font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;box-shadow:0 0 0 2px rgba(159,199,235,.22);}
 .home-avatar:active{transform:scale(.94);}
 .hero{display:block;width:100%;text-align:left;font-family:inherit;color:inherit;cursor:pointer;background:linear-gradient(160deg,#102333,#06131f 70%);border:1px solid rgba(127,166,201,.22);border-radius:18px;padding:16px;transition:transform .15s var(--ease);}
 
 .hero-top,.hero-mid,.hero-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;}
 .hero-mid{align-items:baseline;margin-top:10px;}
-.home-eyebrow{font-size:11px;font-weight:800;color:var(--ac);letter-spacing:1px;text-transform:uppercase;}
+.home-eyebrow{font-size:11.5px;font-weight:800;color:var(--ac);letter-spacing:1px;text-transform:uppercase;}
 .home-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;}
 .home-pill.open{background:color-mix(in srgb,var(--green) 18%,transparent);color:#a6cf9c;}
 .home-pill.closed{background:color-mix(in srgb,var(--red) 18%,transparent);color:#dd948a;}
@@ -375,7 +431,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 
 .glabel-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 4px 8px;}
 .glabel-row .glabel{margin:0;}
-.link-btn{background:none;border:none;padding:2px 0;color:var(--gold);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.link-btn{background:none;border:none;min-height:44px;margin:-10px -8px;padding:0 8px;color:var(--gold);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
 .link-btn:active{opacity:.6;}
 .glabel-n{font-weight:600;text-transform:none;letter-spacing:0;color:var(--t3);margin-left:6px;}
 .home-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
@@ -400,6 +456,42 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .glow-wrap>.card{background:linear-gradient(160deg,#0a1a28,#040f1a 75%);}
 .glow-wrap>.hero{margin-bottom:0;}
 
+
+/* WELCOME CARD — member name in the turning light + this week's own jobs */
+.wel-glow{border-radius:20px;--glow-o:.75;animation-duration:7s,9s;}
+.wel-glow::before,.wel-glow::after{background:conic-gradient(from var(--glow-a),transparent 0deg,#3f7fb0 45deg,#e4f4ff 88deg,#5b9ccd 125deg,transparent 190deg);}
+.wel-glow::after{padding:1.5px;opacity:1;}
+.wel{position:relative;overflow:hidden;border-radius:inherit;border:1px solid rgba(127,166,201,.2);background:linear-gradient(155deg,#0f2536,#05111d 72%);padding:20px 18px 18px;}
+.wel-seal{position:absolute;right:-38px;top:70px;width:190px;height:190px;transform:translateY(-50%);opacity:.34;mix-blend-mode:screen;pointer-events:none;
+  -webkit-mask:radial-gradient(circle,#000 42%,transparent 66%);mask:radial-gradient(circle,#000 42%,transparent 66%);}
+.wel-main{position:relative;}
+.wel-main p{font-size:14px;font-weight:600;color:var(--t2);}
+.wel-name{max-width:80%;font-family:var(--serif);font-weight:400;line-height:1.08;letter-spacing:.5px;margin-top:4px;padding-bottom:2px;overflow-wrap:anywhere;text-wrap:balance;
+  background:linear-gradient(100deg,#c8dff4 0 38%,#fff 50%,#c8dff4 62% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:welSheen 7s ease-in-out infinite;}
+.wel-name.l{font-size:42px;}.wel-name.m{font-size:33px;}.wel-name.s{font-size:24px;}
+.wel-name.plain{background:none;color:#c8dff4;animation:none;}
+@keyframes welSheen{0%,35%{background-position:100% 0;}75%,100%{background-position:0 0;}}
+.wel-tags{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-size:13px;font-weight:700;color:var(--t2);}
+.wel-tags b{font-weight:800;}
+.wel-do{position:relative;margin:16px 0 -10px;border-top:1px solid var(--b2);}
+.wel-do button{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:6px 0;border:none;background:none;color:var(--t);font-family:inherit;font-size:14px;text-align:left;cursor:pointer;}
+.wel-do button+button{border-top:1px solid var(--b);}
+.wel-do button:active{opacity:.65;}
+.wel-do span{flex:1;min-width:0;}.wel-do b{font-weight:700;}
+.wel-do small{display:block;font-size:12px;color:var(--t2);margin-top:1px;}
+.wel-do .i:first-child{font-size:19px;color:var(--c);}.wel-do .i:last-child{font-size:17px;color:var(--t2);}
+.home-miss{display:flex;align-items:center;gap:11px;margin-top:14px;padding:11px 14px;border-radius:14px;border:1px solid rgba(193,122,69,.36);background:rgba(193,122,69,.1);}
+.home-miss>.i{font-size:20px;color:#e0a37a;}
+.home-miss>div{flex:1;min-width:0;font-size:12px;line-height:1.4;color:var(--t2);}
+.home-miss b{display:block;font-size:14px;color:#e0a37a;}
+.home-miss .btn{flex-shrink:0;width:auto;min-height:44px;background:rgba(193,122,69,.16);border:1px solid rgba(193,122,69,.42);color:#e8b08a;}
+.mod-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mod-tile{display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-width:0;min-height:104px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 24%,transparent);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 13%,transparent),transparent 65%),var(--surface);color:inherit;font-family:inherit;text-align:left;cursor:pointer;transition:transform .15s var(--ease),border-color .15s var(--ease);}
+.mod-tile:active{transform:scale(.98);}
+.mod-tile-top{display:flex;align-items:flex-start;justify-content:space-between;}
+.mod-tile .row-ic{width:36px;height:36px;font-size:20px;}
+.mod-lock{color:var(--t2);font-size:15px;}
 @keyframes glowSpin{to{--glow-a:360deg;}}
 @keyframes glowHue{from{--glow-h:198;}to{--glow-h:214;}}
 @media (hover:hover){
@@ -416,7 +508,7 @@ body.auth-intro #authFx{opacity:.9;}
 .auth.intro.title-in .auth-title{opacity:1;}
 .auth.intro-out > :not(.auth-seal):not(.auth-title):not(.auth-state){animation:authReveal .6s var(--ease) both;}
 @keyframes authReveal{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
-.home-tile .home-eyebrow{color:var(--t3);font-size:10px;}
+.home-tile .home-eyebrow{color:var(--t3);font-size:12px;}
 .home-tile-v{font-size:17px;font-weight:800;letter-spacing:.3px;}
 
 .row-chev .i{width:17px;height:17px;}
@@ -424,7 +516,7 @@ body.auth-intro #authFx{opacity:.9;}
 
 /* TAB BAR — Home only */
 .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:100;display:flex;justify-content:space-around;padding:6px 8px calc(6px + var(--safe-b));background:rgba(2,10,20,.86);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border-top:1px solid var(--b);}
-.tab{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;background:none;border:none;color:var(--t3);font-family:'Manrope',sans-serif;font-size:10px;font-weight:700;cursor:pointer;}
+.tab{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;background:none;border:none;color:rgba(200,217,233,.6);font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;cursor:pointer;}
 .tab .i{font-size:24px;stroke-width:1.7;}
 .tab.on{color:var(--gold);}
 .tab:active{opacity:.6;}
@@ -444,9 +536,9 @@ body.auth-intro #authFx{opacity:.9;}
     background:var(--grad);box-shadow:0 0 0 1px rgba(222,241,255,.18) inset,0 6px 18px rgba(76,106,132,.35);}
   .rail-name{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:1px;line-height:1.1;
     background:linear-gradient(135deg,#c8dff4 0%,#7fa6c9 55%,#dbebfa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-  .rail-date{font-size:11px;font-weight:600;color:var(--t3);margin-top:3px;}
+  .rail-date{font-size:12px;font-weight:600;color:var(--t3);margin-top:3px;}
   .rail-nav{display:flex;flex-direction:column;gap:2px;}
-  .rail-lbl{font-size:11px;font-weight:700;color:var(--t3);padding:16px 10px 6px;}
+  .rail-lbl{font-size:12px;font-weight:700;color:var(--t3);padding:16px 10px 6px;}
   .rail-item{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;padding:6px 10px;border:none;border-radius:10px;background:none;color:var(--t2);
     font-family:'Manrope',sans-serif;font-size:14px;font-weight:600;text-align:left;cursor:pointer;position:relative;transition:background .15s var(--ease),color .15s var(--ease);}
   .rail-item:hover{background:var(--surface);color:var(--t);}
@@ -461,7 +553,7 @@ body.auth-intro #authFx{opacity:.9;}
   .rail-me:hover,.rail-me.on{border-color:var(--b2);background:var(--surface2);}
   .rail-av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--grad);color:#061522;font-size:14px;font-weight:800;}
   .rail-me-n{display:block;font-size:14px;font-weight:700;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .rail-me-r{display:block;font-size:11px;color:var(--t3);margin-top:1px;}
+  .rail-me-r{display:block;font-size:12px;color:var(--t3);margin-top:1px;}
 
   /* Shell: the rail replaces the tab bar and the back-to-Home buttons */
   body.has-rail .tabbar,body.has-rail .home-avatar,body.has-rail .mod-back.is-root{display:none;}
@@ -482,10 +574,16 @@ body.auth-intro #authFx{opacity:.9;}
   body.has-rail .home,body.has-rail .home.has-tabs{padding:44px var(--gut) 40px;}
   body.has-rail .home-top{margin-bottom:24px;}
   body.has-rail .home-date{font-size:13px;}
-  body.has-rail .home-title{font-size:46px;letter-spacing:2px;}
+  body.has-rail .home-title{font-size:34px;letter-spacing:2px;}
 
   
 
+  body.has-rail .home-mods .wide{grid-column:1/-1;}
+  body.has-rail .home-mods .mod-tiles{grid-template-columns:repeat(3,1fr);gap:14px;}
+  body.has-rail .wel{display:flex;align-items:center;gap:32px;min-height:170px;padding:24px 28px;}
+  body.has-rail .wel-main{flex:1;min-width:0;}
+  body.has-rail .wel-seal{top:50%;width:280px;height:280px;right:-50px;}
+  body.has-rail .wel-do{flex:0 1 360px;margin:0 200px 0 0;border-top:none;}
   body.has-rail .home-mods{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start;}
 
   /* Admin section list: groups side by side */
@@ -510,7 +608,7 @@ body.auth-intro #authFx{opacity:.9;}
   body.has-rail #adminContent.ap-split{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:24px;align-items:start;}
   body.has-rail .ap-queues{position:sticky;top:64px;}
   body.has-rail #playerGroupsWrap{columns:2 340px;column-gap:16px;}
-  body.has-rail #playerGroupsWrap .card{break-inside:avoid;}
+  body.has-rail #playerGroupsWrap .pl-g{break-inside:avoid;}
   /* Rally Timer: leaders on the left, opening order + presets on the right */
   body.has-rail .rt-cols,body.has-rail .bt-cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 28px;align-items:start;}
   body.has-rail #cjAllianceSel{max-width:360px;}
@@ -519,6 +617,8 @@ body.auth-intro #authFx{opacity:.9;}
 /* Pointer devices get hover feedback the touch layout never needed */
 @media (hover:hover) and (min-width:1024px){
   .row,.home-tile,.rules-topic-card{transition:background .15s var(--ease),border-color .15s var(--ease);}
+  .mod-tile:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent);}
+  .wel-do button:hover b{color:var(--gold);}
   .row:hover,.rules-topic-card:hover{background:rgba(194,216,236,.04);}
   .home-tile:hover{background:var(--surface2);border-color:var(--b2);}
   
@@ -526,10 +626,10 @@ body.auth-intro #authFx{opacity:.9;}
 }
 
 /* FOOTER */
-.footer{text-align:center;padding:16px;font-size:10px;color:rgba(200,217,233,.18);letter-spacing:.5px;position:relative;z-index:1;}
+.footer{text-align:center;padding:16px;font-size:12px;color:rgba(200,217,233,.5);letter-spacing:.5px;position:relative;z-index:1;}
 
 /* ROLES */
-.role-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.role-badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;}
 .role-super{background:rgba(159,199,235,.14);color:var(--gold);border:1px solid rgba(159,199,235,.3);}
 .role-svs{background:rgba(193,122,69,.14);color:var(--orange);border:1px solid rgba(193,122,69,.3);}
 .role-mod{background:rgba(122,156,114,.14);color:var(--green);border:1px solid rgba(122,156,114,.3);}
@@ -557,7 +657,7 @@ body.auth-intro #authFx{opacity:.9;}
 .sh-al.mine{border-color:color-mix(in srgb,var(--c) 55%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 13%,transparent),transparent 62%),var(--surface);}
 .sh-al-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
 .sh-al-n{font-size:17px;font-weight:800;color:var(--c);letter-spacing:.3px;}
-.sh-al-n small{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:0;margin-left:7px;}
+.sh-al-n small{font-size:12px;font-weight:700;color:var(--t3);letter-spacing:0;margin-left:7px;}
 .sh-al-c{font-size:12px;font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums;}
 .sh-do{margin-top:12px;display:grid;gap:9px;}
 .sh-do div{display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:13px;line-height:1.5;color:var(--t2);align-items:baseline;}
@@ -600,7 +700,7 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .sh-off-b .btn{flex:1;padding:11px;}
 .sh-lot{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--b);}
 .sh-lot:last-child{border-bottom:none;}
-.sh-lot small{display:block;font-size:11px;line-height:1.4;color:var(--t3);margin-top:5px;grid-column:1/-1;}
+.sh-lot small{display:block;font-size:12px;line-height:1.4;color:var(--t3);margin-top:5px;grid-column:1/-1;}
 .sh-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .sh-pick button{padding:14px 10px;border-radius:12px;border:1px solid var(--b2);background:var(--surface2);color:var(--c,var(--t));font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;}
 .sh-pick button.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);}
@@ -613,10 +713,10 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .bt-wave-t{font-size:14px;font-weight:800;color:var(--t);}
 .bt-wave-n{font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums;}
 .bt-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.bt-chip{display:inline-flex;align-items:center;min-height:34px;max-width:100%;padding:6px 12px;border-radius:17px;background:var(--surface2);border:1px solid var(--b);color:var(--t);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left;overflow-wrap:anywhere;}
+.bt-chip{display:inline-flex;align-items:center;min-height:40px;max-width:100%;padding:6px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--b);color:var(--t);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left;overflow-wrap:anywhere;}
 .bt-chip:active{border-color:var(--b-act);}
 /* SvS Prep Records */
-.spr-res{display:inline-block;flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.6px;padding:3px 8px;border-radius:7px;line-height:1.3;}
+.spr-res{display:inline-block;flex-shrink:0;font-size:12px;font-weight:800;letter-spacing:.6px;padding:3px 8px;border-radius:7px;line-height:1.3;}
 .spr-res.won{color:#a6cf9c;background:rgba(122,156,114,.14);border:1px solid rgba(122,156,114,.38);}
 .spr-res.lost{color:#dd948a;background:rgba(181,85,74,.12);border:1px solid rgba(181,85,74,.34);}
 .spr-row-hd{display:flex;align-items:center;gap:8px;}
@@ -637,12 +737,12 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 @media(min-width:760px){ .spr-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 20px;align-items:start;} }
 .spr-form-top{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;}
 .spr-frow{display:grid;gap:6px;align-items:center;margin-bottom:6px;}
-.spr-frow.al{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 34px;}
-.spr-frow.pl{grid-template-columns:18px minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr) 34px;}
+.spr-frow.al{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 42px;}
+.spr-frow.pl{grid-template-columns:18px minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr) 42px;}
 .spr-frow .inp{padding:10px 10px;font-size:14px;}
 .spr-fpos{font-size:12px;font-weight:800;color:var(--t3);text-align:center;font-variant-numeric:tabular-nums;}
 @media(max-width:420px){
-  .spr-frow.pl{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 34px;}
+  .spr-frow.pl{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 42px;}
   .spr-frow.pl .spr-pl-name{grid-column:2 / 5;}
   .spr-frow.pl .spr-fpos{grid-row:1 / 3;}
   .spr-frow.pl{padding-bottom:6px;border-bottom:1px solid var(--b);margin-bottom:8px;}
@@ -651,9 +751,9 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .spr-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:120px;gap:8px;}
 .spr-shot{position:relative;display:block;width:100%;height:100%;padding:0;border:1px solid var(--b);border-radius:10px;background:var(--bg2);overflow:hidden;cursor:pointer;}
 .spr-shot img{display:block;width:100%;height:100%;object-fit:contain;}
-.spr-shot .spr-shot-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--t3);}
-.spr-shot-rm{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(181,85,74,.5);background:rgba(2,10,20,.82);color:#dd948a;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
-.spr-shot-new{position:absolute;left:4px;bottom:4px;font-size:9px;font-weight:800;letter-spacing:.5px;padding:2px 6px;border-radius:6px;background:rgba(169,184,119,.22);color:#a9b877;}
+.spr-shot .spr-shot-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--t3);}
+.spr-shot-rm{position:absolute;top:4px;right:4px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(181,85,74,.5);background:rgba(2,10,20,.82);color:#dd948a;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.spr-shot-new{position:absolute;left:4px;bottom:4px;font-size:12px;font-weight:800;letter-spacing:.5px;padding:2px 6px;border-radius:6px;background:rgba(169,184,119,.22);color:#a9b877;}
 .spr-shots-cnt{font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums;}
 .spr-viewer{position:fixed;inset:0;z-index:10000;background:rgba(0,5,12,.985);display:flex;flex-direction:column;touch-action:pan-y pinch-zoom;}
 .spr-viewer-bar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:var(--t2);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;}
@@ -674,7 +774,7 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .team-count{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;}
 .war-lead{padding:12px 14px;background:rgba(194,216,236,.03);border-bottom:1px solid var(--b);}
 .war-lead-top{display:flex;align-items:baseline;gap:8px;}
-.war-lead-lbl{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;}
+.war-lead-lbl{font-size:11.5px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;}
 .war-lead-name{font-size:16px;font-weight:800;color:var(--t);}
 .war-lead-heroes{font-size:13px;color:var(--t2);margin-top:4px;}
 .war-pcts{display:flex;gap:12px;margin-top:6px;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums;}
@@ -688,8 +788,8 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .inv-meta{font-size:12px;color:var(--t2);margin-top:3px;font-variant-numeric:tabular-nums;}
 .inv-notes{font-size:12px;color:var(--t3);margin-top:3px;}
 .inv-actions{display:flex;gap:6px;flex-shrink:0;}
-.inv-actions .icon-btn{width:32px;height:32px;font-size:13px;}
-.tr-pill{font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;letter-spacing:.3px;}
+.inv-actions .icon-btn{width:40px;height:40px;font-size:17px;}
+.tr-pill{font-size:12px;font-weight:800;padding:2px 7px;border-radius:10px;letter-spacing:.3px;}
 .tr-pill.ok{color:#a6cf9c;background:color-mix(in srgb,var(--green) 16%,transparent);}
 .tr-pill.no{color:#dd948a;background:color-mix(in srgb,var(--red) 16%,transparent);}
 .tr-pill.wait{color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);}
@@ -702,6 +802,7 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 /* NOTIFICATIONS */
 
 /* TOAST */
+.toast.is-check .i{color:#a6cf9c;}.toast.is-x .i,.toast.is-trash .i,.toast.is-warn .i{color:#e09a8f;}.toast.is-key .i{color:var(--gold);}
 .toast{position:fixed;bottom:calc(86px + var(--safe-b));left:50%;transform:translateX(-50%);background:rgba(4,15,26,.97);border:1px solid var(--b2);backdrop-filter:blur(12px);color:var(--t);padding:10px 20px;border-radius:24px;font-weight:700;font-size:13px;z-index:10000;max-width:calc(100vw - 32px);white-space:normal;text-align:center;line-height:1.4;animation:tin 3.2s forwards;pointer-events:none;box-shadow:0 8px 28px rgba(0,0,0,.45);}
 @keyframes tin{0%{opacity:0;transform:translateX(-50%) translateY(8px);}12%{opacity:1;transform:translateX(-50%) translateY(0);}75%{opacity:1;}100%{opacity:0;}}
 
@@ -744,7 +845,7 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .mod-nav-title{max-width:52vw;font-size:15px;font-weight:700;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:opacity .2s var(--ease),transform .2s var(--ease);}
 .mod-hdr.scrolled .mod-nav-title{opacity:1;transform:none;}
 .mod-nav-end{justify-self:end;display:flex;gap:8px;}
-.mod-help{width:32px;height:32px;border-radius:50%;background:var(--surface2);border:1px solid var(--b2);color:var(--gold);font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;cursor:pointer;line-height:1;}
+.mod-help{width:42px;height:42px;border-radius:50%;background:var(--surface2);border:1px solid var(--b2);color:var(--gold);font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;cursor:pointer;line-height:1;}
 .mod-help:active{opacity:.6;}
 .mod-large{display:flex;align-items:center;gap:13px;padding:2px 16px 16px;}
 .mod-large-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;font-size:24px;}
@@ -770,7 +871,6 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:12px;padding:60px 20px;text-align:center;
 }
-.rules-empty-icon{font-size:48px;opacity:.35;}
 .rules-empty-text{font-size:13px;color:var(--t2);}
 
 /* RULES DETAIL */
@@ -786,7 +886,7 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .rules-detail-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
 .rules-detail-icon{font-size:42px;filter:drop-shadow(0 0 12px rgba(92,138,122,.45));}
 .rules-detail-title{font-family:var(--serif);font-size:18px;color:#8fb8a8;letter-spacing:.5px;line-height:1.2;text-wrap:balance;}
-.rules-detail-desc{font-size:11px;color:var(--t2);margin-top:3px;}
+.rules-detail-desc{font-size:12px;color:var(--t2);margin-top:3px;}
 .rules-md{
   background:var(--surface);border:1px solid var(--b);border-radius:16px;
   padding:20px;line-height:1.75;font-size:13.5px;color:var(--t);
@@ -809,10 +909,10 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .rules-admin-card{background:var(--surface);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
 .rules-admin-card-icon{font-size:26px;flex-shrink:0;}
 .rules-admin-card-title{flex:1;font-weight:700;font-size:13px;color:var(--t);}
-.rules-admin-card-desc{font-size:10px;color:var(--t2);margin-top:2px;}
+.rules-admin-card-desc{font-size:12px;color:var(--t2);margin-top:2px;}
 .rules-admin-card-actions{display:flex;gap:6px;flex-shrink:0;}
 .rules-order-btns{display:flex;flex-direction:column;gap:3px;}
-.rules-order-btn{background:rgba(255,255,255,.06);border:1px solid var(--b2);color:var(--t2);font-size:10px;cursor:pointer;width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:Manrope,sans-serif;}
+.rules-order-btn{background:rgba(255,255,255,.06);border:1px solid var(--b2);color:var(--t2);font-size:12px;cursor:pointer;width:36px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:Manrope,sans-serif;}
 .rules-order-btn:active{background:rgba(255,255,255,.12);}
 </style>
 </head>
@@ -3067,9 +3167,39 @@ var BT_PLAYERS = []; // [{id, name, bt, wave, pos}] — bt/wave null = Bench
 var BT_TAB     = 1;  // trap on screen: 1 | 2
 var BT_LOADED  = false; // reset each time the module is opened from Home
 var BT_ERR     = null;
+var HOME_BEAR  = {cfg:[], players:[]}; // rows loaded at start for the Welcome card
 var BT_ALLY    = null; // alliance on screen: own alliance, or the super admin's pick
 // Which alliance's Bear Trap this user looks at, and whether they may edit it (step03).
 function btMyAlliance(){ var me=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; }); return me&&me.alliance||null; }
+// Never fails the start-up load: without these rows the Welcome card just has no Bear Trap line.
+function homeBearFetch(){
+  return Promise.all([
+    sb.from('bear_trap_config').select('alliance,bt,time_utc'),
+    sb.from('bear_trap_players').select('alliance,name,bt,wave')
+  ]).then(function(r){
+    if(!r[0].error&&r[0].data) HOME_BEAR.cfg=r[0].data;
+    if(!r[1].error&&r[1].data) HOME_BEAR.players=r[1].data;
+    return {data:null,error:null};
+  },function(){ return {data:null,error:null}; });
+}
+// The user's own waves in their own alliance. Lists opened in the module are newer, so they win.
+function homeBearMine(){
+  var al=btMyAlliance(); if(!al) return [];
+  var fresh=BT_CONFIG[1]&&BT_CONFIG[1].alliance===al;
+  var ps=fresh?BT_PLAYERS:HOME_BEAR.players.filter(function(p){ return p.alliance===al; });
+  return ps.filter(function(p){ return p.bt&&p.wave&&btKey(p.name)===btKey(SESSION.name); })
+    .sort(function(a,b){ return a.bt-b.bt; }).map(function(p){
+      var c=fresh?BT_CONFIG[p.bt]:HOME_BEAR.cfg.find(function(x){ return x.alliance===al&&x.bt===p.bt; });
+      return {bt:p.bt,wave:p.wave,time:c&&c.time_utc||btDefaultConfig(p.bt).time_utc};
+    });
+}
+// "19:00 UTC", plus the phone's own clock where that is different
+function utcAndLocal(hhmm){
+  var m=/^(\d{1,2}):(\d{2})/.exec(hhmm||''); if(!m) return '';
+  var d=new Date(); d.setUTCHours(+m[1],+m[2],0,0);
+  var u=m[1].padStart(2,'0')+':'+m[2], l=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return u+' UTC'+(l===u?'':', '+l+' your time');
+}
 function btAlly(){
   if(isSuperAdmin(SESSION.name)){ var l=getAllAlliances(); if(!BT_ALLY||l.indexOf(BT_ALLY)<0) BT_ALLY=l[0]||btMyAlliance(); return BT_ALLY; }
   return btMyAlliance();
@@ -3142,6 +3272,28 @@ var ICONS = {
   stats:'<path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-4"/>',
   home:'<path d="M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
   bell:'<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M4 20h4L19 9a2.1 2.1 0 00-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V6a2 2 0 012-2h9v1"/>',
+  dup:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V6a2 2 0 012-2h9v1M14.5 12v5M12 14.5h5"/>',
+  refresh:'<path d="M20 11a8 8 0 10-2 6"/><path d="M20 5v6h-6"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.7-1.5 1.1-1.5 2.2M12 17h.01"/>',
+  tip:'<path d="M9 18h6M10 21h4M8.5 15a6 6 0 117 0c-.6.5-1 1.2-1 2h-5c0-.8-.4-1.5-1-2z"/>',
+  hour:'<path d="M7 3h10M7 21h10M8 3v3c0 3 4 4 4 6s-4 3-4 6v3M16 3v3c0 3-4 4-4 6s4 3 4 6v3"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  inbox:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  form:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5M14 3v5h5"/>',
+  back:'<path d="M9 5h11v14H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>',
+  dots:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+  up:'<path d="M6 15l6-6 6 6"/>',
+  down:'<path d="M6 9l6 6 6-6"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  warn:'<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4M12 17h.01"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
   profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
   logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
@@ -3149,6 +3301,8 @@ var ICONS = {
   chevR:'<path d="M9 18l6-6-6-6"/>'
 };
 function icon(name){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||ICONS.home)+'</svg>'; }
+// The same icon sitting in a line of text
+function ico(name){ return '<svg class="i ii" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||ICONS.home)+'</svg>'; }
 // Tinted square behind a line icon, in the module's own accent.
 function iconTile(name,color,cls){
   return '<span class="'+(cls||'row-ic')+'" style="color:'+color+';background:color-mix(in srgb,'+color+' 15%,transparent);">'+icon(name)+'</span>';
@@ -3211,7 +3365,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v68'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v69'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -3234,7 +3388,12 @@ window.addEventListener('unhandledrejection',function(e){
   var r=e&&e.reason;
   reportError('Unhandled: '+((r&&r.message)||String(r)),{stack:r&&r.stack});
 });
-function toast(msg){ var o=document.querySelector('.toast'); if(o) o.remove(); var t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.setAttribute('aria-live','polite'); t.textContent=msg; document.body.appendChild(t); setTimeout(function(){ t.remove(); },3300); }
+function toast(msg){ var o=document.querySelector('.toast'); if(o) o.remove(); var t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.setAttribute('aria-live','polite'); 
+  // Leading emoji in a message picks the icon; the text itself stays text.
+  var m=/^(✅|❌|⚠️|🗑|🔑)\s*/u.exec(msg=String(msg)), ic=m?{'✅':'check','❌':'x','⚠️':'warn','🗑':'trash','🔑':'key'}[m[1]]:/^Error\b/.test(msg)?'warn':'';
+  t.textContent=m?msg.slice(m[0].length):msg;
+  if(ic){ t.classList.add('is-'+ic); t.insertAdjacentHTML('afterbegin',ico(ic)); }
+  document.body.appendChild(t); setTimeout(function(){ t.remove(); },3300); }
 
 // ── MODAL ────────────────────────────────────────────────────────────────
 // Unified dialog. opts: { title, bodyHtml | bodyRender(el), actions:[{label,kind,onClick(close)}],
@@ -3247,7 +3406,7 @@ function openModal(opts){
   var sizeCls=opts.size==='lg'?' lg':opts.size==='sm'?' sm':'';
   ov.innerHTML=
     '<div class="modal-panel'+sizeCls+'" role="dialog" aria-modal="true" aria-label="'+escHtml(opts.title||'Dialog')+'">'+
-      (opts.dismissible!==false?'<button class="modal-close" type="button" aria-label="Close">✕</button>':'')+
+      (opts.dismissible!==false?'<button class="modal-close" type="button" aria-label="Close">'+icon('x')+'</button>':'')+
       (opts.title?'<div class="modal-title">'+opts.title+'</div>':'')+
       '<div class="modal-body"></div>'+
       (opts.actions&&opts.actions.length?'<div class="modal-actions"></div>':'')+
@@ -3369,6 +3528,7 @@ async function loadAll(){
     sb.from('war_team_members').select('*').order('position'),
     sb.from('alliance_colors').select('*').order('ord').order('alliance'),
     sb.rpc('my_troops'),
+    homeBearFetch(), // own Bear Trap wave for the Welcome card
     shFetch().then(function(e){ return {data:null,error:e}; },function(){ return {data:null,error:null}; }) // Home line; the module loads again on open
   ]));
   var r3=results[0],r5=results[2],r6=results[3];
@@ -3716,13 +3876,13 @@ function showPendingRoleNotifs(){
   if(!PENDING_NOTIFS.length||document.getElementById('roleNotifOverlay')) return;
   var n=PENDING_NOTIFS[0];
   var info=n.role?ROLE_INFO[n.role]:null;
-  var guideBtnHtml=(info&&info.guideKey)?'<button id="roleNotifGuide" style="background:rgba(127,166,201,.15);border:1px solid rgba(127,166,201,.4);color:#7fa6c9;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-right:8px;">📖 View Guide</button>':'';
+  var guideBtnHtml=(info&&info.guideKey)?'<button id="roleNotifGuide" style="background:rgba(127,166,201,.15);border:1px solid rgba(127,166,201,.4);color:#7fa6c9;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-right:8px;">'+ico('library')+'View Guide</button>':'';
   var overlay=document.createElement('div');
   overlay.id='roleNotifOverlay';
   overlay.className='modal-overlay';
   overlay.innerHTML=
     '<div class="modal-panel sm" style="text-align:center;">'+
-      '<div style="font-size:36px;margin-bottom:12px;">🔔</div>'+
+      '<div class="empty-icon">'+icon('bell')+'</div>'+
       '<div class="modal-title">Notification</div>'+
       '<div style="font-size:13px;color:#c8d9e9;line-height:1.6;margin-bottom:20px;">'+n.message+'</div>'+
       '<div>'+guideBtnHtml+'<button id="roleNotifOk" style="background:color-mix(in srgb,var(--green) 18%,transparent);border:1px solid color-mix(in srgb,var(--green) 40%,transparent);color:var(--green);padding:10px 28px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">OK</button></div>'+
@@ -3754,12 +3914,9 @@ function renderHome(app){
   if(myPlayer&&!troopsComplete(MY_TROOPS)) missList.push('furnace & troop levels');
   if(missList.length){
     var missing=missList.length>1?missList.slice(0,-1).join(', ')+' & '+missList[missList.length-1]:missList[0];
-    missingBanner='<div style="background:rgba(193,122,69,.09);border:1px solid rgba(193,122,69,.32);border-radius:14px;padding:11px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">'+
-      '<span style="font-size:18px;">⚠️</span>'+
-      '<div style="flex:1;"><div style="font-size:12px;font-weight:700;color:#c17a45;">Profile Incomplete</div>'+
-      '<div style="font-size:11px;color:rgba(200,217,233,.5);margin-top:2px;">Please add your '+missing+'</div></div>'+
-      '<button class="btn btn-sm" id="missingBannerBtn" style="flex-shrink:0;background:rgba(193,122,69,.15);border:1px solid rgba(193,122,69,.35);color:#c17a45;font-size:11px;">Update →</button>'+
-    '</div>';
+    missingBanner='<div class="home-miss">'+icon('warn')+
+      '<div><b>Profile incomplete</b><span>Please add your '+missing+'</span></div>'+
+      '<button class="btn btn-sm" id="missingBannerBtn">Update</button></div>';
   }
 
   var isAdm=isSuperAdmin(SESSION.name)||!!getRole(SESSION.name);
@@ -3774,34 +3931,75 @@ function renderHome(app){
     }).join('');
   }
 
+  function tiles(group){
+    return mods.filter(function(m){ return m.group===group; }).map(function(m){
+      return '<button class="mod-tile" id="'+m.id+'" style="--c:'+m.color+';"'+(m.locked?' aria-label="'+m.title+', assigned members only"':'')+'>'+
+        '<span class="mod-tile-top">'+iconTile(m.key,m.color)+(m.locked?'<span class="mod-lock">'+icon('lock')+'</span>':'')+'</span>'+
+        '<span class="row-title">'+m.title+'</span></button>';
+    }).join('');
+  }
+
   var tabs=
     '<button class="tab on" aria-current="page">'+icon('home')+'<span>Home</span></button>'+
+    '<button class="tab" id="goProfile">'+icon('user')+'<span>Profile</span></button>'+
     (isAdm?'<button class="tab" id="goAdmin"'+(adminPendingCount()?' aria-label="Admin, '+adminPendingCount()+' waiting"':'')+'><span class="tab-ic">'+icon('adminpanel')+
       (adminPendingCount()?'<span class="tab-badge">'+adminPendingCount()+'</span>':'')+'</span><span>Admin</span></button>':'');
-  var tabCount=1+(isAdm?1:0);
 
   app.innerHTML=
-    '<div class="home'+(tabCount>1?' has-tabs':'')+'">'+
+    '<div class="home has-tabs">'+
       '<div class="home-top">'+
         '<div style="min-width:0;"><div class="home-date">'+today+'</div><h1 class="home-title">State 3044</h1></div>'+
         '<button class="home-avatar" id="logoutBtn" aria-label="My profile" title="My profile">'+escHtml((SESSION.name||'?').charAt(0).toUpperCase())+'</button>'+
       '</div>'+
+      welcomeHtml(myPlayer)+
       missingBanner+
       '<div class="home-mods">'+
-        '<section><div class="glabel">Events</div><div class="group">'+rows('Events')+'</div></section>'+
+        '<section class="wide"><div class="glabel">Events</div><div class="mod-tiles">'+tiles('Events')+'</div></section>'+
         '<section><div class="glabel">State</div><div class="group">'+rows('State')+'</div></section>'+
         '<section><div class="glabel">Tools</div><div class="group">'+rows('Tools')+'</div></section>'+
       '</div>'+
       '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>'+
     '</div>'+
-    (tabCount>1?'<nav class="tabbar" aria-label="Main">'+tabs+'</nav>':'');
+    '<nav class="tabbar" aria-label="Main">'+tabs+'</nav>';
 
+  document.getElementById('goProfile').addEventListener('click', function(){ PROFILE_OPEN=true; render(); });
+  app.querySelectorAll('.wel-do button').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(b.dataset.bt){ BT_TAB=+b.dataset.bt; BT_ALLY=btMyAlliance(); }
+      mods.find(function(m){ return m.id===b.dataset.go; }).go();
+    });
+  });
   document.getElementById('logoutBtn').addEventListener('click', function(){ PROFILE_OPEN=true; render(); });
   var mbb=document.getElementById('missingBannerBtn');
   if(mbb) mbb.addEventListener('click',function(){ PROFILE_OPEN=true; render(); });
   mods.forEach(function(m){ document.getElementById(m.id).addEventListener('click',m.go); });
   var goAdminBtn=document.getElementById('goAdmin');
   if(goAdminBtn) goAdminBtn.addEventListener('click', openAdminPanel);
+}
+
+// Welcome card: the member's name in the turning light, and what is on for them this week.
+function welcomeHtml(me){
+  var n=String(SESSION.name||''), al=me&&me.alliance, fc=MY_TROOPS&&MY_TROOPS[TROOP_KEYS[0]];
+  var len=Array.from(n).length, size=len<9?'l':len<15?'m':'s';
+  var fresh=me&&me.created_at&&Date.now()-new Date(me.created_at)<864e5;
+  var todo=[], w=shOpenWeek();
+  if(w&&al&&SH_STATE.alliances.indexOf(al)>=0){
+    var t=shTodo(shPrev(w.phase),w.owners,al);
+    todo.push({go:'goSh',key:'strongholds',b:t.reg.length?'Register '+t.reg.map(shName).join(' + '):'Nothing new to register',s:'Phase '+w.phase+' of 8, '+al});
+  }
+  homeBearMine().forEach(function(b){ todo.push({go:'goBear',bt:b.bt,key:'beartrap',b:'BT'+b.bt+', wave '+b.wave,s:utcAndLocal(b.time)}); });
+  return '<div class="glow-wrap wel-glow"><section class="wel" aria-label="Welcome">'+
+    '<img class="wel-seal" src="icons/icon-512.png" alt="">'+
+    '<div class="wel-main"><p>'+(fresh?'Welcome':'Welcome back')+'</p>'+
+      // Emoji would turn into flat silhouettes under the light sweep
+      '<h2 class="wel-name '+size+(/[\u2600-\u27bf\u{1f000}-\u{1faff}]/u.test(n)?' plain':'')+'">'+escHtml(n)+'</h2>'+
+      (al||fc?'<div class="wel-tags">'+(al?'<b style="color:'+(ALLIANCE_COLORS[al]||'var(--gold)')+';">'+escHtml(al)+'</b>':'')+(fc?'<span>Furnace '+escHtml(fc)+'</span>':'')+'</div>':'')+
+    '</div>'+
+    (todo.length?'<div class="wel-do">'+todo.map(function(x){
+      return '<button data-go="'+x.go+'"'+(x.bt?' data-bt="'+x.bt+'"':'')+' style="--c:'+MOD_COLORS[x.key].text+';">'+icon(x.key)+
+        '<span><b>'+escHtml(x.b)+'</b><small>'+escHtml(x.s)+'</small></span>'+icon('chevR')+'</button>';
+    }).join('')+'</div>':'')+
+  '</section></div>';
 }
 
 // The module list behind both the Home screen and the desktop side rail, so
@@ -3817,11 +4015,11 @@ function homeModules(){
       go:open('crazyjoe',function(){ CJ_TAB='board'; CJ_VIEW_ALLIANCE=null; })},
     {id:'goWar',mod:'warteam',group:'Events',key:'warteam',color:MOD_COLORS.warteam.text,title:'War Team Builder',short:'War Teams',sub:'Rally leader & squad formations',
       go:open('warteam',function(){ WAR_TAB='board'; WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_EDIT_HERO=undefined; })},
-    {id:'goRally',mod:'rallytimer',group:'Events',key:'rallytimer',color:MOD_COLORS.rallytimer.text,title:'Rally Timer',short:'Rally Timer',sub:'March sync calculator',
+    {id:'goRally',mod:'rallytimer',group:'Events',key:'rallytimer',color:MOD_COLORS.rallytimer.text,title:'Rally Timer',short:'Rally Timer',locked:!isRallyUser(SESSION.name),sub:'March sync calculator',
       go:open('rallytimer')},
     hasAlliance&&{id:'goBear',mod:'beartrap',group:'Events',key:'beartrap',color:MOD_COLORS.beartrap.text,title:'Bear Trap',short:'Bear Trap',sub:'Hunt waves for BT1 & BT2',
       go:open('beartrap',function(){ BT_LOADED=false; })},
-    {id:'goSvsLog',mod:'svslog',group:'Events',key:'svslog',color:MOD_COLORS.svslog.text,title:'SvS Prep Records',short:'Prep Records',sub:'Top alliances & players by month',
+    {id:'goSvsLog',mod:'svslog',group:'Events',key:'svslog',color:MOD_COLORS.svslog.text,title:'SvS Prep Records',short:'Prep Records',locked:!isSvsLogViewer(SESSION.name),sub:'Top alliances & players by month',
       go:open('svslog',function(){ SPR_LOADED=false; SPR_SEL=null; SPR_Q=''; })},
     {id:'goTransfer',mod:'transfer',group:'State',key:'transfer',color:MOD_COLORS.transfer.text,title:'Transfer Management',short:'Transfers',sub:'Invite tracking & player management',
       go:open('transfer',function(){ TR_TAB='list'; })},
@@ -3859,7 +4057,7 @@ function renderRail(){
   }
   function group(name){
     return '<div class="rail-lbl">'+name+'</div>'+mods.filter(function(m){ return m.group===name; }).map(function(m){
-      return item(m.id,m.key,m.color,m.short,m.mod&&cur===m.mod);
+      return item(m.id,m.key,m.color,m.short,m.mod&&cur===m.mod,m.locked?'<span class="mod-lock" title="Assigned members only">'+icon('lock')+'</span>':'');
     }).join('');
   }
   var isAdm=isSuperAdmin(SESSION.name)||!!getRole(SESSION.name);
@@ -3895,11 +4093,11 @@ function renderRail(){
 function renderPending(app){
   app.innerHTML=
     '<div class="auth">'+
-      '<div class="auth-logo">⏳</div>'+
+      '<div class="auth-logo">'+icon('hour')+'</div>'+
       '<div class="auth-title">Awaiting Approval</div>'+
       '<div class="auth-state">· State 3044 ·</div>'+
       '<div class="auth-card card" style="text-align:center;">'+
-        '<div style="font-size:40px;margin-bottom:12px;">🔒</div>'+
+        ''+
         '<div style="font-size:14px;color:#dde9f4;font-weight:700;margin-bottom:8px;">Your registration is pending.</div>'+
         '<div style="font-size:12px;color:var(--t2);line-height:1.6;">An admin will review and approve your account shortly.<br>Please check back later.</div>'+
         '<button class="btn btn-d" id="pendLogout" style="margin-top:16px;">← Back to Login</button>'+
@@ -3971,7 +4169,7 @@ function renderProfileSetup(app){
   if(PUB_ALLIANCES===null&&!ALLIANCE_LIST.length){ PUB_ALLIANCES=[]; loadPubAlliances().then(function(){ if(AUTH_STEP==='pin-profile'||(SESSION&&SESSION.needsProfile)) render(); }); }
   app.innerHTML=
     '<div class="auth">'+
-      '<div class="auth-logo">📝</div>'+
+      '<div class="auth-logo">'+icon('form')+'</div>'+
       '<div class="auth-title">'+( isNew?'Complete Registration':'Complete Your Profile')+'</div>'+
       '<div class="auth-state">· State 3044 ·</div>'+
       '<div class="auth-card card">'+
@@ -4058,7 +4256,7 @@ function renderProfileComplete(app){
 
   app.innerHTML=
     '<div class="auth">'+
-      '<div class="auth-logo">📝</div>'+
+      '<div class="auth-logo">'+icon('form')+'</div>'+
       '<div class="auth-title">Complete Your Profile</div>'+
       '<div class="auth-state">· State 3044 ·</div>'+
       '<div class="auth-card card">'+
@@ -4100,89 +4298,59 @@ function renderProfileComplete(app){
 var PROFILE_OPEN=false;
 var PROF_ID_REQ=''; // pending ID change request value
 
+// Which profile rows are open; kept while the screen is redrawn, cleared on the way out.
+var PROF_OPEN={};
+function profRow(id,ic,color,label,value,body){
+  return '<details class="fold" data-fold="'+id+'"'+(PROF_OPEN[id]?' open':'')+'><summary class="row">'+iconTile(ic,color)+
+    '<span class="row-text"><span class="row-title">'+label+'</span><span class="row-sub">'+value+'</span></span><span class="row-chev">'+icon('chevR')+'</span></summary>'+
+    '<div class="fold-b">'+body+'</div></details>';
+}
 function renderProfile(app){
   var myPlayer=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; });
-  var pendingReq=ID_REQUESTS.find(function(r){ return r.player_name===SESSION.name; });
+  var mineReq=ID_REQUESTS.filter(function(r){ return r.player_name===SESSION.name; });
+  var nameReq=mineReq.find(function(r){ return r.request_type==='name'; }), idReq=mineReq.find(function(r){ return r.request_type!=='name'; });
+  var sup=isSuperAdmin(SESSION.name), al=myPlayer&&myPlayer.alliance, pid=myPlayer&&myPlayer.player_id, lv=troopsComplete(MY_TROOPS);
+  function wait(r){ return '<span class="fold-wait">'+ico('hour')+'Waiting for approval: '+escHtml(r.new_id)+'</span>'; }
+  var miss=function(t){ return '<span class="fold-wait">'+t+'</span>'; };
+  // Rows the profile still needs open by themselves
+  if(PROF_OPEN.seen===undefined){ PROF_OPEN.seen=true; if(!pid) PROF_OPEN.id=true; if(!al) PROF_OPEN.al=true; if(!lv) PROF_OPEN.lv=true; }
 
   app.innerHTML=
-    buildModuleHeader('profile','👤',escHtml(SESSION.name),(isSuperAdmin(SESSION.name)?'Super Admin':getRoles(SESSION.name).map(function(r){ return ROLE_INFO[r]?ROLE_INFO[r].label:r.replace(/_/g,' '); }).join(' · ')||'Member')+' · State 3044')+
+    buildModuleHeader('profile','👤',escHtml(SESSION.name),(sup?'Super Admin':getRoles(SESSION.name).map(function(r){ return ROLE_INFO[r]?ROLE_INFO[r].label:r.replace(/_/g,' '); }).join(' · ')||'Member')+' · State 3044')+
     '<div class="content content-form">'+
-      '<div style="background:rgba(6,21,34,.6);border:1px solid rgba(134,167,197,.14);border-radius:14px;padding:16px;margin-bottom:12px;">'+
-        '<div style="font-size:12px;font-weight:800;color:var(--ac);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px;">👤 Profile Information</div>'+
-        // In-game name + change request
-        '<div style="margin-bottom:12px;">'+
-          '<label style="font-size:11px;color:var(--t2);">In-Game Name</label>'+
-          '<div style="font-size:14px;font-weight:700;color:#dde9f4;margin-top:4px;display:flex;align-items:center;gap:8px;">'+SESSION.name+
-            (pendingReq&&pendingReq.request_type==='name'?
-              '<span style="font-size:11px;color:var(--orange);">⏳ Name change pending: '+pendingReq.new_id+'</span>':
-              '')+
-          '</div>'+
-          (isOwnerName(SESSION.name)?'<div style="font-size:10px;color:var(--t2);margin-top:6px;">The owner name is fixed: it is what protects this account.</div>':
-          !pendingReq||pendingReq.request_type!=='name'?
-            '<div style="margin-top:6px;">'+
-              '<input class="inp" id="newNameInp" placeholder="Request name change..." style="margin-bottom:6px;">'+
-              '<div style="font-size:10px;color:var(--t2);margin-bottom:6px;">⚠️ Name changes require admin approval.</div>'+
-              '<button class="btn btn-d btn-sm" id="reqNameChange" style="padding:6px 14px;font-size:12px;">Request Change</button>'+
-            '</div>':'')+ 
-        '</div>'+
-        // Player ID
-        '<div style="margin-bottom:12px;">'+
-          '<label style="font-size:11px;color:var(--t2);">Player ID</label>'+
-          '<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">'+
-            '<div style="font-size:13px;font-weight:700;color:var(--gold);font-family:var(--mono);">'+(myPlayer&&myPlayer.player_id?myPlayer.player_id:'Not set')+'</div>'+
-          '</div>'+
-          (isSuperAdmin(SESSION.name)?
-            '<div style="display:flex;gap:8px;margin-top:8px;">'+
-              '<input class="inp" id="ownIdInp" inputmode="numeric" placeholder="New Player ID" value="'+escHtml(myPlayer&&myPlayer.player_id||'')+'" autocomplete="off">'+
-              '<button class="btn btn-g btn-sm" id="saveOwnId" style="flex-shrink:0;padding:8px 14px;">Save</button>'+
-            '</div>'+
-            '<div style="font-size:10px;color:var(--t2);margin-top:6px;">As a Super Admin you change your own ID directly.</div>':
-          pendingReq?
-            '<div style="font-size:11px;color:var(--orange);margin-top:4px;">⏳ ID change request pending: '+pendingReq.new_id+'</div>':
-            '<div style="margin-top:8px;">'+
-              '<input class="inp" id="newIdInp" placeholder="Request ID change..." style="margin-bottom:6px;">'+
-              '<div style="font-size:10px;color:var(--t2);margin-bottom:6px;">⚠️ ID change requests require admin approval.</div>'+
-              '<button class="btn btn-d btn-sm" id="reqIdChange" style="padding:6px 14px;font-size:12px;">Request Change</button>'+
-            '</div>'
-          )+
-        '</div>'+
-        // Alliance
-        '<div style="margin-bottom:12px;">'+
-          '<label style="font-size:11px;color:var(--t2);">Alliance</label>'+
-          '<div style="display:flex;gap:8px;margin-top:4px;">'+
-            allianceFieldHtml('allianceInp',myPlayer&&myPlayer.alliance||'','Alliance tag')+
-            '<button class="btn btn-g btn-sm" id="saveAlliance" style="flex-shrink:0;padding:8px 14px;">Save</button>'+
-          '</div>'+
-        '</div>'+
-      '</div>'+
-      '<div class="glabel">Furnace & troops</div>'+
-      '<div class="panel">'+
-        troopsFormHtml('mt',Object.assign({},MY_TROOPS||{},PROF_TROOPS))+
-        '<div style="font-size:12px;color:var(--t3);margin:4px 0 10px;">Only you and the state admins see these.'+
-          (MY_TROOPS&&MY_TROOPS.troops_updated_at?' Last updated '+fmtDay(MY_TROOPS.troops_updated_at)+'.':'')+'</div>'+
-        '<button class="btn btn-g" id="saveTroops">Save levels</button>'+
-      '</div>'+
-      '<div class="glabel">Change PIN</div>'+
-      '<div class="panel">'+
-        '<div class="field"><label class="lbl" for="pinOld">Current PIN</label><input class="inp" id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>'+
-        '<div class="field"><label class="lbl" for="pinNew">New PIN · 6 digits</label><input class="inp" id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'+
-        '<div class="field"><label class="lbl" for="pinNew2">New PIN again</label><input class="inp" id="pinNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'+
-        '<div class="err" id="pinErr"></div>'+
-        '<button class="btn btn-g" id="savePin">Change PIN</button>'+
-      '</div>'+
-      // Member since
-      '<div style="text-align:center;font-size:11px;color:#525f6b;margin-top:8px;">'+
-        'Member since: '+(myPlayer&&myPlayer.created_at?new Date(myPlayer.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—')+
+      '<div class="glabel" style="margin-top:4px;">Your account</div>'+
+      '<div class="group">'+
+        profRow('name','user','#9fc7eb','In-game name',nameReq?wait(nameReq):escHtml(SESSION.name),
+          isOwnerName(SESSION.name)?'<p>The owner name is fixed: it is what protects this account.</p>':
+          nameReq?'<p>An admin will check the new name. You keep the old one until then.</p>':
+            '<label class="lbl" for="newNameInp">New name</label><div class="fold-f"><input class="inp" id="newNameInp" autocomplete="off"><button class="btn btn-g btn-sm" id="reqNameChange">Send request</button></div><p>An admin approves name changes.</p>')+
+        profRow('id','logs','#a3b3c2','Player ID',!sup&&idReq?wait(idReq):pid?escHtml(pid):miss('Not set'),
+          sup?'<label class="lbl" for="ownIdInp">Player ID</label><div class="fold-f"><input class="inp" id="ownIdInp" inputmode="numeric" value="'+escHtml(pid||'')+'" autocomplete="off"><button class="btn btn-g btn-sm" id="saveOwnId">Save</button></div><p>As a Super Admin you change your own ID directly.</p>':
+          idReq?'<p>An admin will check the new ID.</p>':
+            '<label class="lbl" for="newIdInp">New Player ID</label><div class="fold-f"><input class="inp" id="newIdInp" inputmode="numeric" autocomplete="off"><button class="btn btn-g btn-sm" id="reqIdChange">Send request</button></div><p>An admin approves ID changes.</p>')+
+        profRow('al','alliances',ALLIANCE_COLORS[al]||'#93a7dd','Alliance',al?escHtml(al):miss('Not set'),
+          '<div class="fold-f">'+allianceFieldHtml('allianceInp',al||'','Alliance tag')+'<button class="btn btn-g btn-sm" id="saveAlliance">Save</button></div>')+
+        profRow('lv','troopdata','#c48f6a','Furnace & troops',lv?'Furnace '+escHtml(MY_TROOPS.fc_level)+(MY_TROOPS.troops_updated_at?', updated '+fmtDay(MY_TROOPS.troops_updated_at):''):miss('Not filled in yet'),
+          troopsFormHtml('mt',Object.assign({},MY_TROOPS||{},PROF_TROOPS))+
+          '<button class="btn btn-g" id="saveTroops">Save levels</button><p>Only you and the state admins see these.</p>')+
+        profRow('pin','lock','#8fb8a8','Change PIN','6 digits',
+          '<div class="field"><label class="lbl" for="pinOld">Current PIN</label><input class="inp" id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>'+
+          '<div class="field"><label class="lbl" for="pinNew">New PIN, 6 digits</label><input class="inp" id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'+
+          '<div class="field"><label class="lbl" for="pinNew2">New PIN again</label><input class="inp" id="pinNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'+
+          '<div class="err" id="pinErr"></div>'+
+          '<button class="btn btn-g" id="savePin">Change PIN</button>')+
       '</div>'+
       '<div class="group" style="margin-top:22px;">'+
-        '<button class="row" id="profSignOut" style="color:var(--red);">'+iconTile('logout','#d98a7f')+'<span class="row-text"><span class="row-title" style="color:#d98a7f;">Sign Out</span></span></button>'+
+        '<button class="row" id="profSignOut">'+iconTile('logout','#d98a7f')+'<span class="row-text"><span class="row-title" style="color:#d98a7f;">Sign out</span></span></button>'+
       '</div>'+
+      '<div class="prof-since">Member since '+(myPlayer&&myPlayer.created_at?new Date(myPlayer.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—')+'</div>'+
     '</div>'+
     '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>';
 
-  document.getElementById('backHome').addEventListener('click',function(){ PROFILE_OPEN=false; render(); });
+  app.querySelectorAll('.fold').forEach(function(d){ d.addEventListener('toggle',function(){ PROF_OPEN[d.dataset.fold]=d.open; }); });
+  document.getElementById('backHome').addEventListener('click',function(){ PROFILE_OPEN=false; PROF_OPEN={}; render(); });
   document.getElementById('profSignOut').addEventListener('click',function(){
-    confirmDanger('Sign out? You can sign back in with your PIN.',{title:'Sign out',confirmLabel:'Sign out',danger:false}).then(function(ok){ if(ok){ PROFILE_OPEN=false; logout(); } });
+    confirmDanger('Sign out? You can sign back in with your PIN.',{title:'Sign out',confirmLabel:'Sign out',danger:false}).then(function(ok){ if(ok){ PROFILE_OPEN=false; PROF_OPEN={}; logout(); } });
   });
 
   troopsWire('mt',PROF_TROOPS);
@@ -4192,7 +4360,7 @@ function renderProfile(app){
     tv.troops_updated_at=new Date().toISOString();
     var r=await sb.from('players').update(tv).eq('name',SESSION.name);
     if(r.error){ toast('Error: '+r.error.message); return; }
-    MY_TROOPS=tv; PROF_TROOPS={};
+    MY_TROOPS=tv; PROF_TROOPS={}; PROF_OPEN.lv=false;
     toast('✅ Levels saved'); render();
   });
   document.getElementById('savePin').addEventListener('click',async function(){
@@ -4218,7 +4386,7 @@ function renderProfile(app){
     var r=await sb.from('players').update({alliance:pal}).eq('name',SESSION.name);
     if(r.error){ toast('Error: '+r.error.message); return; }
     if(myPlayer) myPlayer.alliance=pal;
-    toast('✅ Alliance saved!');
+    PROF_OPEN.al=false; toast('✅ Alliance saved!'); render();
   });
 
   // Name change request
@@ -4234,7 +4402,7 @@ function renderProfile(app){
       new_id:newName, status:'pending', request_type:'name'
     }]).select().single();
     if(r.error){ toast('Error: '+r.error.message); return; }
-    ID_REQUESTS.push(r.data);
+    ID_REQUESTS.push(r.data); PROF_OPEN.name=false;
     toast('✅ Name change request sent!'); render();
   });
 
@@ -4250,7 +4418,7 @@ function renderProfile(app){
     var mine=ID_REQUESTS.filter(function(x){ return x.player_name===SESSION.name&&x.request_type!=='name'; });
     for(var i=0;i<mine.length;i++) await sb.from('id_change_requests').update({status:'approved',reviewed_by:SESSION.name,reviewed_at:new Date().toISOString()}).eq('id',mine[i].id);
     ID_REQUESTS=ID_REQUESTS.filter(function(x){ return mine.indexOf(x)<0; });
-    toast('✅ Player ID saved'); render();
+    PROF_OPEN.id=false; toast('✅ Player ID saved'); render();
   });
 
   // ID change request
@@ -4265,7 +4433,7 @@ function renderProfile(app){
       status:'pending'
     }]).select().single();
     if(r.error){ toast('Error: '+r.error.message); return; }
-    ID_REQUESTS.push(r.data);
+    ID_REQUESTS.push(r.data); PROF_OPEN.id=false;
     toast('✅ Request sent! Awaiting admin approval.');
     render();
   });
@@ -4570,13 +4738,13 @@ function renderAuth(app){
       var filled=i<PIN_INP.length, isNewest=i===PIN_INP.length-1;
       return '<div class="pin-dot '+(filled?'f':'')+(filled&&isNewest?' new':'')+'"></div>';
     }).join('');
-    var keys=[['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9'],['',''],['0','0'],['⌫','DEL']];
+    var keys=[['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],['9','9'],['',''],['0','0'],[icon('back'),'DEL']];
     var numpad=keys.map(function(k){ if(!k[0]) return '<div class="nk nk-empty"></div>'; return '<div class="nk '+(k[1]==='DEL'?'nk-del':'')+'" data-k="'+k[1]+'">'+k[0]+'</div>'; }).join('');
-    inner='<div class="home-hdr-seal"><div class="home-hdr-logo" style="font-size:40px;">🔐</div></div><div class="auth-title">'+(isNew?'Set Your PIN':'Enter PIN')+'</div><div class="auth-state">· State 3044 ·</div>'+
-      '<div class="auth-sub">'+(isNew?'Hi <strong style="color:var(--ac)">'+NAME_INP+'</strong>! Set a 6-digit PIN.':'Welcome back, <strong style="color:var(--ac)">'+NAME_INP+'</strong>!')+'</div>'+
+    inner='<span class="auth-seal"><img src="icons/icon-512.png" alt="" width="122" height="122"></span><div class="auth-title">'+(isNew?'Set Your PIN':'Enter PIN')+'</div><div class="auth-state">· State 3044 ·</div>'+
+      '<div class="auth-sub">'+(isNew?'Hi <strong style="color:var(--ac)">'+escHtml(NAME_INP)+'</strong>! Set a 6-digit PIN.':'Welcome back, <strong style="color:var(--ac)">'+escHtml(NAME_INP)+'</strong>!')+'</div>'+
       '<div class="glow-wrap soft auth-card"><div class="card"><div class="pin-dots">'+dots+'</div><div class="numpad">'+numpad+'</div><div class="err">'+AUTH_ERR+'</div><button class="btn btn-g" id="backBtn">← Back</button></div></div>';
   }
-  var rulesLinkHtml='<div style="text-align:center;margin-top:14px;"><button id="stateRulesLink" style="background:none;border:none;color:rgba(134,167,197,.65);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:Manrope,sans-serif;">📜 View State Rules</button></div>';
+  var rulesLinkHtml='<div style="text-align:center;margin-top:14px;"><button id="stateRulesLink" style="background:none;border:none;color:rgba(134,167,197,.65);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:Manrope,sans-serif;">View State Rules</button></div>';
   app.innerHTML='<div class="auth'+(stepChanged?' gate-in':'')+(intro?' intro'+(AUTH_TITLE_IN?' title-in':''):'')+'">'+inner+rulesLinkHtml+'</div><div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>';
   if(AUTH_STEP==='name'){
     var inp=document.getElementById('nameInp'); inp.value=NAME_INP;
@@ -4717,10 +4885,10 @@ function renderTransferApp(app){
     app.innerHTML=
       '<div class="hdr"><div class="hdr-brand">'+
         '<button style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(200,217,233,.75);font-size:14px;font-weight:600;cursor:pointer;padding:6px 13px;border-radius:10px;margin-right:8px;font-family:Manrope,sans-serif;" id="backHome">← Back</button>'+
-        '<div class="hdr-logo">✈️</div>'+
+        '<div class="hdr-logo">'+icon('transfer')+'</div>'+
         '<div><div class="hdr-title">Transfer Management</div></div>'+
       '</div></div>'+
-      '<div class="empty"><div class="empty-icon">🔒</div><p>Access restricted.<br>Contact the admin.</p></div>';
+      '<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access restricted.<br>Contact the admin.</p></div>';
     document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
     return;
   }
@@ -4748,7 +4916,7 @@ function renderTransferApp(app){
 
 function renderTransferList(tc){
   if(!TRANSFER_PERIOD){
-    tc.innerHTML='<div class="empty"><div class="empty-icon">📭</div><p>No active transfer period.<br>Admin needs to create one.</p></div>';
+    tc.innerHTML='<div class="empty"><div class="empty-icon">'+icon('inbox')+'</div><p>No active transfer period.<br>Admin needs to create one.</p></div>';
     return;
   }
   var p=TRANSFER_PERIOD;
@@ -4788,9 +4956,9 @@ function renderTransferList(tc){
         (inv.notes?'<div class="inv-notes">'+escHtml(inv.notes)+'</div>':'')+
       '</div>'+
       '<div class="inv-actions">'+
-        '<button class="icon-btn tr-edit" data-id="'+inv.id+'" title="Edit" aria-label="Edit invite">✏️</button>'+
-        (inv.status!=='accepted'?'<button class="icon-btn ok tr-accept" data-id="'+inv.id+'" title="Mark accepted" aria-label="Mark accepted">✓</button>':'')+
-        (inv.status!=='rejected'?'<button class="icon-btn danger tr-reject" data-id="'+inv.id+'" title="Mark rejected" aria-label="Mark rejected">✕</button>':'')+
+        '<button class="icon-btn tr-edit" data-id="'+inv.id+'" title="Edit" aria-label="Edit invite">'+icon('edit')+'</button>'+
+        (inv.status!=='accepted'?'<button class="icon-btn ok tr-accept" data-id="'+inv.id+'" title="Mark accepted" aria-label="Mark accepted">'+icon('check')+'</button>':'')+
+        (inv.status!=='rejected'?'<button class="icon-btn danger tr-reject" data-id="'+inv.id+'" title="Mark rejected" aria-label="Mark rejected">'+icon('x')+'</button>':'')+
       '</div>'+
     '</div>';
   }
@@ -4845,7 +5013,7 @@ function renderTransferList(tc){
       overQuota.map(function(inv,i){ return inviteRow(inv,p.normal_limit+i,'var(--orange)'); }).join('')):'')+
     (rejected.length?section('Rejected<span class="glabel-n">'+rejected.length+'</span>','#dd948a',
       rejected.map(function(inv,i){ return inviteRow(inv,i,'#dd948a'); }).join('')):'')+
-    (invites.length===0?'<div class="empty"><div class="empty-icon">📭</div><p>No invites yet. Tap Add invite to start.</p></div>':'');
+    (invites.length===0?'<div class="empty"><div class="empty-icon">'+icon('inbox')+'</div><p>No invites yet. Tap Add invite to start.</p></div>':'');
 
   // Add invite: the form lives in a sheet so the list comes first.
   document.getElementById('trOpenAdd').addEventListener('click',function(){
@@ -4916,7 +5084,7 @@ function renderTransferList(tc){
 
 function renderTransferAdmin(tc){
   if(!isChief(SESSION.name)){
-    tc.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>';
+    tc.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>';
     return;
   }
   if(!TRANSFER_PERIOD){ tc.innerHTML='<div style="color:var(--t2);padding:20px;text-align:center;">Loading...</div>'; return; }
@@ -4925,11 +5093,11 @@ function renderTransferAdmin(tc){
   tc.innerHTML=
     '<div class="glabel" style="margin-top:4px;">Current period</div>'+
     '<div class="panel">'+
-      '<div style="margin-bottom:8px;"><label style="font-size:11px;color:var(--t2);">Period Name</label><input class="inp" id="trPName" value="'+p.name+'" style="margin-top:4px;"></div>'+
+      '<div style="margin-bottom:8px;"><label style="font-size:12px;color:var(--t2);">Period Name</label><input class="inp" id="trPName" value="'+p.name+'" style="margin-top:4px;"></div>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">'+
-        '<div><label style="font-size:11px;color:var(--t2);">Normal Limit</label><input class="inp" id="trNLimit" type="number" value="'+p.normal_limit+'" style="margin-top:4px;"></div>'+
-        '<div><label style="font-size:11px;color:var(--t2);">Special Invites</label><input class="inp" id="trSLimit" type="number" value="'+p.special_limit+'" style="margin-top:4px;"></div>'+
-        '<div><label style="font-size:11px;color:var(--t2);">Power Cap</label><input class="inp" id="trPCap" value="'+formatPower(p.power_cap)+'" style="margin-top:4px;"></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">Normal Limit</label><input class="inp" id="trNLimit" type="number" value="'+p.normal_limit+'" style="margin-top:4px;"></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">Special Invites</label><input class="inp" id="trSLimit" type="number" value="'+p.special_limit+'" style="margin-top:4px;"></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">Power Cap</label><input class="inp" id="trPCap" value="'+formatPower(p.power_cap)+'" style="margin-top:4px;"></div>'+
       '</div>'+
       '<button class="btn btn-p" id="trSavePeriod" style="margin-bottom:8px;">Save period settings</button>'+
       '<button class="btn btn-d" id="trNewPeriod">End period & start new</button>'+
@@ -4944,7 +5112,7 @@ function renderTransferAdmin(tc){
       ALLIANCE_REPS.filter(function(r){ return r.alliance==='TRANSFER'; }).map(function(r){
         return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(100,160,220,.07);">'+
           '<span style="font-size:13px;color:#dde9f4;">'+r.player_name+'</span>'+
-          '<button class="btn btn-d btn-sm tr-rmv-mgr" data-player="'+r.player_name+'" style="padding:4px 10px;font-size:11px;">Remove</button>'+
+          '<button class="btn btn-d btn-sm tr-rmv-mgr" data-player="'+r.player_name+'">Remove</button>'+
         '</div>';
       }).join('')+
     '</div>';
@@ -5019,8 +5187,8 @@ function renderTransferEdit(tc){
   var allianceOpts='<option value="">— Alliance —</option>'+getAllAlliances().map(function(a){
     return '<option value="'+a+'"'+(inv.alliance===a?' selected':'')+'>'+a+'</option>';
   }).join('');
-  var typeOpts='<option value="normal"'+(inv.invite_type==='normal'?' selected':'')+'>📨 Normal Invite</option>'+
-    '<option value="special"'+(inv.invite_type==='special'?' selected':'')+'>⭐ Special Invite</option>';
+  var typeOpts='<option value="normal"'+(inv.invite_type==='normal'?' selected':'')+'>Normal Invite</option>'+
+    '<option value="special"'+(inv.invite_type==='special'?' selected':'')+'>Special Invite</option>';
   var statusOpts=['pending','accepted','rejected'].map(function(s){
     return '<option value="'+s+'"'+(inv.status===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>';
   }).join('');
@@ -5029,19 +5197,19 @@ function renderTransferEdit(tc){
     '<div class="glabel" style="margin-top:4px;">Edit invite · '+escHtml(inv.player_name)+'</div>'+
     '<div class="panel">'+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">'+
-        '<div><label style="font-size:11px;color:var(--t2);">Player ID</label><input class="inp" id="edId" value="'+inv.player_id+'" style="margin-top:4px;"></div>'+
-        '<div><label style="font-size:11px;color:var(--t2);">Player Name</label><input class="inp" id="edName" value="'+inv.player_name+'" style="margin-top:4px;"></div>'+
-        '<div><label style="font-size:11px;color:var(--t2);">Power</label><input class="inp" id="edPower" value="'+formatPower(inv.power)+'" style="margin-top:4px;"></div>'+
-        '<div><label style="font-size:11px;color:var(--t2);">FC Level</label><select class="sel" id="edFc" style="margin-top:4px;">'+fcOpts+'</select></div>'+
-        '<div><label style="font-size:11px;color:var(--t2);">State</label><input class="inp" id="edState" value="'+(inv.state_num||'')+'" style="margin-top:4px;"></div>'+
-        '<div><label style="font-size:11px;color:var(--t2);">Alliance</label><select class="sel" id="edAlliance" style="margin-top:4px;">'+allianceOpts+'</select></div>'+
-        '<div><label style="font-size:11px;color:var(--t2);">Type</label><select class="sel" id="edType" style="margin-top:4px;">'+typeOpts+'</select></div>'+
-        '<div><label style="font-size:11px;color:var(--t2);">Status</label><select class="sel" id="edStatus" style="margin-top:4px;">'+statusOpts+'</select></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">Player ID</label><input class="inp" id="edId" value="'+inv.player_id+'" style="margin-top:4px;"></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">Player Name</label><input class="inp" id="edName" value="'+inv.player_name+'" style="margin-top:4px;"></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">Power</label><input class="inp" id="edPower" value="'+formatPower(inv.power)+'" style="margin-top:4px;"></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">FC Level</label><select class="sel" id="edFc" style="margin-top:4px;">'+fcOpts+'</select></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">State</label><input class="inp" id="edState" value="'+(inv.state_num||'')+'" style="margin-top:4px;"></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">Alliance</label><select class="sel" id="edAlliance" style="margin-top:4px;">'+allianceOpts+'</select></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">Type</label><select class="sel" id="edType" style="margin-top:4px;">'+typeOpts+'</select></div>'+
+        '<div><label style="font-size:12px;color:var(--t2);">Status</label><select class="sel" id="edStatus" style="margin-top:4px;">'+statusOpts+'</select></div>'+
       '</div>'+
-      '<div style="margin-bottom:12px;"><label style="font-size:11px;color:var(--t2);">Notes</label><input class="inp" id="edNotes" value="'+(inv.notes||'')+'" style="margin-top:4px;"></div>'+
+      '<div style="margin-bottom:12px;"><label style="font-size:12px;color:var(--t2);">Notes</label><input class="inp" id="edNotes" value="'+(inv.notes||'')+'" style="margin-top:4px;"></div>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'+
         '<button class="btn btn-p" id="edSave">Save changes</button>'+
-        '<button class="btn btn-d" id="edDelete" style="background:color-mix(in srgb,var(--red) 12%,transparent);border-color:color-mix(in srgb,var(--red) 30%,transparent);color:var(--red);">Delete</button>'+
+        '<button class="btn btn-d" id="edDelete" style="background:color-mix(in srgb,var(--red) 12%,transparent);border-color:color-mix(in srgb,var(--red) 30%,transparent);color:var(--red-t);">Delete</button>'+
       '</div>'+
       '<button class="btn btn-g" id="edCancel" style="margin-top:8px;">Back to list</button>'+
     '</div>';
@@ -5124,7 +5292,7 @@ function renderAdminPanel(app){
   });
 
   var ac=document.getElementById('adminContent');
-  if(!tabs.length){ ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>'; return; }
+  if(!tabs.length){ ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>'; return; }
   if(!ADMIN_TAB){
     var groups=[];
     tabs.forEach(function(t){ var g=groups.find(function(x){ return x.name===t.group; }); if(!g){ g={name:t.group,items:[]}; groups.push(g); } g.items.push(t); });
@@ -5159,7 +5327,7 @@ function renderAdminPanel(app){
 // The state's alliance list: every other module (players, Crazy Joe, War Teams,
 // Transfer, Stats) offers these tags. Order is alliance_colors.ord.
 function renderAdminAlliances(ac){
-  if(!isChief(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>'; return; }
+  if(!isChief(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>'; return; }
   var list=getAllAlliances();
   var counts={}; ALL_PLAYERS.forEach(function(p){ if(p.alliance) counts[p.alliance]=(counts[p.alliance]||0)+1; });
   var rows=list.map(function(al,i){
@@ -5169,10 +5337,10 @@ function renderAdminAlliances(ac){
       '<input type="color" class="al-color" data-al="'+escHtml(al)+'" value="'+hex+'" aria-label="Colour of '+escHtml(al)+'">'+
       '<span class="al-name" style="color:'+hex+';">'+escHtml(al)+'<span class="al-count">'+(counts[al]||0)+((counts[al]||0)===1?' player':' players')+'</span></span>'+
       '<span class="al-acts">'+
-        '<button class="al-btn al-up" data-i="'+i+'" '+(i>0?'':'disabled')+' aria-label="Move '+escHtml(al)+' up">▲</button>'+
-        '<button class="al-btn al-dn" data-i="'+i+'" '+(i<list.length-1?'':'disabled')+' aria-label="Move '+escHtml(al)+' down">▼</button>'+
-        '<button class="al-btn al-ren" data-al="'+escHtml(al)+'" aria-label="Rename '+escHtml(al)+'">✏️</button>'+
-        '<button class="al-btn al-del" data-al="'+escHtml(al)+'" aria-label="Remove '+escHtml(al)+'">🗑</button>'+
+        '<button class="al-btn al-up" data-i="'+i+'" '+(i>0?'':'disabled')+' aria-label="Move '+escHtml(al)+' up">'+icon('up')+'</button>'+
+        '<button class="al-btn al-dn" data-i="'+i+'" '+(i<list.length-1?'':'disabled')+' aria-label="Move '+escHtml(al)+' down">'+icon('down')+'</button>'+
+        '<button class="al-btn al-ren" data-al="'+escHtml(al)+'" aria-label="Rename '+escHtml(al)+'">'+icon('edit')+'</button>'+
+        '<button class="al-btn al-del" data-al="'+escHtml(al)+'" aria-label="Remove '+escHtml(al)+'">'+icon('trash')+'</button>'+
       '</span></div>';
   }).join('');
   ac.innerHTML=
@@ -5183,7 +5351,7 @@ function renderAdminAlliances(ac){
     '</div>'+
     '<div class="glabel">Alliances<span class="glabel-n">'+list.length+'</span></div>'+
     (list.length?'<div class="group">'+rows+'</div>':
-      '<div class="empty"><div class="empty-icon">🛡️</div><p>No alliances yet. Add the state\'s alliances above; players pick from this list when they sign up.</p></div>');
+      '<div class="empty"><div class="empty-icon">'+icon('shield')+'</div><p>No alliances yet. Add the state\'s alliances above; players pick from this list when they sign up.</p></div>');
 
   async function saveOrder(arr){
     var ups=arr.map(function(al,i){ return sb.from('alliance_colors').update({ord:i,updated_by:SESSION.name,updated_at:new Date().toISOString()}).eq('alliance',al); });
@@ -5258,7 +5426,7 @@ function renderAdminAlliances(ac){
 var MD_ROWS=null, MD_ALLY='', MD_ERR='';
 function fcRank(v){ var i=FC_LEVELS.indexOf(v); return i<0?-1:i; }
 function renderAdminMembers(ac){
-  if(!isChief(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>'; return; }
+  if(!isChief(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>'; return; }
   if(MD_ROWS===null){
     ac.innerHTML='<div class="empty"><p>Loading…</p></div>';
     sb.rpc('member_troops').then(function(r){
@@ -5283,7 +5451,7 @@ function renderAdminMembers(ac){
       var has=troopsComplete(x);
       return '<div class="md-row"><div class="md-main">'+
         '<div class="md-name">'+escHtml(x.name)+(x.alliance?' '+allianceChip(x.alliance):'')+'</div>'+
-        (has?'<div class="md-sub">'+TROOP_TYPES.map(function(t){ return t[1].slice(0,3)+' '+escHtml(x[t[0]+'_tier'])+' · '+escHtml(x[t[0]+'_fc']); }).join('<br>')+'</div>':
+        (has?'<div class="md-sub">'+TROOP_TYPES.map(function(t){ return t[1].slice(0,3)+' '+escHtml(x[t[0]+'_tier'])+' · '+escHtml(x[t[0]+'_fc']); }).map(function(v){ return '<span>'+v+'</span>'; }).join('')+'</div>':
           '<div class="md-miss">Not filled in yet</div>')+
         '</div><div class="md-fc">'+(x.fc_level?escHtml(x.fc_level):'—')+'</div></div>';
     }).join('')+'</div>':'<div class="empty"><p>No members here yet.</p></div>');
@@ -5304,7 +5472,7 @@ function renderAdminMembers(ac){
 // ── PLAYERS TAB ──────────────────────────────────────────
 function renderAdminPlayers(ac){
   if(!isChief(SESSION.name)){
-    ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>';
+    ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>';
     return;
   }
   var pending=ALL_PLAYERS.filter(function(p){ return p.status==='pending'; });
@@ -5317,56 +5485,29 @@ function renderAdminPlayers(ac){
       if(MODULE==='adminpanel'&&ADMIN_TAB==='players') render();
     });
   }
+  function levels(name){ var x=(MD_ROWS||[]).find(function(r){ return r.name===name; }); return troopsComplete(x)?x.fc_level:''; }
   function levelsTag(name){
     if(MD_ROWS===null) return '';
-    var x=MD_ROWS.find(function(r){ return r.name===name; });
-    return troopsComplete(x)?
-      '<span class="lv-tag ok">'+escHtml(x.fc_level)+' · levels ✓</span>':
-      '<span class="lv-tag miss">levels missing</span>';
+    var fc=levels(name);
+    return fc?'<span class="lv-tag ok">'+escHtml(fc)+'</span>':'<span class="lv-tag miss">levels missing</span>';
   }
-  var counts={};
-
-  var pendingHtml=pending.length?
-    '<div style="background:color-mix(in srgb,var(--orange) 6%,transparent);border:2px solid color-mix(in srgb,var(--orange) 30%,transparent);border-radius:12px;padding:14px;margin-bottom:12px;">'+
-      '<div style="font-size:12px;font-weight:800;color:var(--orange);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">⏳ Pending Approvals ('+pending.length+')</div>'+
-      pending.map(function(p){
-        return '<div style="background:rgba(6,21,34,.6);border-radius:10px;padding:10px;margin-bottom:8px;">'+
-          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">'+
-            '<div>'+
-              '<div style="font-size:13px;font-weight:800;color:#dde9f4;">'+p.name+'</div>'+
-              '<div style="font-size:11px;color:var(--t2);">ID: '+(p.player_id||'—')+' · Alliance: '+(p.alliance||'—')+'</div>'+
-              '<div style="margin-top:5px;">'+levelsTag(p.name)+'</div>'+
-            '</div>'+
-            '<div style="display:flex;gap:6px;">'+
-              '<button class="btn btn-g btn-sm approve-player" data-name="'+p.name+'" style="padding:5px 12px;font-size:11px;">✅ Approve</button>'+
-              '<button class="btn btn-d btn-sm reject-player" data-name="'+p.name+'" style="padding:5px 12px;font-size:11px;background:color-mix(in srgb,var(--red) 15%,transparent);border-color:color-mix(in srgb,var(--red) 30%,transparent);color:var(--red);">❌ Reject</button>'+
-            '</div>'+
-          '</div>'+
-        '</div>';
-      }).join('')+
-    '</div>':'';
-
-  // ID change requests
-  var idReqHtml=ID_REQUESTS.filter(function(r){ return r.status==='pending'; }).length?
-    '<div style="background:color-mix(in srgb,var(--orange) 6%,transparent);border:2px solid color-mix(in srgb,var(--orange) 30%,transparent);border-radius:12px;padding:14px;margin-bottom:12px;">'+
-      '<div style="font-size:12px;font-weight:800;color:var(--orange);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">🔄 ID Change Requests ('+ID_REQUESTS.filter(function(r){ return r.status==='pending'; }).length+')</div>'+
-      ID_REQUESTS.filter(function(r){ return r.status==='pending'; }).map(function(req){
-        var isName=req.request_type==='name';
-        return '<div style="background:rgba(6,21,34,.6);border-radius:10px;padding:10px;margin-bottom:8px;">'+
-          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">'+
-            '<div>'+
-              '<div style="font-size:13px;font-weight:800;color:#dde9f4;">'+req.player_name+'</div>'+
-              '<div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:'+(isName?'var(--purple)':'var(--steel)')+';margin:2px 0;">'+(isName?'Name change':'ID change')+'</div>'+
-              '<div style="font-size:11px;color:var(--t2);">'+req.old_id+' → <strong style="color:var(--gold);">'+req.new_id+'</strong></div>'+
-            '</div>'+
-            '<div style="display:flex;gap:6px;">'+
-              '<button class="btn btn-g btn-sm approve-id-req" data-id="'+req.id+'" data-player="'+req.player_name+'" data-newid="'+req.new_id+'" data-type="'+(isName?'name':'id')+'" style="padding:5px 12px;font-size:11px;">✅ Approve</button>'+
-              '<button class="btn btn-d btn-sm reject-id-req" data-id="'+req.id+'" style="padding:5px 12px;font-size:11px;background:color-mix(in srgb,var(--red) 15%,transparent);border-color:color-mix(in srgb,var(--red) 30%,transparent);color:var(--red);">❌ Reject</button>'+
-            '</div>'+
-          '</div>'+
-        '</div>';
-      }).join('')+
-    '</div>':'';
+  function queue(title,ic,cards){
+    return cards.length?'<div class="glabel q-lbl">'+ico(ic)+title+'<span class="glabel-n">'+cards.length+'</span></div><div class="group q-grp">'+cards.join('')+'</div>':'';
+  }
+  function qCard(name,lines,yes,no,data){
+    return '<div class="q-card"><div class="pl-n">'+escHtml(name)+'</div>'+lines+
+      '<div class="q-act"><button class="btn btn-g btn-sm '+yes+'" '+data+'>'+ico('check')+'Approve</button>'+
+      '<button class="btn btn-d btn-sm '+no+'" '+data+'>'+ico('x')+'Reject</button></div></div>';
+  }
+  var pendingHtml=queue('Waiting for approval','hour',pending.map(function(p){
+    return qCard(p.name,'<div class="pl-s">'+(p.player_id?'ID '+escHtml(p.player_id):'No ID')+' · '+escHtml(p.alliance||'No alliance')+' '+levelsTag(p.name)+'</div>',
+      'approve-player','reject-player','data-name="'+escHtml(p.name)+'"');
+  }));
+  var idReqHtml=queue('Change requests','refresh',ID_REQUESTS.filter(function(r){ return r.status==='pending'; }).map(function(q){
+    var isName=q.request_type==='name';
+    return qCard(q.player_name,'<div class="pl-s">'+(isName?'New name':'New ID')+': '+escHtml(q.old_id||'none')+' → <b>'+escHtml(q.new_id)+'</b></div>',
+      'approve-id-req','reject-id-req','data-id="'+escHtml(q.id)+'" data-player="'+escHtml(q.player_name)+'" data-newid="'+escHtml(q.new_id)+'" data-type="'+(isName?'name':'id')+'"');
+  }));
 
   // Group approved players by alliance
   var groups = {};
@@ -5383,70 +5524,51 @@ function renderAdminPlayers(ac){
 
   var SEL=window._playerBulkSel||(window._playerBulkSel=new Set());
 
+  var ids={}; approved.forEach(function(p){ if(p.player_id) ids[p.player_id]=(ids[p.player_id]||0)+1; });
   function playerRowHtml(p){
-    var roleTag=getRoles(p.name).map(function(r){ return roleBadgeHtml(r,'font-size:9px;'); }).join(' ');
-    var playerReps=ALLIANCE_REPS.filter(function(r){ return r.player_name===p.name; });
-    var repTags=playerReps.map(function(r){
-      if(r.alliance==='TRANSFER') return '<span style="font-size:9px;background:rgba(143,122,168,.12);color:#b494c4;border:1px solid rgba(143,122,168,.35);border-radius:5px;padding:1px 5px;">✈️ Transfer Rep</span>';
-      return '<span style="font-size:9px;background:rgba(127,166,201,.1);color:#91b8dc;border:1px solid rgba(127,166,201,.28);border-radius:5px;padding:1px 5px;">Rep: '+r.alliance+'</span>';
-    }).join(' ');
-    var dupId=p.player_id&&approved.filter(function(x){ return x.player_id===p.player_id; }).length>1;
+    var tags=getRoles(p.name).map(function(r){ return roleBadgeHtml(r); }).concat(
+      ALLIANCE_REPS.filter(function(r){ return r.player_name===p.name; }).map(function(r){
+        return '<span class="role-badge role-rep">'+(r.alliance==='TRANSFER'?'Transfer rep':'Rep '+escHtml(r.alliance))+'</span>';
+      })).join('');
+    var dup=p.player_id&&ids[p.player_id]>1;
     // Owner, other chiefs and holders of roles you cannot give: no account actions.
-    var canMng=canManagePlayer(SESSION.name,p.name);
-    return '<div style="'+(dupId?'background:rgba(181,85,74,.06);':'')+';border-radius:8px;padding:9px 6px;border-bottom:1px solid rgba(134,167,197,.06);">'+
-      '<div style="display:flex;align-items:center;gap:8px;">'+
-        (canMng?'<input type="checkbox" class="bulk-sel-cb" data-player="'+p.name+'" aria-label="Select '+escHtml(p.name)+'" style="width:15px;height:15px;flex-shrink:0;cursor:pointer;accent-color:var(--red);" '+(SEL.has(p.name)?'checked':'')+'>':
-          '<span style="width:15px;flex-shrink:0;"></span>')+
-        '<div style="flex:1;min-width:0;">'+
-          '<div style="font-size:13px;font-weight:700;color:#dde9f4;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">'+
-            p.name+' '+roleTag+' '+repTags+' '+levelsTag(p.name)+
-            (dupId?'<span style="font-size:9px;background:rgba(181,85,74,.18);color:#b5554a;border:1px solid rgba(181,85,74,.35);border-radius:5px;padding:1px 5px;">⚠️ Dup ID</span>':'')+
-          '</div>'+
-          '<div style="font-size:11px;color:rgba(200,217,233,.45);margin-top:3px;">'+
-            (p.player_id?'<span style="font-family:var(--mono);color:#9fc7eb;">'+p.player_id+'</span>':'<span style="color:#b5554a;">No ID</span>')+
-          '</div>'+
-        '</div>'+
-        (canMng?'<div style="display:flex;gap:4px;flex-shrink:0;">'+
-          '<button class="btn btn-d btn-sm reset-pin" data-player="'+p.name+'" title="Reset PIN" aria-label="Reset PIN for '+escHtml(p.name)+'" style="padding:4px 8px;font-size:11px;">🔑</button>'+
-          '<button class="btn btn-d btn-sm del-account" data-player="'+p.name+'" title="Delete" aria-label="Delete '+escHtml(p.name)+'" style="padding:4px 8px;font-size:11px;">🗑</button>'+
-        '</div>':'<span style="font-size:10px;color:var(--t3);flex-shrink:0;">Protected</span>')+
-      '</div>'+
+    var can=canManagePlayer(SESSION.name,p.name), n=escHtml(p.name);
+    return '<div class="pl-row'+(can?'':' fixed')+'" data-miss="'+(MD_ROWS!==null&&!levels(p.name)?1:0)+'" data-q="'+escHtml((p.name+' '+(p.player_id||'')+' '+(p.alliance||'')).toLowerCase())+'">'+
+      (can?'<label class="pl-pick"><input type="checkbox" class="bulk-sel-cb" data-player="'+n+'" aria-label="Select '+n+'"'+(SEL.has(p.name)?' checked':'')+'></label>':'<span class="pl-pick"></span>')+
+      '<div class="pl-m"><div class="pl-n">'+n+'</div>'+
+        '<div class="pl-s">'+(p.player_id?escHtml(p.player_id):'<span class="pl-bad">No ID</span>')+(dup?'<span class="pl-bad">Same ID twice</span>':'')+levelsTag(p.name)+tags+'</div></div>'+
+      (can?'<button class="icon-btn pl-more" data-player="'+n+'" aria-label="Actions for '+n+'">'+icon('dots')+'</button>':'<span class="pl-lock" title="Protected">'+icon('lock')+'</span>')+
     '</div>';
   }
-
-  var approvedHtml = sortedGroups.map(function(key){
-    var list = groups[key];
-    var label = key==='__none__' ? '🌐 Others ('+list.length+')' : '🏳️ '+key+' ('+list.length+')';
-    return '<div class="card" style="margin-bottom:10px;">'+
-      '<div style="font-size:11px;font-weight:700;color:rgba(200,217,233,.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">'+label+'</div>'+
-      list.map(playerRowHtml).join('')+
-    '</div>';
+  var approvedHtml=sortedGroups.map(function(key){
+    var list=groups[key], none=key==='__none__';
+    return '<section class="pl-g"><div class="glabel" style="color:'+(none?'var(--t3)':ALLIANCE_COLORS[key]||'var(--t3)')+';">'+(none?'No alliance':escHtml(key))+'<span class="glabel-n">'+list.length+'</span></div>'+
+      '<div class="group">'+list.map(playerRowHtml).join('')+'</div></section>';
   }).join('');
 
   // Desktop: the approval queues sit in their own column beside the roster.
   var queues=idReqHtml+pendingHtml;
   ac.classList.toggle('ap-split',!!queues);
   ac.innerHTML=(queues?'<div class="ap-queues">'+queues+'</div>':'')+'<div class="ap-main">'+
-    '<div style="font-size:12px;font-weight:700;color:rgba(200,217,233,.65);margin-bottom:8px;">✅ Approved Players ('+approved.length+')</div>'+
-    '<div style="position:relative;margin-bottom:12px;">'+
-      '<input class="inp" id="playerSearch" placeholder="🔍  Search by name, ID or alliance..." style="padding-left:14px;" autocomplete="off">'+
-    '</div>'+
-    '<div id="bulkActionBar" style="display:none;align-items:center;justify-content:space-between;gap:8px;background:rgba(181,85,74,.1);border:1px solid rgba(181,85,74,.3);border-radius:10px;padding:8px 12px;margin-bottom:10px;">'+
-      '<span id="bulkSelCount" style="font-size:12px;font-weight:700;color:#dde9f4;"></span>'+
-      '<div style="display:flex;gap:6px;">'+
-        '<button class="btn btn-d btn-sm" id="bulkDeleteBtn" style="padding:5px 10px;font-size:11px;">🗑 Delete Selected</button>'+
-        '<button class="btn btn-sm" id="bulkClearBtn" style="padding:5px 10px;font-size:11px;">Clear Selection</button>'+
-      '</div>'+
-    '</div>'+
-    '<div id="playerGroupsWrap">'+approvedHtml+'</div></div>';
+    '<input class="inp" id="playerSearch" type="search" placeholder="Search name, ID or alliance" aria-label="Search players" autocomplete="off">'+
+    '<div class="pl-bar"><button class="cx-chip on" data-f="all">All '+approved.length+'</button>'+
+      (MD_ROWS!==null?'<button class="cx-chip" data-f="miss">Levels missing '+approved.filter(function(p){ return !levels(p.name); }).length+'</button>':'')+
+      '<button class="link-btn" id="bulkMode">Select</button></div>'+
+    '<div id="bulkActionBar"><span id="bulkSelCount"></span>'+
+      '<button class="btn btn-sm btn-g" id="bulkClearBtn">Cancel</button>'+
+      '<button class="btn btn-d btn-sm" id="bulkDeleteBtn">'+ico('trash')+'Delete</button></div>'+
+    '<div id="playerGroupsWrap">'+approvedHtml+'</div><div class="empty" id="plNone" hidden><p>No player matches.</p></div></div>';
 
+  // Tick boxes only show in Select mode, so a stray tap cannot start a bulk delete.
   function updateBulkBar(){
-    var bar=document.getElementById('bulkActionBar');
-    var cnt=document.getElementById('bulkSelCount');
-    if(SEL.size>0){ bar.style.display='flex'; cnt.textContent=SEL.size+' selected'; }
-    else bar.style.display='none';
+    var on=!!window._playerPick;
+    ac.classList.toggle('picking',on);
+    document.getElementById('bulkMode').hidden=on;
+    document.getElementById('bulkSelCount').textContent=SEL.size+' selected';
+    document.getElementById('bulkDeleteBtn').disabled=!SEL.size;
   }
   updateBulkBar();
+  document.getElementById('bulkMode').addEventListener('click',function(){ window._playerPick=true; updateBulkBar(); });
   ac.querySelectorAll('.bulk-sel-cb').forEach(function(cb){
     cb.addEventListener('change',function(){
       if(cb.checked) SEL.add(cb.dataset.player); else SEL.delete(cb.dataset.player);
@@ -5455,7 +5577,7 @@ function renderAdminPlayers(ac){
   });
   var bulkClearBtn=document.getElementById('bulkClearBtn');
   if(bulkClearBtn) bulkClearBtn.addEventListener('click',function(){
-    SEL.clear();
+    SEL.clear(); window._playerPick=false;
     ac.querySelectorAll('.bulk-sel-cb').forEach(function(cb){ cb.checked=false; });
     updateBulkBar();
   });
@@ -5469,33 +5591,31 @@ function renderAdminPlayers(ac){
     for(var i=0;i<names.length;i++){
       if(await deletePlayerAccount(names[i])) okCount++; else failCount++;
     }
-    SEL.clear();
+    SEL.clear(); window._playerPick=false;
     toast(okCount+' deleted'+(failCount?', '+failCount+' failed':''));
     render();
   });
 
-  // Live search filter
-  var searchInp=ac.querySelector('#playerSearch');
-  if(searchInp) searchInp.addEventListener('input',function(){
-    var q=searchInp.value.trim().toLowerCase();
-    ac.querySelectorAll('#playerGroupsWrap .card').forEach(function(card){
-      var rows=card.querySelectorAll('[data-player]');
-      // also check card title text
-      var anyMatch=false;
-      // Search within player rows
-      card.querySelectorAll('div[style*="border-bottom"]').forEach(function(row){
-        var txt=row.textContent.toLowerCase();
-        var match=!q||txt.includes(q);
-        row.style.display=match?'':'none';
-        if(match) anyMatch=true;
+  // Search and the "Levels missing" filter work together
+  var searchInp=ac.querySelector('#playerSearch'), missOnly=false;
+  function filterPlayers(){
+    var q=searchInp.value.trim().toLowerCase(), any=false;
+    ac.querySelectorAll('.pl-g').forEach(function(g){
+      var n=0;
+      g.querySelectorAll('.pl-row').forEach(function(row){
+        var ok=(!q||row.dataset.q.indexOf(q)>=0)&&(!missOnly||row.dataset.miss==='1');
+        row.hidden=!ok; if(ok) n++;
       });
-      // If group title matches, show all
-      var groupTitle=card.querySelector('div[style*="text-transform"]');
-      if(groupTitle&&groupTitle.textContent.toLowerCase().includes(q)){
-        card.querySelectorAll('div[style*="border-bottom"]').forEach(function(r){ r.style.display=''; });
-        anyMatch=true;
-      }
-      card.style.display=(anyMatch||!q)?'':'none';
+      g.hidden=!n; if(n) any=true;
+    });
+    document.getElementById('plNone').hidden=any;
+  }
+  searchInp.addEventListener('input',filterPlayers);
+  ac.querySelectorAll('.pl-bar [data-f]').forEach(function(b){
+    b.addEventListener('click',function(){
+      missOnly=b.dataset.f==='miss';
+      ac.querySelectorAll('.pl-bar [data-f]').forEach(function(x){ x.classList.toggle('on',x===b); });
+      filterPlayers();
     });
   });
 
@@ -5563,26 +5683,29 @@ function renderAdminPlayers(ac){
       toast('❌ Rejected'); render();
     });
   });
-  // Reset PIN
-  ac.querySelectorAll('.reset-pin').forEach(function(btn){
-    btn.addEventListener('click',async function(){
-      var pl=btn.dataset.player;
-      var newPin=await promptText('Set a new PIN for '+pl,{title:'Reset PIN',placeholder:'6 digits',confirmLabel:'Set PIN'});
-      if(newPin===null) return;
-      if(!/^\d{6}$/.test(newPin)){ toast('PIN must be exactly 6 digits'); return; }
-      // Sent hashed; the server also signs that player out on every device.
-      var r=await sb.rpc('admin_reset_pin',{target:pl,pin_hash:await hashPin(newPin)});
-      if(r.error){ toast('Error: '+r.error.message); return; }
-      toast('🔑 PIN reset for '+pl+'. They are signed out everywhere.');
-    });
-  });
-
-  // Delete account
-  ac.querySelectorAll('.del-account').forEach(function(btn){
-    btn.addEventListener('click',async function(){
-      var pl=btn.dataset.player;
-      if(!await confirmDanger('Permanently delete the account for '+pl+' and remove them from every team, role and rep list?',{title:'Delete account',confirmLabel:'Delete account',requireTyped:'DELETE'})) return;
-      if(await deletePlayerAccount(pl)){ toast(pl+' deleted'); render(); }
+  // One sheet per player: Reset PIN on top, Delete apart from it
+  ac.querySelectorAll('.pl-more').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var pl=btn.dataset.player, me=ALL_PLAYERS.find(function(p){ return p.name===pl; })||{};
+      var m=openModal({title:escHtml(pl),size:'sm',bodyHtml:
+        '<div class="pl-s" style="margin-bottom:14px;">'+(me.player_id?'ID '+escHtml(me.player_id):'No ID')+' · '+escHtml(me.alliance||'No alliance')+'</div>'+
+        '<div class="group"><button class="row" id="plReset">'+iconTile('key','#9fc7eb')+'<span class="row-text"><span class="row-title">Reset PIN</span><span class="row-sub">Set a new one and sign them out everywhere</span></span></button></div>'+
+        '<div class="group" style="margin-top:18px;"><button class="row" id="plDel">'+iconTile('trash','#d98a7f')+'<span class="row-text"><span class="row-title" style="color:#d98a7f;">Delete account</span><span class="row-sub">Asks you to type DELETE first</span></span></button></div>'});
+      m.panel.querySelector('#plReset').addEventListener('click',async function(){
+        m.close();
+        var newPin=await promptText('Set a new PIN for '+pl,{title:'Reset PIN',placeholder:'6 digits',confirmLabel:'Set PIN'});
+        if(newPin===null) return;
+        if(!/^\d{6}$/.test(newPin)){ toast('PIN must be exactly 6 digits'); return; }
+        // Sent hashed; the server also signs that player out on every device.
+        var r=await sb.rpc('admin_reset_pin',{target:pl,pin_hash:await hashPin(newPin)});
+        if(r.error){ toast('Error: '+r.error.message); return; }
+        toast('🔑 PIN reset for '+pl+'. They are signed out everywhere.');
+      });
+      m.panel.querySelector('#plDel').addEventListener('click',async function(){
+        m.close();
+        if(!await confirmDanger('Permanently delete the account for '+pl+' and remove them from every team, role and rep list?',{title:'Delete account',confirmLabel:'Delete account',requireTyped:'DELETE'})) return;
+        if(await deletePlayerAccount(pl)){ toast(pl+' deleted'); render(); }
+      });
     });
   });
 }
@@ -5617,7 +5740,7 @@ var ROLE_LIST=[
 ];
 function renderAdminRoles(ac){
   if(!isChief(SESSION.name)){
-    ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>';
+    ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>';
     return;
   }
   var who=window._rolePlayer||'';
@@ -5718,7 +5841,7 @@ function renderAdminRoles(ac){
 // ── STATS TAB ────────────────────────────────────────────
 function renderAdminStats(ac){
   if(!isChief(SESSION.name)){
-    ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>';
+    ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>';
     return;
   }
   var total=ALL_PLAYERS.filter(function(p){ return p.status!=='pending'; }).length;
@@ -5739,8 +5862,8 @@ function renderAdminStats(ac){
       '<div class="stat"><div class="stat-n">'+pending+'</div><div class="stat-l">Pending</div></div>'+
       '<div class="stat"><div class="stat-n">'+noId+'</div><div class="stat-l">No ID</div></div>'+
     '</div>'+
-    '<div class="card"><div style="font-size:11px;font-weight:700;color:rgba(200,217,233,.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Alliance Breakdown</div>'+
-      (allianceRows||'<div style="color:rgba(200,217,233,.25);font-size:13px;">No data</div>')+
+    '<div class="card"><div style="font-size:11.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Alliance Breakdown</div>'+
+      (allianceRows||'<div style="color:var(--t3);font-size:13px;">No data</div>')+
     '</div>';
 }
 
@@ -5810,7 +5933,7 @@ function auditSummary(e){
 }
 function logsField(k,html){
   return '<div style="padding:7px 0;border-bottom:1px solid rgba(134,167,197,.1);">'+
-    '<div style="font-size:10px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">'+escHtml(k)+'</div>'+
+    '<div style="font-size:11.5px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">'+escHtml(k)+'</div>'+
     '<div style="font-size:12px;color:var(--t);word-break:break-word;white-space:pre-wrap;">'+html+'</div></div>';
 }
 function openAuditDetail(e){
@@ -5832,19 +5955,19 @@ function openErrorDetail(g){
   var body='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;word-break:break-word;">'+escHtml(g.msg)+'</div>'+
     g.rows.slice(0,20).map(function(x){
       return '<div class="card" style="padding:10px 12px;margin-bottom:6px;">'+
-        '<div style="display:flex;gap:8px;font-size:11px;"><span style="font-weight:800;color:var(--t);">'+escHtml(x.player||'not logged in')+'</span>'+
+        '<div style="display:flex;gap:8px;font-size:12px;"><span style="font-weight:800;color:var(--t);">'+escHtml(x.player||'not logged in')+'</span>'+
         '<span style="flex:1;text-align:right;color:var(--t3);">'+fmtStamp(x.at)+'</span></div>'+
-        '<div style="font-size:11px;color:var(--t2);margin-top:4px;word-break:break-word;">'+
+        '<div style="font-size:12px;color:var(--t2);margin-top:4px;word-break:break-word;">'+
           escHtml((x.app_version||'?')+(x.source?' · '+x.source+(x.line?':'+x.line:''):''))+'<br>'+escHtml(x.ua||'')+'</div>'+
-        (x.stack?'<pre style="font-family:var(--mono);font-size:10px;color:var(--t2);white-space:pre-wrap;word-break:break-word;margin:6px 0 0;max-height:160px;overflow:auto;">'+escHtml(x.stack)+'</pre>':'')+
+        (x.stack?'<pre style="font-family:var(--mono);font-size:12px;color:var(--t2);white-space:pre-wrap;word-break:break-word;margin:6px 0 0;max-height:160px;overflow:auto;">'+escHtml(x.stack)+'</pre>':'')+
       '</div>';
     }).join('')+
-    (g.rows.length>20?'<div style="font-size:11px;color:var(--t3);">Showing latest 20 of '+g.rows.length+'.</div>':'');
+    (g.rows.length>20?'<div style="font-size:12px;color:var(--t3);">Showing latest 20 of '+g.rows.length+'.</div>':'');
   openModal({title:'Error details',bodyHtml:body,size:'lg'});
 }
 
 async function renderAdminLogs(ac){
-  if(!isSuperAdmin(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>'; return; }
+  if(!isSuperAdmin(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>'; return; }
   // Retention runs server-side, at most once per session.
   if(!window._logsPruned){ window._logsPruned=true; try{ sb.rpc('prune_logs').then(function(){},function(){}); }catch(_){} }
   var isErr=LOGS_VIEW==='errors';
@@ -5857,8 +5980,8 @@ async function renderAdminLogs(ac){
   var html=
     '<div style="display:flex;gap:6px;margin-bottom:10px;">'+
       seg('changes','Changes')+seg('errors','Errors')+
-      '<button class="btn btn-g btn-sm" id="logsRefresh" title="Refresh" aria-label="Refresh">↻</button>'+
-      '<button class="btn btn-g btn-sm" id="logsGuide" title="How to use" aria-label="How to use">❓</button>'+
+      '<button class="btn btn-g btn-sm" id="logsRefresh" title="Refresh" aria-label="Refresh">'+icon('refresh')+'</button>'+
+      '<button class="btn btn-g btn-sm" id="logsGuide" title="How to use" aria-label="How to use">'+icon('help')+'</button>'+
     '</div>';
 
   if(!isErr){
@@ -5878,7 +6001,7 @@ async function renderAdminLogs(ac){
       '<input class="inp" id="logsActor" placeholder="Search by player…" value="'+escHtml(LOGS_FILTER.actor)+'" style="margin-bottom:10px;" aria-label="Search by player">'+
       (LOGS.length?LOGS.map(function(e,i){
         return '<div class="card logs-row" role="button" tabindex="0" data-i="'+i+'" style="padding:10px 12px;margin-bottom:6px;cursor:pointer;">'+
-          '<div style="display:flex;gap:8px;align-items:baseline;font-size:11px;">'+
+          '<div style="display:flex;gap:8px;align-items:baseline;font-size:12px;">'+
             '<span style="font-weight:800;color:var(--t);">'+escHtml(e.actor||'?')+'</span>'+
             '<span style="font-weight:800;color:'+(opCol[e.op]||'var(--t2)')+';">'+(opLbl[e.op]||escHtml(e.op))+'</span>'+
             '<span style="flex:1;text-align:right;color:var(--t3);">'+fmtStamp(e.at)+'</span>'+
@@ -5886,7 +6009,7 @@ async function renderAdminLogs(ac){
           '<div style="font-size:12px;color:var(--t2);margin-top:4px;line-height:1.5;">'+auditSummary(e)+'</div>'+
         '</div>';
       }).join('')+(LOGS_MORE?'<button class="btn btn-g" id="logsMore" style="width:100%;margin-top:4px;">Load more</button>':'')
-      :'<div class="empty"><div class="empty-icon">🔍</div><p>No changes match.</p></div>');
+      :'<div class="empty"><div class="empty-icon">'+icon('logs')+'</div><p>No changes match.</p></div>');
   } else {
     var groups={}, order=[];
     ERR_LOGS.forEach(function(x){
@@ -5895,18 +6018,18 @@ async function renderAdminLogs(ac){
       groups[k].rows.push(x);
       groups[k].players[x.player||'not logged in']=1;
     });
-    html+='<div style="font-size:11px;color:var(--t3);margin-bottom:10px;">Errors from players\' devices, last 30 days. Same message grouped.</div>'+
+    html+='<div style="font-size:12px;color:var(--t3);margin-bottom:10px;">Errors from players\' devices, last 30 days. Same message grouped.</div>'+
       (order.length?order.map(function(k,i){
         var g=groups[k], pl=Object.keys(g.players);
         return '<div class="card err-row" role="button" tabindex="0" data-i="'+i+'" style="padding:10px 12px;margin-bottom:6px;cursor:pointer;">'+
-          '<div style="display:flex;gap:8px;align-items:baseline;font-size:11px;">'+
-            '<span style="font-weight:800;color:var(--red);">×'+g.rows.length+'</span>'+
+          '<div style="display:flex;gap:8px;align-items:baseline;font-size:12px;">'+
+            '<span style="font-weight:800;color:var(--red-t);">×'+g.rows.length+'</span>'+
             '<span style="color:var(--t2);">'+escHtml(pl.length>2?pl.length+' players':pl.join(', '))+'</span>'+
             '<span style="flex:1;text-align:right;color:var(--t3);">'+fmtStamp(g.rows[0].at)+'</span>'+
           '</div>'+
           '<div style="font-size:12px;color:var(--t);margin-top:4px;line-height:1.5;word-break:break-word;">'+escHtml(k.length>160?k.slice(0,160)+'…':k)+'</div>'+
         '</div>';
-      }).join(''):'<div class="empty"><div class="empty-icon">✅</div><p>No errors recorded.</p></div>');
+      }).join(''):'<div class="empty"><div class="empty-icon">'+icon('check')+'</div><p>No errors recorded.</p></div>');
     var errGroups=order.map(function(k){ return groups[k]; });
   }
   ac.innerHTML=html;
@@ -5950,20 +6073,20 @@ function renderLogsGuideContent(rc){
     guideStep(2,'Filter by <strong>area</strong>, <strong>action</strong>, or type a player name and press Enter. Tap any row to see the full before and after values.')+
     guideStep(3,'<strong>Errors</strong> lists app errors that happened on players\' phones, grouped by message. Tap one to see who hit it, on which device, and the technical details.')+
     guideStep(4,'Entries named <strong>system</strong> come from automatic jobs or the database editor, not a player.')+
-    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 Changes are kept for 180 days, errors for 30 days. PINs and device keys are never logged. Only Super Admins can see this tab.</div>';
+    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Changes are kept for 180 days, errors for 30 days. PINs and device keys are never logged. Only Super Admins can see this tab.</div>';
 }
 
 
 // ── "HOW TO USE" GUIDE MODAL (generic, reused per module) ────────────
 var GUIDE_CONTENT = {
-  strongholds:{ title:'🏰 Strongholds & Forts — How to use', render: renderStrongholdsGuideContent },
-  library:  { title:'📚 Library — How to use',            render: renderLibraryGuideContent },
-  warteam:  { title:'⚔️ War Team Builder — How to use',   render: renderWarTeamGuideContent },
-  rallytimer:{ title:'⏱️ Rally Timer — How to use',       render: renderRallyTimerGuideContent },
-  beartrap:  { title:'🐻 Bear Trap — How to use',         render: renderBearTrapGuideContent },
-  svslog:    { title:'🏅 SvS Prep Records — How to use',  render: renderSvsLogGuideContent },
-  logs:      { title:'🔍 Logs — How to use', render: renderLogsGuideContent },
-  rules:     { title:'📜 State Rules — How to use', render: renderRulesGuideContent }
+  strongholds:{ title:'Strongholds & Forts — How to use', render: renderStrongholdsGuideContent },
+  library:  { title:'Library — How to use',            render: renderLibraryGuideContent },
+  warteam:  { title:'War Team Builder — How to use',   render: renderWarTeamGuideContent },
+  rallytimer:{ title:'Rally Timer — How to use',       render: renderRallyTimerGuideContent },
+  beartrap:  { title:'Bear Trap — How to use',         render: renderBearTrapGuideContent },
+  svslog:    { title:'SvS Prep Records — How to use',  render: renderSvsLogGuideContent },
+  logs:      { title:'Logs — How to use', render: renderLogsGuideContent },
+  rules:     { title:'State Rules — How to use', render: renderRulesGuideContent }
 };
 function openGuideModal(key){
   var g=GUIDE_CONTENT[key]; if(!g) return;
@@ -5972,7 +6095,7 @@ function openGuideModal(key){
   overlay.className='modal-overlay';
   overlay.innerHTML=
     '<div class="modal-panel">'+
-      '<button id="guideModalClose" class="modal-close" aria-label="Close">✕</button>'+
+      '<button id="guideModalClose" class="modal-close" aria-label="Close">'+icon('x')+'</button>'+
       '<div class="modal-title">'+g.title+'</div>'+
       '<div id="guideModalBody"></div>'+
     '</div>';
@@ -5985,8 +6108,8 @@ function closeGuideModal(){
   var o=document.getElementById('guideModalOverlay');
   if(o) o.remove();
 }
-function guideStep(n,text){ return '<div style="font-size:12px;color:#c8d9e9;line-height:1.8;margin-bottom:4px;"><strong style="color:#7fa6c9;">'+n+'.</strong> '+text+'</div>'; }
-function guideSection(title,color){ return '<div style="font-size:11px;font-weight:800;color:'+(color||'#7fa6c9')+';text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;">'+title+'</div>'; }
+function guideStep(n,text){ return '<div style="font-size:12px;color:#c8d9e9;line-height:1.8;margin-bottom:4px;"><strong style="color:#7fa6c9;">'+n+(n==='•'?'':'.')+'</strong> '+text+'</div>'; }
+function guideSection(title,color){ return '<div style="font-size:11.5px;font-weight:800;color:'+(color||'#7fa6c9')+';text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;">'+title+'</div>'; }
 function renderRulesGuideContent(rc){
   var html=
     guideSection('How it works')+
@@ -6004,21 +6127,21 @@ function renderLibraryGuideContent(rc){
     guideStep(1,'The Library is a knowledge archive for announcements, guides, and reference material — only players with the <strong>Library Admin</strong> role (or Super Admin) can open it.')+
     guideStep(2,'Use <strong>+ New Entry</strong> to add a page: pick an emoji icon, a title, an optional short description, and write the content in Markdown.')+
     guideStep(3,'Open any entry to <strong>Edit</strong>, <strong>Delete</strong>, or move it <strong>▲/▼</strong> to reorder the list.')+
-    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 Entries are shown to everyone who can open the Library, in the order you set here.</div>';
+    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Entries are shown to everyone who can open the Library, in the order you set here.</div>';
   rc.innerHTML=html;
 }
 function renderWarTeamGuideContent(rc){
   var html=
     guideSection('How it works')+
-    guideStep(1,'Each <strong>Team</strong> represents a rally: a leader, a single formation (either ⚔️ Attack <em>or</em> 🛡️ Defense, never both), and a squad of other members.')+
+    guideStep(1,'Each <strong>Team</strong> represents a rally: a leader, a single formation (either Attack <em>or</em> Defense, never both), and a squad of other members.')+
     guideStep(2,'A formation is 3 hero slots locked one-per-troop-class — slot 1 is always an <strong>Infantry</strong> hero, slot 2 <strong>Lancer</strong>, slot 3 <strong>Marksman</strong> — plus the troop-type percentages that must add up to 100%.')+
     guideStep(3,'Squad members each pick a single hero (any class — only this one slot matters for a squad member) and automatically follow the leader\'s troop-percentage ratio, so you only set it once per team.')+
-    guideStep(4,'The <strong>Teams</strong> tab is a read-only board everyone can view — use <strong>📋 Copy</strong> on any team to paste a short announcement into the game.')+
-    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
+    guideStep(4,'The <strong>Teams</strong> tab is a read-only board everyone can view — use <strong>Copy</strong> on any team to paste a short announcement into the game.')+
+    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
   if(isWarAdmin(SESSION.name)){
     html+=guideSection('As a War Team Admin, you can:','var(--green)');
     html+=guideStep('•','Create, edit, and delete teams in the <strong>Admin</strong> tab.');
-    html+=guideStep('•','Use <strong>⧉ Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
+    html+=guideStep('•','Use <strong>Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
     html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
   }
   rc.innerHTML=html;
@@ -6031,7 +6154,7 @@ function renderRallyTimerGuideContent(rc){
     guideStep(3,'Pick the rally duration: <strong>1:00</strong>, <strong>3:00</strong>, or <strong>5:00</strong>. This is the countdown the game shows after a rally is launched.')+
     guideStep(4,'The result panel updates instantly, sorted longest-march-first. Each line shows the <strong>remaining time</strong> the first opener should see on their rally when that leader launches, and how many seconds <strong>after</strong> the first opener they go.')+
     guideStep(5,'Hit <strong>Copy</strong> to paste the full order into alliance chat. <strong>Save</strong> (Rally Timer Admin) stores the current roster + duration as a shared preset that everyone with Rally Timer access can load, on any device.')+
-    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 The owner gives <strong>Rally Timer Access</strong> (use the calculator and load presets) or <strong>Rally Timer Admin</strong> (also save and delete the shared presets). Your own leader list is saved to your account.</div>';
+    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'The owner gives <strong>Rally Timer Access</strong> (use the calculator and load presets) or <strong>Rally Timer Admin</strong> (also save and delete the shared presets). Your own leader list is saved to your account.</div>';
 }
 function renderBearTrapGuideContent(rc){
   rc.innerHTML=
@@ -6043,7 +6166,7 @@ function renderBearTrapGuideContent(rc){
     guideStep(5,'In <strong>Setup</strong> set the time (UTC), the delay between waves, the number of waves (1 to 5), join max and the heroes line. Lowering the wave count sends the players of the removed waves to the Bench.')+
     guideStep(6,'<strong>Copy</strong> puts the announcement on the clipboard, ready for alliance chat. <strong>Copy BT1 + BT2</strong> copies both traps at once.')+
     guideStep(7,'<strong>Paste announcement</strong> fills a trap from an old announcement text. Players in that trap who are not in the text go to the Bench. Nobody is deleted.')+
-    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 Every alliance has its own Bear Trap. Members see their own alliance\'s waves, view only. A <strong>Bear Trap Admin</strong> edits only their own alliance; the Super Admin picks any alliance at the top.</div>';
+    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Every alliance has its own Bear Trap. Members see their own alliance\'s waves, view only. A <strong>Bear Trap Admin</strong> edits only their own alliance; the Super Admin picks any alliance at the top.</div>';
 }
 function renderSvsLogGuideContent(rc){
   var html=
@@ -6051,7 +6174,7 @@ function renderSvsLogGuideContent(rc){
     guideStep(1,'Each record is one <strong>SvS preparation</strong>: its date, the <strong>opponent state</strong>, whether we <strong>won or lost</strong> the prep, and the top <strong>alliances</strong> and <strong>players</strong> by total points.')+
     guideStep(2,'The newest record is at the top. Tap a record to see both ranked lists with the full points.')+
     guideStep(3,'Use <strong>Search</strong> to find every record a player or alliance appears in, and the year buttons to narrow the list.')+
-    guideStep(4,'A record can have up to <strong>5 screenshots</strong> (📷 on the list). Tap one to see it full screen; swipe or use the arrows to move between them, the back button closes it.');
+    guideStep(4,'A record can have up to <strong>5 screenshots</strong> ('+ico('camera')+'on the list). Tap one to see it full screen; swipe or use the arrows to move between them, the back button closes it.');
   if(isSvsLogAdmin(SESSION.name)){
     html+=guideSection('SvS Prep Records Admin','#a9b877')+
       guideStep(1,'<strong>+ New record</strong> opens the form. Add as many alliance and player rows as you need; empty rows are ignored.')+
@@ -6060,7 +6183,7 @@ function renderSvsLogGuideContent(rc){
       guideStep(4,'<strong>+ Add screenshots</strong> in the form adds up to 5 pictures. They are made smaller on your phone before upload and are only saved when you press <strong>Save</strong>; ✕ removes one.')+
       guideStep(5,'Open a record to <strong>Edit</strong> or <strong>Delete</strong> it. Deleting a record also deletes its screenshots. Every change is kept in Admin Panel › Logs.');
   }
-  html+='<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#a4bacd;">💡 Everyone sees this module on Home, but only players the owner gave <strong>SvS Prep Records Access</strong> (view) or <strong>Admin</strong> (edit) can open it.</div>';
+  html+='<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Everyone sees this module on Home, but only players the owner gave <strong>SvS Prep Records Access</strong> (view) or <strong>Admin</strong> (edit) can open it.</div>';
   rc.innerHTML=html;
 }
 
@@ -6075,8 +6198,8 @@ async function openStateRulesModal(){
   overlay.className='modal-overlay';
   overlay.innerHTML=
     '<div class="modal-panel lg">'+
-      '<button id="stateRulesModalClose" class="modal-close" aria-label="Close">✕</button>'+
-      '<div class="modal-title">📜 State Rules</div>'+
+      '<button id="stateRulesModalClose" class="modal-close" aria-label="Close">'+icon('x')+'</button>'+
+      '<div class="modal-title">State Rules</div>'+
       '<div id="stateRulesModalBody"></div>'+
     '</div>';
   document.body.appendChild(overlay);
@@ -6119,7 +6242,7 @@ function renderStateRulesModalBody(){
   }
 
   if(!AUTH_RULES_TOPICS.length){
-    el.innerHTML='<div class="rules-empty"><div class="rules-empty-icon">📜</div><div class="rules-empty-text">No rules topics yet.<br>Check back later.</div></div>';
+    el.innerHTML='<div class="rules-empty"><div class="rules-empty-icon">'+icon('rules')+'</div><div class="rules-empty-text">No rules topics yet.<br>Check back later.</div></div>';
     return;
   }
 
@@ -6266,7 +6389,7 @@ function renderRulesBoard(el){
   if(!RULES_TOPICS.length){
     el.innerHTML =
       '<div class="rules-empty">'+
-        '<div class="rules-empty-icon">📜</div>'+
+        '<div class="rules-empty-icon">'+icon('rules')+'</div>'+
         '<div class="rules-empty-text">No rules topics yet.<br>'+(isChief(SESSION.name)?'Add some from the Admin tab.':'Check back later.')+'</div>'+
       '</div>';
     return;
@@ -6306,8 +6429,8 @@ function renderRulesAdmin(el){
         (t.description?'<div class="rules-admin-card-desc">'+escHtml(t.description)+'</div>':'')+
       '</div>'+
       '<div class="rules-order-btns">'+
-        (i>0?'<button class="rules-order-btn" data-move-up="'+t.id+'">▲</button>':'<div style="width:24px;height:24px;"></div>')+
-        (i<RULES_TOPICS.length-1?'<button class="rules-order-btn" data-move-dn="'+t.id+'">▼</button>':'<div style="width:24px;height:24px;"></div>')+
+        (i>0?'<button class="rules-order-btn" data-move-up="'+t.id+'">'+icon('up')+'</button>':'<div style="width:24px;height:24px;"></div>')+
+        (i<RULES_TOPICS.length-1?'<button class="rules-order-btn" data-move-dn="'+t.id+'">'+icon('down')+'</button>':'<div style="width:24px;height:24px;"></div>')+
       '</div>'+
       '<div class="rules-admin-card-actions">'+
         '<button class="btn btn-g btn-sm" data-edit="'+t.id+'">Edit</button>'+
@@ -6345,7 +6468,7 @@ function renderRulesAdmin(el){
       '</div>'+
       (RULES_EDIT&&RULES_EDIT.id?'<div style="margin-top:10px;">'+
         '<div style="height:1px;background:var(--b);margin-bottom:10px;"></div>'+
-        '<div style="font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Markdown Preview</div>'+
+        '<div style="font-size:11.5px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Markdown Preview</div>'+
         '<div class="rules-md" id="rulesMdPreview" style="font-size:12px;">'+simpleMarkdown(RULES_EDIT.content||'')+'</div>'+
       '</div>':'')+
     '</div>';
@@ -7265,7 +7388,7 @@ function renderLibraryApp(app){
   if(!isLibraryAdmin(SESSION.name)){
     app.innerHTML =
       buildModuleHeader('library','📚','Library','Announcements & knowledge archive')+
-      '<div class="content"><div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div></div>';
+      '<div class="content"><div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div></div>';
     document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
     return;
   }
@@ -7301,8 +7424,8 @@ function renderLibraryDetail(el){
         (t.content ? simpleMarkdown(t.content) : '<p style="color:var(--t2);font-style:italic;">No content yet.</p>')+
       '</div>'+
       '<div style="display:flex;gap:8px;margin-top:16px;">'+
-        (idx>0?'<button class="btn btn-g btn-sm" id="libraryMoveUpBtn" style="width:auto;padding:13px 16px;">▲</button>':'')+
-        (idx<LIBRARY_ENTRIES.length-1?'<button class="btn btn-g btn-sm" id="libraryMoveDnBtn" style="width:auto;padding:13px 16px;">▼</button>':'')+
+        (idx>0?'<button class="btn btn-g btn-sm" id="libraryMoveUpBtn" style="width:auto;padding:13px 16px;">'+icon('up')+'</button>':'')+
+        (idx<LIBRARY_ENTRIES.length-1?'<button class="btn btn-g btn-sm" id="libraryMoveDnBtn" style="width:auto;padding:13px 16px;">'+icon('down')+'</button>':'')+
         '<button class="btn btn-g btn-sm" id="libraryEditBtn" style="flex:1;">Edit</button>'+
         '<button class="btn btn-d btn-sm" id="libraryDelBtn" style="flex:1;">Delete</button>'+
       '</div>'+
@@ -7345,7 +7468,7 @@ function renderLibraryGrid(el){
   if(!LIBRARY_ENTRIES.length){
     el.innerHTML = newBtnHtml +
       '<div class="rules-empty">'+
-        '<div class="rules-empty-icon">📚</div>'+
+        '<div class="rules-empty-icon">'+icon('library')+'</div>'+
         '<div class="rules-empty-text">No entries yet.<br>Add one with the button above.</div>'+
       '</div>';
   } else {
@@ -7398,7 +7521,7 @@ function renderLibraryForm(el){
       '</div>'+
       (e.id?'<div style="margin-top:10px;">'+
         '<div style="height:1px;background:var(--b);margin-bottom:10px;"></div>'+
-        '<div style="font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Markdown Preview</div>'+
+        '<div style="font-size:11.5px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Markdown Preview</div>'+
         '<div class="rules-md" id="libraryMdPreview" style="font-size:12px;">'+simpleMarkdown(e.content||'')+'</div>'+
       '</div>':'')+
     '</div>';
@@ -7447,7 +7570,7 @@ function renderCrazyJoeApp(app){
   if(!isSuper && !myAlliance){
     app.innerHTML=
       buildModuleHeader('crazyjoe','🤪','Crazy Joe','Team Assignments')+
-      '<div class="empty"><div class="empty-icon">⚠️</div><p>Please set your Alliance in your profile before accessing this module.</p></div>';
+      '<div class="empty"><div class="empty-icon">'+icon('warn')+'</div><p>Please set your Alliance in your profile before accessing this module.</p></div>';
     document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
     return;
   }
@@ -7519,12 +7642,12 @@ function renderCjBoard(el, viewAlliance, isSuper, isCjAdm, myAlliance){
 
   if(!teams.length && !isSuper){
     el.innerHTML = superAlliancePicker +
-      '<div class="empty"><div class="empty-icon">👥</div><p>No teams set up yet.<br>Your alliance admin will configure the teams.</p></div>';
+      '<div class="empty"><div class="empty-icon">'+icon('players')+'</div><p>No teams set up yet.<br>Your alliance admin will configure the teams.</p></div>';
     return;
   }
   if(!teams.length && isSuper){
     el.innerHTML = superAlliancePicker +
-      '<div class="empty"><div class="empty-icon">👥</div><p>No teams found'+(allianceFilter?' for '+allianceFilter:'')+'.</p></div>';
+      '<div class="empty"><div class="empty-icon">'+icon('players')+'</div><p>No teams found'+(allianceFilter?' for '+allianceFilter:'')+'.</p></div>';
     var alSel=el.querySelector('#cjAllianceSel');
     if(alSel) alSel.addEventListener('change',function(){ CJ_VIEW_ALLIANCE=this.value==='__all__'?null:this.value; render(); });
     return;
@@ -7619,21 +7742,21 @@ function renderCjAdmin(el, isSuper, myAlliance){
   });
 
   var teamListHtml = myTeams.length===0
-    ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">👥</div><p>No teams yet. Create your first team below.</p></div>'
+    ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">'+icon('players')+'</div><p>No teams yet. Create your first team below.</p></div>'
     : myTeams.map(function(team){
         var members = CJ_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
         return '<div class="card" style="margin-bottom:10px;">'+
           '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">'+
             '<div>'+
               '<div style="font-size:13px;font-weight:800;">'+escHtml(team.team_name)+'</div>'+
-              (isSuper?'<div style="font-size:10px;color:var(--t3);">'+team.alliance+'</div>':'')+
+              (isSuper?'<div style="font-size:12px;color:var(--t3);">'+team.alliance+'</div>':'')+
             '</div>'+
             '<div style="display:flex;gap:6px;">'+
-              '<button class="btn btn-g btn-sm cjEditTeamBtn" data-id="'+team.id+'" style="font-size:11px;">✏️ Edit</button>'+
-              '<button class="btn btn-d btn-sm cjDelTeamBtn" data-id="'+team.id+'" style="font-size:11px;">🗑</button>'+
+              '<button class="btn btn-g btn-sm cjEditTeamBtn" data-id="'+team.id+'">'+ico('edit')+'Edit</button>'+
+              '<button class="btn btn-d btn-sm cjDelTeamBtn" data-id="'+team.id+'">'+icon('trash')+'</button>'+
             '</div>'+
           '</div>'+
-          '<div style="font-size:11px;color:var(--t3);">'+members.length+'/6 members — '+
+          '<div style="font-size:12px;color:var(--t3);">'+members.length+'/6 members — '+
             (members.length?members.map(function(m){ return m.player_name; }).join(', '):'Empty')+
           '</div>'+
         '</div>';
@@ -7650,28 +7773,28 @@ function renderCjAdmin(el, isSuper, myAlliance){
   var memberRows = '';
   for(var i=1;i<=6;i++){
     // DB player options for this alliance
-    var pOpts = '<option value="">— Select from roster —</option>'+
+    var pOpts = '<option value="">Roster</option>'+
       alliancePlayers.map(function(p){ return '<option value="'+escHtml(p.name)+'">'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>'; }).join('');
     memberRows +=
       '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;" id="cjMemberRow_'+i+'">'+
-        '<span style="font-size:11px;font-weight:800;color:var(--t3);width:14px;flex-shrink:0;">'+i+'.</span>'+
+        '<span style="font-size:12px;font-weight:800;color:var(--t3);width:14px;flex-shrink:0;">'+i+'.</span>'+
         '<select class="sel" id="cjMemberSel_'+i+'" style="flex:1;font-size:12px;">'+pOpts+'</select>'+
         '<input class="inp" id="cjMemberMan_'+i+'" placeholder="or type name" style="flex:1;font-size:12px;" autocomplete="off">'+
       '</div>';
   }
 
   el.innerHTML=
-    '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(200,217,233,.45);margin-bottom:10px;">Current Teams</div>'+
+    '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:10px;">Current Teams</div>'+
     teamListHtml+
     '<div style="height:1px;background:rgba(255,255,255,.07);margin:16px 0;"></div>'+
-    '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(200,217,233,.45);margin-bottom:10px;" id="cjFormTitle">➕ Add New Team</div>'+
+    '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:10px;" id="cjFormTitle">Add New Team</div>'+
     '<div id="cjFormCard" class="card" style="margin-bottom:12px;">'+
       superAlSelect+
       '<div class="field"><label class="lbl">Team Name</label>'+
         '<input class="inp" id="cjTeamName" placeholder="e.g. Team Alpha" autocomplete="off">'+
       '</div>'+
       '<div class="field">'+
-        '<label class="lbl">Members <span style="font-size:10px;color:var(--t3);font-weight:500;">(select from roster or type manually)</span></label>'+
+        '<label class="lbl">Members <span style="font-size:12px;color:var(--t3);font-weight:500;">(select from roster or type manually)</span></label>'+
         memberRows+
       '</div>'+
       '<div style="display:flex;gap:8px;">'+
@@ -7688,7 +7811,7 @@ function renderCjAdmin(el, isSuper, myAlliance){
       var team=CJ_TEAMS.find(function(t){ return t.id===tid; });
       if(!team) return;
       CJ_EDIT_TEAM=team;
-      document.getElementById('cjFormTitle').textContent='✏️ Edit Team';
+      document.getElementById('cjFormTitle').textContent='Edit Team';
       document.getElementById('cjTeamName').value=team.team_name;
       if(isSuper&&document.getElementById('cjFormAlliance')) document.getElementById('cjFormAlliance').value=team.alliance||'';
       document.getElementById('cjCancelEdit').style.display='';
@@ -7726,7 +7849,7 @@ function renderCjAdmin(el, isSuper, myAlliance){
 
   document.getElementById('cjCancelEdit').addEventListener('click',function(){
     CJ_EDIT_TEAM=null;
-    document.getElementById('cjFormTitle').textContent='➕ Add New Team';
+    document.getElementById('cjFormTitle').textContent='Add New Team';
     document.getElementById('cjTeamName').value='';
     for(var i=1;i<=6;i++){
       var s=document.getElementById('cjMemberSel_'+i); if(s) s.value='';
@@ -7734,7 +7857,7 @@ function renderCjAdmin(el, isSuper, myAlliance){
     }
     if(isSuper&&document.getElementById('cjFormAlliance')) document.getElementById('cjFormAlliance').value='';
     document.getElementById('cjCancelEdit').style.display='none';
-    document.getElementById('cjFormTitle').textContent='➕ Add New Team';
+    document.getElementById('cjFormTitle').textContent='Add New Team';
   });
 
   // When a roster select changes, clear the manual input and vice versa
@@ -7996,7 +8119,7 @@ function rtUpdateResult(){
 // Modules everyone sees on Home but only people the owner assigned may open (step03).
 function renderNoAccess(app,mod,emoji,title,roleLabel){
   app.innerHTML=buildModuleHeader(mod,emoji,title,'Assigned members only')+
-    '<div class="content"><div class="empty"><div class="empty-icon">🔒</div>'+
+    '<div class="content"><div class="empty"><div class="empty-icon">'+icon('lock')+'</div>'+
       '<p style="font-size:16px;font-weight:800;color:var(--t);margin-bottom:6px;">You are not authorized</p>'+
       '<p>'+escHtml(title)+' is open only to members the state admin assigned ('+escHtml(roleLabel)+'). Ask an admin if you need it.</p>'+
     '</div></div>';
@@ -8044,14 +8167,14 @@ function renderRallyTimerContent(){
     '<div class="field">'+
       '<label class="lbl">Opening order</label>'+
       '<pre id="rtResult" class="card" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.7;color:var(--t);white-space:pre-wrap;word-break:break-word;margin:0;"></pre>'+
-      '<button class="btn btn-p" id="rtCopy" style="margin-top:8px;">📋 Copy</button>'+
+      '<button class="btn btn-p" id="rtCopy" style="margin-top:8px;">'+ico('copy')+'Copy</button>'+
     '</div>'+
     '<div class="field" style="margin-bottom:0;">'+
       '<label class="lbl">Presets</label>'+
       '<div style="display:flex;gap:8px;align-items:center;">'+
         '<select class="sel" id="rtPresetSel" style="flex:1;">'+presetOpts+'</select>'+
         (isRallyAdmin(SESSION.name)?'<button class="btn btn-g btn-sm" id="rtPresetSave">Save</button>'+
-        '<button class="btn btn-d btn-sm" id="rtPresetDel">🗑</button>':'')+
+        '<button class="btn btn-d btn-sm" id="rtPresetDel">'+icon('trash')+'</button>':'')+
       '</div>'+
     '</div>'+
     '</div></div>';
@@ -8109,10 +8232,10 @@ function renderRtRows(focusLast){
   wrap.innerHTML=RT_LEADERS.map(function(l,i){
     var off=l.active===false;
     return '<div class="rt-row" data-i="'+i+'" style="display:flex;gap:8px;margin-bottom:8px;align-items:center;'+(off?'opacity:.45;':'')+'">'+
-      '<input type="checkbox" class="rt-active" data-i="'+i+'"'+(off?'':' checked')+' title="Include in the opening order" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--ac);cursor:pointer;">'+
+      '<input type="checkbox" class="rt-active" data-i="'+i+'"'+(off?'':' checked')+' title="Include in the opening order" aria-label="Include in the opening order">'+
       '<input class="inp rt-name" data-i="'+i+'" placeholder="Name" value="'+escHtml(l.name)+'" style="flex:1;">'+
       '<input class="inp rt-march" data-i="'+i+'" placeholder="72 or 1:12" value="'+escHtml(l.march)+'" inputmode="numeric" style="width:96px;">'+
-      '<button class="btn btn-d rt-del" data-i="'+i+'" style="width:44px;padding:0;flex-shrink:0;">×</button>'+
+      '<button class="btn btn-d btn-sm rt-del" data-i="'+i+'" aria-label="Remove leader" style="flex-shrink:0;padding:0;">'+icon('x')+'</button>'+
     '</div>';
   }).join('');
   wrap.querySelectorAll('.rt-active').forEach(function(cb){
@@ -8282,7 +8405,7 @@ function renderBearTrapApp(app){
   var al=btAlly(), sup=isSuperAdmin(SESSION.name);
   if(!al&&!sup){
     app.innerHTML=buildModuleHeader('beartrap','🐻','Bear Trap','Hunt waves · BT1 & BT2')+
-      '<div class="empty"><div class="empty-icon">⚠️</div><p>Please set your Alliance in your profile to see your alliance\'s Bear Trap.</p></div>';
+      '<div class="empty"><div class="empty-icon">'+icon('warn')+'</div><p>Please set your Alliance in your profile to see your alliance\'s Bear Trap.</p></div>';
     document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
     return;
   }
@@ -8319,7 +8442,7 @@ function btWaveHtml(title,w,list,emptyText,edit){
         '<span class="bt-chip ro'+mine+'">'+escHtml(p.name)+'</span>';
     }).join(''):'<span class="bt-empty">'+emptyText+'</span>')+'</div>'+
     (edit===false?'':'<div class="bt-add">'+
-      '<input class="inp bt-add-inp" data-w="'+w+'" placeholder="Add names, split with - or ," autocomplete="off" enterkeyhint="done">'+
+      '<input class="inp bt-add-inp" data-w="'+w+'" placeholder="Names, split with - or ," autocomplete="off" enterkeyhint="done">'+
       '<button class="btn btn-g btn-sm bt-add-btn" data-w="'+w+'">Add</button>'+
     '</div>')+
   '</div>';
@@ -8327,11 +8450,11 @@ function btWaveHtml(title,w,list,emptyText,edit){
 
 function renderBearTrapContent(){
   var el=document.getElementById('btContent'); if(!el) return;
-  if(BT_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><p>Could not load Bear Trap.<br>'+escHtml(BT_ERR)+'</p></div>'; return; }
+  if(BT_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">'+icon('warn')+'</div><p>Could not load Bear Trap.<br>'+escHtml(BT_ERR)+'</p></div>'; return; }
   if(!BT_CONFIG[1]||!BT_CONFIG[2]){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; return; }
   var bt=BT_TAB, c=BT_CONFIG[bt], bench=btBench(), edit=btCanEdit();
   var waves='';
-  for(var w=1;w<=c.waves;w++) waves+=btWaveHtml('📌 Wave '+w,w,btWavePlayers(bt,w),'No players yet',edit);
+  for(var w=1;w<=c.waves;w++) waves+=btWaveHtml('Wave '+w,w,btWavePlayers(bt,w),'No players yet',edit);
   var tabs=[1,2].map(function(b){
     var on=b===bt, n=BT_PLAYERS.filter(function(p){ return p.bt===b; }).length;
     return '<button class="tog bt-tab'+(on?' on':'')+'" data-bt="'+b+'" style="flex:1;border-color:'+(on?'rgba(127,176,201,.6)':'var(--b2)')+';background:'+(on?'rgba(127,176,201,.12)':'transparent')+';color:var(--t);">'+
@@ -8350,13 +8473,13 @@ function renderBearTrapContent(){
     '<div style="display:flex;gap:8px;margin-bottom:14px;">'+tabs+'</div>'+
     '<div class="bt-cols"><div>'+
       waves+
-      (edit?btWaveHtml('🪑 Bench',0,bench,'Nobody on the Bench. New players can wait here until you place them.',true):'')+
+      (edit?btWaveHtml('Bench',0,bench,'Nobody on the Bench. New players can wait here until you place them.',true):'')+
     '</div><div>'+
       '<div class="field">'+
         '<label class="lbl">BT'+bt+' announcement</label>'+
         '<pre id="btResult" class="card" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6;color:var(--t);white-space:pre-wrap;word-break:break-word;margin:0;"></pre>'+
         '<div style="display:flex;gap:8px;margin-top:8px;">'+
-          '<button class="btn btn-p" id="btCopy" style="flex:1;">📋 Copy BT'+bt+'</button>'+
+          '<button class="btn btn-p" id="btCopy" style="flex:1;">'+ico('copy')+'Copy BT'+bt+'</button>'+
           '<button class="btn btn-g" id="btCopyAll" style="flex:1;">Copy BT1 + BT2</button>'+
         '</div>'+
       '</div>'+
@@ -8459,7 +8582,7 @@ function btOpenPlayerSheet(p){
     bodyHtml:
       '<div style="font-size:12px;color:var(--t2);">Now in '+btWhere(p)+'. Move to:</div>'+
       rows+
-      (p.bt!=null?'<button class="btn btn-g bt-mv" data-bt="0" data-w="0" style="margin-top:12px;">🪑 Move to Bench</button>':'')+
+      (p.bt!=null?'<button class="btn btn-g bt-mv" data-bt="0" data-w="0" style="margin-top:12px;">Move to Bench</button>':'')+
       '<label class="lbl" for="btRenameInp" style="margin-top:16px;">Fix spelling</label>'+
       '<div style="display:flex;gap:8px;">'+
         '<input class="inp" id="btRenameInp" value="'+escHtml(p.name)+'" maxlength="40" autocomplete="off">'+
@@ -8665,7 +8788,7 @@ function sprShotTile(s,i,opts){
       (src?'<img src="'+escHtml(src)+'" alt="" decoding="async">':'<span class="spr-shot-wait">Loading…</span>')+
       (s.preview?'<span class="spr-shot-new">NEW</span>':'')+
     '</button>'+
-    (opts.removable?'<button type="button" class="spr-shot-rm" data-i="'+i+'" aria-label="Remove screenshot '+(i+1)+'">✕</button>':'')+
+    (opts.removable?'<button type="button" class="spr-shot-rm" data-i="'+i+'" aria-label="Remove screenshot '+(i+1)+'">'+icon('x')+'</button>':'')+
   '</div>';
 }
 // Full screen viewer. Phone back closes it: opening adds a history entry,
@@ -8676,7 +8799,7 @@ function sprOpenViewer(srcs,start){
   var prevFocus=document.activeElement, prevOverflow=document.body.style.overflow;
   var ov=document.createElement('div');
   ov.className='spr-viewer'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Screenshot');
-  ov.innerHTML='<div class="spr-viewer-bar"><span class="spr-viewer-n"></span><button type="button" class="spr-viewer-x" aria-label="Close">✕</button></div>'+
+  ov.innerHTML='<div class="spr-viewer-bar"><span class="spr-viewer-n"></span><button type="button" class="spr-viewer-x" aria-label="Close">'+icon('x')+'</button></div>'+
     '<div class="spr-viewer-stage"><img alt="">'+
     (srcs.length>1?'<button type="button" class="spr-viewer-nav prev" aria-label="Previous">‹</button><button type="button" class="spr-viewer-nav next" aria-label="Next">›</button>':'')+
     '</div>';
@@ -8744,7 +8867,7 @@ function renderSvsLogApp(app){
   });
   document.getElementById('guideBtn').addEventListener('click',function(){ openGuideModal('svslog'); });
   var el=document.getElementById('sprContent');
-  if(SPR_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><p>Could not load SvS Prep Records.<br>'+escHtml(SPR_ERR)+'</p></div>'; }
+  if(SPR_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">'+icon('warn')+'</div><p>Could not load SvS Prep Records.<br>'+escHtml(SPR_ERR)+'</p></div>'; }
   else if(!SPR_LOADED){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; }
   else if(rec) renderSprDetail(el,rec);
   else renderSprList(el);
@@ -8769,7 +8892,7 @@ function renderSprList(el){
         return '<button class="nav-btn spr-year'+(SPR_YEAR===y?' on':'')+'" data-y="'+y+'">'+(y==='all'?'All':y)+'</button>';
       }).join('')+'</div>':''):'');
   if(!SPR_RECORDS.length){
-    html+='<div class="empty"><div class="empty-icon">🏅</div><p>No records yet.'+(isSup?'<br>Add the first SvS prep with <strong>+ New record</strong>.':'')+'</p></div>';
+    html+='<div class="empty"><div class="empty-icon">'+icon('svslog')+'</div><p>No records yet.'+(isSup?'<br>Add the first SvS prep with <strong>+ New record</strong>.':'')+'</p></div>';
   } else if(!recs.length){
     html+='<div class="empty"><p>Nothing matches.</p></div>';
   } else {
@@ -8783,7 +8906,7 @@ function renderSprList(el){
           '<span class="row-text">'+
             '<span class="spr-row-hd"><span class="row-title">'+fmtDay(r.prep_date)+'</span>'+sprResultChip(r.result)+'</span>'+
             '<span class="row-sub">'+(sprVs(r)?escHtml(sprVs(r))+' · ':'')+(r.alliances||[]).length+' alliances · '+(r.players||[]).length+' players'+
-              (sprShots(r).length?' · <span aria-label="'+sprShots(r).length+' screenshots">📷 '+sprShots(r).length+'</span>':'')+'</span>'+
+              (sprShots(r).length?' · <span aria-label="'+sprShots(r).length+' screenshots">'+ico('camera')+''+sprShots(r).length+'</span>':'')+'</span>'+
             (top.length?'<span class="spr-prev">'+top.join('<span class="spr-dot">·</span>')+'</span>':'')+
           '</span>'+
           '<span class="row-chev">'+icon('chevR')+'</span>'+
@@ -8924,7 +9047,7 @@ function openSprForm(rec){
         '<div class="spr-shots" id="sprShotRows" style="margin-bottom:8px;"></div>'+
         '<input type="file" id="sprShotFile" accept="image/*" multiple hidden>'+
         '<button type="button" class="btn btn-g btn-sm" id="sprShotAdd">+ Add screenshots</button>'+
-        '<div style="font-size:11px;color:var(--t3);margin-top:12px;">Points: 12,540,300 or 12.5M or 850K. Empty rows are skipped, both lists are sorted by points on save. Up to '+SPR_SHOT_MAX+' screenshots, uploaded when you save.</div>';
+        '<div style="font-size:12px;color:var(--t3);margin-top:12px;">Points: 12,540,300 or 12.5M or 850K. Empty rows are skipped, both lists are sorted by points on save. Up to '+SPR_SHOT_MAX+' screenshots, uploaded when you save.</div>';
 
       function drawShots(){
         var w=b.querySelector('#sprShotRows');
@@ -8983,7 +9106,7 @@ function openSprForm(rec){
             '<span class="spr-fpos">'+(i+1)+'</span>'+
             '<input class="inp spr-al-name" data-i="'+i+'" list="sprAlList" placeholder="Alliance" maxlength="20" autocomplete="off" value="'+escHtml(x.name)+'" aria-label="Alliance '+(i+1)+'">'+
             '<input class="inp spr-al-score" data-i="'+i+'" inputmode="decimal" placeholder="Points" maxlength="20" autocomplete="off" value="'+escHtml(x.score)+'" aria-label="Alliance '+(i+1)+' points">'+
-            '<button type="button" class="icon-btn danger spr-al-rm" data-i="'+i+'" aria-label="Remove row">✕</button>'+
+            '<button type="button" class="icon-btn danger spr-al-rm" data-i="'+i+'" aria-label="Remove row">'+icon('x')+'</button>'+
           '</div>';
         }).join('');
         w.querySelectorAll('.spr-al-name').forEach(function(inp){ inp.addEventListener('input',function(){ al[+inp.dataset.i].name=inp.value; }); });
@@ -8999,7 +9122,7 @@ function openSprForm(rec){
             '<input class="inp spr-pl-name" data-i="'+i+'" list="sprPlList" placeholder="Player" maxlength="40" autocomplete="off" value="'+escHtml(x.name)+'" aria-label="Player '+(i+1)+'">'+
             '<input class="inp spr-pl-al" data-i="'+i+'" list="sprAlList" placeholder="Alliance" maxlength="20" autocomplete="off" value="'+escHtml(x.alliance)+'" aria-label="Player '+(i+1)+' alliance">'+
             '<input class="inp spr-pl-score" data-i="'+i+'" inputmode="decimal" placeholder="Points" maxlength="20" autocomplete="off" value="'+escHtml(x.score)+'" aria-label="Player '+(i+1)+' points">'+
-            '<button type="button" class="icon-btn danger spr-pl-rm" data-i="'+i+'" aria-label="Remove row">✕</button>'+
+            '<button type="button" class="icon-btn danger spr-pl-rm" data-i="'+i+'" aria-label="Remove row">'+icon('x')+'</button>'+
           '</div>';
         }).join('');
         w.querySelectorAll('.spr-pl-name').forEach(function(inp){
@@ -9113,7 +9236,7 @@ function warHeroName(id){
 // Options for one class-locked hero slot (see renderFormationFields).
 function warHeroOptsForClass(cls, selId){
   var inClass=WAR_HEROES.filter(function(h){ return h.class===cls; });
-  return '<option value="">— '+cls+' Hero —</option>'+inClass.map(function(h){
+  return '<option value="">'+cls+' hero</option>'+inClass.map(function(h){
     return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+'>'+escHtml(h.name)+'</option>';
   }).join('');
 }
@@ -9129,9 +9252,9 @@ function warHeroOptsAll(selId){
 
 function warTypeBadgeHtml(team){
   var isAtk=team.formation_type==='Attack';
-  return '<span style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;flex-shrink:0;background:'+
-    (isAtk?'rgba(181,85,74,.18)':'rgba(163,179,194,.18)')+';color:'+(isAtk?'var(--red)':'var(--steel)')+';">'+
-    (isAtk?'⚔️ ATTACK':'🛡️ DEFENSE')+'</span>';
+  return '<span style="font-size:12px;font-weight:800;padding:3px 9px;border-radius:20px;flex-shrink:0;background:'+
+    (isAtk?'rgba(181,85,74,.18)':'rgba(163,179,194,.18)')+';color:'+(isAtk?'var(--red-t)':'var(--steel)')+';">'+
+    ico(isAtk?'warteam':'shield')+(isAtk?'Attack':'Defense')+'</span>';
 }
 
 // Concise in-game announcement text — team formation ratio is stated once
@@ -9158,7 +9281,7 @@ function copyWarTeam(teamId){
 
 function renderWarBoard(el, isAdm){
   if(!WAR_TEAMS.length){
-    el.innerHTML='<div class="empty"><div class="empty-icon">⚔️</div><p>No war teams set up yet.</p></div>';
+    el.innerHTML='<div class="empty"><div class="empty-icon">'+icon('warteam')+'</div><p>No war teams set up yet.</p></div>';
     return;
   }
 
@@ -9216,17 +9339,17 @@ function renderWarBoard(el, isAdm){
 // troop-type percent inputs + a live sum readout.
 function renderFormationFields(prefix, values){
   var slotClasses=['Infantry','Lancer','Marksman'];
-  return '<div style="display:flex;gap:6px;margin-bottom:6px;">'+
+  return '<div class="form-h">'+
       slotClasses.map(function(cls,i){
         var n=i+1;
-        return '<select class="sel" id="'+prefix+'Hero'+n+'" style="flex:1;font-size:12px;">'+warHeroOptsForClass(cls, values['hero'+n]||'')+'</select>';
+        return '<select class="sel" id="'+prefix+'Hero'+n+'" style="font-size:13px;">'+warHeroOptsForClass(cls, values['hero'+n]||'')+'</select>';
       }).join('')+
     '</div>'+
     '<div style="display:flex;gap:6px;align-items:center;">'+
       '<input class="inp" type="number" min="0" max="100" id="'+prefix+'Inf" placeholder="Inf %" value="'+(values.infantry_pct!=null?values.infantry_pct:'')+'" style="flex:1;">'+
       '<input class="inp" type="number" min="0" max="100" id="'+prefix+'Lan" placeholder="Lan %" value="'+(values.lancer_pct!=null?values.lancer_pct:'')+'" style="flex:1;">'+
       '<input class="inp" type="number" min="0" max="100" id="'+prefix+'Mar" placeholder="Mar %" value="'+(values.marksman_pct!=null?values.marksman_pct:'')+'" style="flex:1;">'+
-      '<span id="'+prefix+'SumLbl" style="font-size:11px;font-weight:700;width:44px;text-align:right;flex-shrink:0;"></span>'+
+      '<span id="'+prefix+'SumLbl" style="font-size:12px;font-weight:700;width:44px;text-align:right;flex-shrink:0;"></span>'+
     '</div>';
 }
 
@@ -9310,8 +9433,8 @@ function updateFormationTypeStyle(){
   var lbl=document.getElementById('warFormationLabel');
   if(!sel||!lbl) return;
   var isAtk=sel.value==='Attack';
-  lbl.style.color=isAtk?'var(--red)':'var(--steel)';
-  lbl.textContent=(isAtk?'⚔️ Attack':'🛡️ Defense')+' Formation';
+  lbl.style.color=isAtk?'var(--red-t)':'var(--steel)';
+  lbl.textContent=(isAtk?'Attack':'Defense')+' Formation';
 }
 
 // Renders the dynamic (add/remove) squad-member rows from WAR_EDIT_MEMBERS
@@ -9336,17 +9459,17 @@ function renderWarMemberRows(){
   wrap.innerHTML = WAR_EDIT_MEMBERS.map(function(m,idx){
     var prefix='warMem_'+idx;
     var isManual = m.player_name && !ALL_PLAYERS.some(function(p){ return p.name===m.player_name; });
-    var pOpts='<option value="">— Select from roster —</option>'+
+    var pOpts='<option value="">Pick from roster</option>'+
       ALL_PLAYERS.map(function(p){
         return '<option value="'+escHtml(p.name)+'"'+(!isManual&&p.name===m.player_name?' selected':'')+'>'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>';
       }).join('');
     var c=WAR_MEMBER_ROW_COLORS[idx%WAR_MEMBER_ROW_COLORS.length];
     return '<div class="card" style="margin-bottom:8px;padding:10px;border-left:3px solid '+c.hex+';" data-mem-idx="'+idx+'">'+
-      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">'+
-        '<span style="font-size:11px;font-weight:800;color:'+c.hex+';background:rgba('+c.rgb+',.18);width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;">'+(idx+1)+'</span>'+
+      '<div class="mem-r">'+
+        '<span style="font-size:12px;font-weight:800;color:'+c.hex+';background:rgba('+c.rgb+',.18);width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;">'+(idx+1)+'</span>'+
         '<select class="sel" id="'+prefix+'Sel" style="flex:1;font-size:12px;">'+pOpts+'</select>'+
         '<input class="inp" id="'+prefix+'Man" placeholder="or type name" value="'+(isManual?escHtml(m.player_name):'')+'" style="flex:1;font-size:12px;" autocomplete="off">'+
-        '<button class="btn btn-d btn-sm warRemoveMember" data-idx="'+idx+'" style="flex-shrink:0;">✕</button>'+
+        '<button class="btn btn-d btn-sm warRemoveMember" data-idx="'+idx+'" style="flex-shrink:0;">'+icon('x')+'</button>'+
       '</div>'+
       renderMemberHeroFields(prefix, m)+
     '</div>';
@@ -9370,7 +9493,7 @@ function renderWarMemberRows(){
 
 function loadWarTeamIntoForm(team){
   WAR_EDIT_TEAM=team;
-  document.getElementById('warFormTitle').textContent='✏️ Edit Team';
+  document.getElementById('warFormTitle').textContent='Edit Team';
   document.getElementById('warTeamName').value=team.team_name;
   document.getElementById('warFormAlliance').value=team.alliance||'';
   document.getElementById('warLeaderSel').value=team.leader_name||'';
@@ -9403,7 +9526,7 @@ function duplicateWarTeam(teamId){
   });
   render(); // rebuild the module DOM with a fresh (empty) admin form
 
-  document.getElementById('warFormTitle').textContent='➕ Add New Team';
+  document.getElementById('warFormTitle').textContent='Add New Team';
   document.getElementById('warTeamName').value=team.team_name+' (Copy)';
   document.getElementById('warFormAlliance').value=team.alliance||'';
   document.getElementById('warLeaderSel').value=team.leader_name||'';
@@ -9417,35 +9540,35 @@ function duplicateWarTeam(teamId){
 
 function renderWarAdmin(el, isAdm){
   var teamListHtml = WAR_TEAMS.length===0
-    ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">⚔️</div><p>No teams yet. Create your first team below.</p></div>'
+    ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">'+icon('warteam')+'</div><p>No teams yet. Create your first team below.</p></div>'
     : WAR_TEAMS.map(function(team){
         var members=WAR_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
         return '<div class="card" style="margin-bottom:10px;">'+
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">'+
-            '<div style="min-width:0;">'+
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 8px;margin-bottom:6px;">'+
+            '<div style="flex:1 1 200px;min-width:0;">'+
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">'+
                 '<div style="font-size:13px;font-weight:800;">'+escHtml(team.team_name)+'</div>'+warTypeBadgeHtml(team)+
               '</div>'+
-              '<div style="font-size:10px;color:var(--t3);">'+escHtml(team.alliance)+' · Leader: '+escHtml(team.leader_name)+'</div>'+
+              '<div style="font-size:12px;color:var(--t3);">'+escHtml(team.alliance)+' · Leader: '+escHtml(team.leader_name)+'</div>'+
             '</div>'+
             '<div style="display:flex;gap:6px;flex-shrink:0;">'+
-              '<button class="btn btn-g btn-sm warCopyTeam" data-id="'+team.id+'" style="font-size:11px;">📋</button>'+
-              '<button class="btn btn-g btn-sm warEditTeamBtn" data-id="'+team.id+'" style="font-size:11px;">✏️</button>'+
-              '<button class="btn btn-g btn-sm warDupTeamBtn" data-id="'+team.id+'" style="font-size:11px;">⧉</button>'+
-              '<button class="btn btn-d btn-sm warDelTeamBtn" data-id="'+team.id+'" style="font-size:11px;">🗑</button>'+
+              '<button class="btn btn-g btn-sm warCopyTeam" data-id="'+team.id+'">'+icon('copy')+'</button>'+
+              '<button class="btn btn-g btn-sm warEditTeamBtn" data-id="'+team.id+'">'+icon('edit')+'</button>'+
+              '<button class="btn btn-g btn-sm warDupTeamBtn" data-id="'+team.id+'">'+icon('dup')+'</button>'+
+              '<button class="btn btn-d btn-sm warDelTeamBtn" data-id="'+team.id+'">'+icon('trash')+'</button>'+
             '</div>'+
           '</div>'+
           (members.length?
-            '<div style="font-size:11px;color:var(--t3);">'+members.map(function(m){ return escHtml(m.player_name); }).join(', ')+'</div>'
-            :'<div style="font-size:11px;color:var(--t3);">No squad members yet</div>')+
+            '<div style="font-size:12px;color:var(--t3);">'+members.map(function(m){ return escHtml(m.player_name); }).join(', ')+'</div>'
+            :'<div style="font-size:12px;color:var(--t3);">No squad members yet</div>')+
         '</div>';
       }).join('');
 
   el.innerHTML=
-    '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(200,217,233,.45);margin-bottom:10px;">Current Teams</div>'+
+    '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:10px;">Current Teams</div>'+
     teamListHtml+
     '<div style="height:1px;background:rgba(255,255,255,.07);margin:16px 0;"></div>'+
-    '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(200,217,233,.45);margin-bottom:10px;" id="warFormTitle">➕ Add New Team</div>'+
+    '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:10px;" id="warFormTitle">Add New Team</div>'+
     '<div id="warFormCard" class="card" style="margin-bottom:12px;">'+
       '<div class="field"><label class="lbl">Team Name</label>'+
         '<input class="inp" id="warTeamName" placeholder="e.g. Rally Alpha" autocomplete="off">'+
@@ -9455,21 +9578,21 @@ function renderWarAdmin(el, isAdm){
       '</div>'+
       '<div class="field"><label class="lbl">Rally Leader</label>'+
         '<select class="sel" id="warLeaderSel">'+
-          '<option value="">— Select from roster —</option>'+
+          '<option value="">Pick from roster</option>'+
           ALL_PLAYERS.map(function(p){ return '<option value="'+escHtml(p.name)+'">'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>'; }).join('')+
         '</select>'+
       '</div>'+
       '<div class="field"><label class="lbl">Team Type</label>'+
         '<select class="sel" id="warTypeSel">'+
-          '<option value="Attack">⚔️ Attack</option>'+
-          '<option value="Defense">🛡️ Defense</option>'+
+          '<option value="Attack">Attack</option>'+
+          '<option value="Defense">Defense</option>'+
         '</select>'+
       '</div>'+
-      '<div class="field"><label class="lbl" id="warFormationLabel" style="color:var(--red);">⚔️ Attack Formation</label>'+renderFormationFields('warTeam',{})+'</div>'+
+      '<div class="field"><label class="lbl" id="warFormationLabel" style="color:var(--red-t);">Attack Formation</label>'+renderFormationFields('warTeam',{})+'</div>'+
       '<div class="field">'+
-        '<label class="lbl">Squad <span style="font-size:10px;color:var(--t3);font-weight:500;">(each member picks their own heroes and follows the team\'s ratio above)</span></label>'+
+        '<label class="lbl">Squad <span style="font-size:12px;color:var(--t3);font-weight:500;">(each member picks their own heroes and follows the team\'s ratio above)</span></label>'+
         '<div id="warMemberRows"></div>'+
-        '<button class="btn btn-g btn-sm" id="warAddMemberBtn" style="margin-top:6px;">➕ Add Squad Member</button>'+
+        '<button class="btn btn-g btn-sm" id="warAddMemberBtn" style="margin-top:6px;">'+ico('plus')+'Add Squad Member</button>'+
       '</div>'+
       '<div style="display:flex;gap:8px;margin-top:10px;">'+
         '<button class="btn btn-p" id="warSaveTeam" style="flex:1;">Save Team</button>'+
@@ -9612,13 +9735,13 @@ function renderWarHeroesAdmin(el){
   var listHtml = classes.map(function(cls){
     var inClass=WAR_HEROES.filter(function(h){ return h.class===cls; });
     if(!inClass.length) return '';
-    return '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:rgba(200,217,233,.45);margin:10px 0 6px;">'+cls+'</div>'+
+    return '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin:10px 0 6px;">'+cls+'</div>'+
       inClass.map(function(h){
         return '<div class="card" style="margin-bottom:6px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">'+
           '<span style="font-size:13px;font-weight:600;">'+escHtml(h.name)+'</span>'+
           '<div style="display:flex;gap:6px;flex-shrink:0;">'+
-            '<button class="btn btn-g btn-sm warHeroEditBtn" data-id="'+h.id+'" style="font-size:11px;">✏️</button>'+
-            '<button class="btn btn-d btn-sm warHeroDelBtn" data-id="'+h.id+'" style="font-size:11px;">🗑</button>'+
+            '<button class="btn btn-g btn-sm warHeroEditBtn" data-id="'+h.id+'">'+icon('edit')+'</button>'+
+            '<button class="btn btn-d btn-sm warHeroDelBtn" data-id="'+h.id+'">'+icon('trash')+'</button>'+
           '</div>'+
         '</div>';
       }).join('');
@@ -9858,10 +9981,10 @@ function renderStrongholdsApp(app){
   app.querySelectorAll('.nav-btn').forEach(function(b){ b.addEventListener('click',function(){ SH_TAB=b.dataset.tab; render(); window.scrollTo(0,0); }); });
   var el=document.getElementById('shContent');
   if(!SH_LOADED){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; shReload(); return; }
-  if(SH_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><p>Could not load Strongholds & Forts.<br>'+escHtml(SH_ERR)+'</p></div>'; return; }
+  if(SH_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">'+icon('warn')+'</div><p>Could not load Strongholds & Forts.<br>'+escHtml(SH_ERR)+'</p></div>'; return; }
   if(SH_TAB==='admin'){ renderShAdmin(el); return; }
   if(!SH_STATE){
-    el.innerHTML='<div class="empty"><div class="empty-icon">🏰</div><p style="font-size:16px;font-weight:800;color:var(--t);margin-bottom:6px;">No season yet</p>'+
+    el.innerHTML='<div class="empty"><div class="empty-icon">'+icon('strongholds')+'</div><p style="font-size:16px;font-weight:800;color:var(--t);margin-bottom:6px;">No season yet</p>'+
       '<p>'+(adm?'Set up the season in the Admin tab. The first plan shows here right away.':'The plan appears here when an admin sets up the new season.')+'</p></div>';
     return;
   }
