@@ -407,7 +407,8 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 
 /* HOME — large title, this-week summary, grouped module list */
 .home{padding:calc(16px + var(--safe-t)) 16px calc(28px + var(--safe-b));}
-.home.has-tabs{padding-bottom:calc(92px + var(--safe-b));}
+.tabbed{padding-bottom:calc(80px + var(--safe-b));}
+body.has-rail .tabbed{padding-bottom:0;}
 .home .glabel,.home .home-date{color:rgba(200,217,233,.6);}
 .home-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;}
 .home-date{font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;}
@@ -571,7 +572,7 @@ body.auth-intro #authFx{opacity:.9;}
   body.has-rail .content-form{max-width:calc(680px + 2 * var(--gut));}
 
   /* Home becomes an overview: summary up top, the two module groups side by side */
-  body.has-rail .home,body.has-rail .home.has-tabs{padding:44px var(--gut) 40px;}
+  body.has-rail .home{padding:44px var(--gut) 40px;}
   body.has-rail .home-top{margin-bottom:24px;}
   body.has-rail .home-date{font-size:13px;}
   body.has-rail .home-title{font-size:34px;letter-spacing:2px;}
@@ -3384,7 +3385,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v72'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v73'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -3707,6 +3708,7 @@ function render(){
   var prev=_lastView;
   authFx(!SESSION&&AUTH_STEP!=='pin-profile');
   renderView();
+  mountTabbar();
   renderRail();
   var key=!SESSION?'auth':PROFILE_OPEN?'profile':!MODULE?'home':MODULE==='adminpanel'?'admin|'+(ADMIN_TAB||''):MODULE;
   _lastView={key:key,depth:viewDepth()};
@@ -3960,14 +3962,8 @@ function renderHome(app){
     }).join('');
   }
 
-  var tabs=
-    '<button class="tab on" aria-current="page">'+icon('home')+'<span>Home</span></button>'+
-    '<button class="tab" id="goProfile">'+icon('user')+'<span>Profile</span></button>'+
-    (isAdm?'<button class="tab" id="goAdmin"'+(adminPendingCount()?' aria-label="Admin, '+adminPendingCount()+' waiting"':'')+'><span class="tab-ic">'+icon('adminpanel')+
-      (adminPendingCount()?'<span class="tab-badge">'+adminPendingCount()+'</span>':'')+'</span><span>Admin</span></button>':'');
-
   app.innerHTML=
-    '<div class="home has-tabs">'+
+    '<div class="home">'+
       '<div class="home-top">'+
         '<div style="min-width:0;"><div class="home-date">'+today+'</div><h1 class="home-title">State 3044</h1></div>'+
         '<button class="home-avatar" id="logoutBtn" aria-label="My profile" title="My profile">'+escHtml((SESSION.name||'?').charAt(0).toUpperCase())+'</button>'+
@@ -3980,10 +3976,8 @@ function renderHome(app){
         '<section><div class="glabel">Tools</div><div class="group">'+rows('Tools')+'</div></section>'+
       '</div>'+
       '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>'+
-    '</div>'+
-    '<nav class="tabbar" aria-label="Main">'+tabs+'</nav>';
+    '</div>';
 
-  document.getElementById('goProfile').addEventListener('click', function(){ PROFILE_OPEN=true; render(); });
   app.querySelectorAll('.wel-do button').forEach(function(b){
     b.addEventListener('click',function(){
       if(b.dataset.bt){ BT_TAB=+b.dataset.bt; BT_ALLY=btMyAlliance(); }
@@ -3994,8 +3988,32 @@ function renderHome(app){
   var mbb=document.getElementById('missingBannerBtn');
   if(mbb) mbb.addEventListener('click',function(){ PROFILE_OPEN=true; render(); });
   mods.forEach(function(m){ document.getElementById(m.id).addEventListener('click',m.go); });
-  var goAdminBtn=document.getElementById('goAdmin');
-  if(goAdminBtn) goAdminBtn.addEventListener('click', openAdminPanel);
+}
+
+// Phone tab bar on the main stops only: Home, Profile, Admin and its sections. Modules keep the
+// whole screen for the job at hand and go back with "Home".
+function mountTabbar(){
+  var app=document.getElementById('app'), adm=MODULE==='adminpanel';
+  var on=!!SESSION&&!app.querySelector(':scope > .auth')&&(PROFILE_OPEN||!MODULE||adm);
+  app.classList.toggle('tabbed',on);
+  if(!on) return;
+  var cur=PROFILE_OPEN?'profile':adm?'admin':'home', wait=adminPendingCount();
+  function tab(key,id,ic,label,extra,aria){
+    return '<button class="tab'+(cur===key?' on':'')+'" id="'+id+'"'+(cur===key?' aria-current="page"':'')+(aria?' aria-label="'+aria+'"':'')+'>'+
+      '<span class="tab-ic">'+icon(ic)+(extra||'')+'</span><span>'+label+'</span></button>';
+  }
+  var nav=document.createElement('nav');
+  nav.className='tabbar'; nav.setAttribute('aria-label','Main');
+  nav.innerHTML=tab('home','goHome','home','Home')+tab('profile','goProfile','user','Profile')+
+    (isSuperAdmin(SESSION.name)||getRole(SESSION.name)?tab('admin','goAdmin','adminpanel','Admin',wait?'<span class="tab-badge">'+wait+'</span>':'',wait?'Admin, '+wait+' waiting':''):'');
+  app.appendChild(nav);
+  function go(id,f){
+    var b=nav.querySelector('#'+id); if(!b) return;
+    b.addEventListener('click',function(){ if(id!=='goProfile') PROF_OPEN={}; f(); window.scrollTo(0,0); });
+  }
+  go('goHome',function(){ if(cur==='home') return; PROFILE_OPEN=false; MODULE=null; ADMIN_TAB=null; render(); });
+  go('goProfile',function(){ if(cur==='profile') return; MODULE=null; ADMIN_TAB=null; PROFILE_OPEN=true; render(); });
+  go('goAdmin',function(){ if(cur==='admin'&&!ADMIN_TAB) return; openAdminPanel(); }); // inside a section: back to the Admin list
 }
 
 // Welcome card: the member's name in the turning light, and what is on for them this week.
