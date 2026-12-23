@@ -3211,7 +3211,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v67'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v68'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -9732,7 +9732,7 @@ var SH_DRAFT=null;    // Admin: {key, owners} edits of the open week, not saved 
 var SH_RW=null;       // Admin: {key, rewards, each} rewards form
 var SH_SETUP=null;    // Admin: {season, order:[...]} new season form
 var SH_OFFER=null;    // Swaps: {from, give, to, want}
-var SH_OUT='OTHER';   // an alliance outside the plan
+var SH_OUT='OTHER';   // some other alliance took the building; the plan takes it back
 var SH_S=['S1','S2','S3','S4'], SH_F=['F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'], SH_ALL=SH_S.concat(SH_F);
 var SH_FORT_RW=['Hero Shards','Teleport','Speedups','Buffs','Pet Stones','Gear XP'];
 var SH_BUFF=['Health Buff','Lethality Buff','Capacity Buff'];
@@ -9741,7 +9741,7 @@ var SH_SH_RW=['Hero Shards','Fire Crystals','Gear Chests','Pet Chests'];
 function isShAdmin(name){ return isChief(name)||hasRole(name,'stronghold_admin'); }
 function shIsS(s){ return s.charAt(0)==='S'; }
 function shName(s){ return (shIsS(s)?'SH ':'Fort ')+s.slice(1); }
-function shAlName(a){ return a===SH_OUT?'Outside':a; }
+function shAlName(a){ return a===SH_OUT?'Other':a; }
 function shCol(a){ return a===SH_OUT?'#8997a3':(/^#[0-9a-f]{6}$/i.test(ALLIANCE_COLORS[a]||'')?ALLIANCE_COLORS[a]:'#7fa6c9'); }
 function shSort(list){ return list.slice().sort(function(a,b){ return SH_ALL.indexOf(a)-SH_ALL.indexOf(b); }); }
 function shHeld(owners,a){ return SH_ALL.filter(function(s){ return owners[s]===a; }); }
@@ -9763,27 +9763,26 @@ function shExpected(phase){
 }
 function shRewards(w,phase){ var has=w&&w.rewards&&Object.keys(w.rewards).length; return {map:has?w.rewards:shExpected(phase),sure:!!has}; }
 
-// The share for a season. order[0] starts with the travelling Stronghold SH 2, which gives
-// Fire Crystals most often; it moves on in phase 5 and 7, each time against one Fort.
+// The share for a season, all 16 buildings for three alliances. Each gets four Forts, one from
+// every reward group, so every week everyone has all four kinds. The fourth Stronghold is SH 2,
+// which gives Fire Crystals most often: order[0] starts with it, it moves on in phase 5 and 7.
+var SH_LOTS=[['S1','F2','F7','F9','F12'],['S3','F1','F4','F6','F11'],['S4','F3','F5','F8','F10']];
 function shMakePlan(order){
-  function own(lots){ var o={F11:SH_OUT}; lots.forEach(function(l,i){ l.forEach(function(s){ o[s]=order[i]; }); }); return o; }
-  if(order.length===4) return [{from:1,first:[],owners:own([['S1','F1','F2','F3'],['S2','F4','F5','F6'],['S3','F7','F8','F9'],['S4','F10','F11','F12']])}];
-  return [
-    {from:1,first:['S2'],owners:own([['S1','S2','F3','F7','F9'],['S3','F1','F2','F10','F12'],['S4','F4','F5','F6','F8']])},
-    {from:5,first:['S2'],owners:own([['S1','F3','F7','F9','F10'],['S2','S3','F1','F2','F12'],['S4','F4','F5','F6','F8']])},
-    {from:7,first:['S2'],owners:own([['S1','F3','F7','F9','F10'],['S3','F1','F2','F8','F12'],['S2','S4','F4','F5','F6']])}
-  ];
+  return [1,5,7].map(function(from,k){
+    var o={}; SH_LOTS.forEach(function(l,i){ l.forEach(function(s){ o[s]=order[i]; }); }); o.S2=order[k];
+    return {from:from,first:['S2'],owners:o};
+  });
 }
 function shStage(plan,phase){ var s=null; (plan||[]).forEach(function(x){ if(+x.from<=phase) s=x; }); return s||{owners:{},first:[]}; }
 // Next week's board: last result stays (automatic registration), then each alliance takes at
-// most one Stronghold and one Fort it should have by plan and does not hold yet.
+// most one Stronghold and one Fort it should have by plan and does not hold yet. While the
+// season fills up, Forts with Hero Shards that week go first, so the empty ones are the cheap ones.
 function shSuggest(plan,held,phase,alliances){
-  var st=shStage(plan,phase), next=shCopyMap(held), first=st.first||[];
-  SH_ALL.forEach(function(s){ if(!next[s]&&st.owners[s]===SH_OUT) next[s]=SH_OUT; });
+  var st=shStage(plan,phase), next=shCopyMap(held), first=st.first||[], rw=shExpected(phase);
+  function rank(s){ return first.indexOf(s)>=0?0:!shIsS(s)&&rw[s]==='Hero Shards'?1:2; }
   alliances.forEach(function(a){
     [SH_S,SH_F].forEach(function(kind){
-      var want=first.filter(function(s){ return kind.indexOf(s)>=0; }).concat(kind.filter(function(s){ return first.indexOf(s)<0; }))
-        .find(function(s){ return st.owners[s]===a&&next[s]!==a&&next[s]!==SH_OUT; });
+      var want=kind.filter(function(s){ return st.owners[s]===a&&next[s]!==a; }).sort(function(x,y){ return rank(x)-rank(y)||SH_ALL.indexOf(x)-SH_ALL.indexOf(y); })[0];
       if(want) next[want]=a;
     });
   });
@@ -10109,19 +10108,17 @@ function shLotTxt(plan,a){
 function shAdmSetupHtml(w){
   if(SH_STATE&&w&&!SH_SETUP) return w.phase===1?'<div class="glabel">Season '+SH_STATE.season+'</div><button class="btn btn-g" id="shSetupOpen">Change the shares</button>':'';
   if(!SH_SETUP) SH_SETUP=shSetupStart();
-  var f=SH_SETUP, list=getAllAlliances(), ok=f.order.length>=3&&f.order.every(function(a,i){ return a&&f.order.indexOf(a)===i; });
+  var f=SH_SETUP, list=getAllAlliances(), ok=f.order.length===3&&f.order.every(function(a,i){ return a&&f.order.indexOf(a)===i; });
   if(list.length<3) return '<div class="empty"><p>Add at least three alliances in Admin → Alliances first.</p></div>';
   var plan=ok?shMakePlan(f.order):null, sim=[], held={};
   if(plan) for(var p=1;p<=4;p++){ var o=shSuggest(plan,held,p,f.order); sim.push(f.order.map(function(a){ return shTodo(held,o,a).reg; })); held=o; }
   return '<div class="glabel" style="margin-top:4px;">Set up season</div><div class="panel">'+
-    '<div class="cx-two"><div class="field"><label class="lbl" for="shSeason">Season</label><input class="inp" id="shSeason" type="number" inputmode="numeric" min="1" max="999" value="'+f.season+'"></div>'+
-      '<div class="field"><label class="lbl" for="shCountSel">Alliances</label><select class="sel" id="shCountSel">'+[3,4].filter(function(n){ return n<=list.length; }).map(function(n){ return '<option'+(n===f.order.length?' selected':'')+'>'+n+'</option>'; }).join('')+'</select></div></div>'+
+    '<div class="field"><label class="lbl" for="shSeason">Season</label><input class="inp" id="shSeason" type="number" inputmode="numeric" min="1" max="999" value="'+f.season+'"></div>'+
     f.order.map(function(a,i){ return '<div class="sh-lot"><label class="lbl" style="margin:0;" for="shLot'+i+'">Share '+(i+1)+'</label><select class="sel" id="shLot'+i+'" data-lot="'+i+'">'+
       list.map(function(x){ return '<option'+(x===a?' selected':'')+'>'+escHtml(x)+'</option>'; }).join('')+'</select>'+(plan?'<small>'+shLotTxt(plan,a)+'</small>':'')+'</div>'; }).join('')+
     (ok?'':'<div class="sh-warn">Pick each alliance once.</div>')+'</div>'+
     (plan?'<div class="glabel">Registrations by hand</div><div class="panel"><table class="sh-tbl"><tr><th>Phase</th>'+f.order.map(function(a){ return '<th style="color:'+shCol(a)+';">'+escHtml(a)+'</th>'; }).join('')+'</tr>'+
-      sim.map(function(r,i){ return '<tr><td>'+(i+1)+'</td>'+r.map(function(x){ return '<td class="'+(x.length?'':'nil')+'">'+(x.length?x.map(shName).join('<br>'):'–')+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></div>'+
-      (f.order.length===3?'<p class="sh-note" style="margin-top:10px;">Fort 11 stays with the alliance outside the plan and does not count.</p>':''):'')+
+      sim.map(function(r,i){ return '<tr><td>'+(i+1)+'</td>'+r.map(function(x){ return '<td class="'+(x.length?'':'nil')+'">'+(x.length?x.map(shName).join('<br>'):'–')+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></div>':'')+
     '<div style="display:grid;gap:8px;margin-top:12px;"><button class="btn btn-p" id="shStart"'+(ok?'':' disabled')+'>Start season '+f.season+'</button>'+
     (SH_STATE&&w?'<button class="btn btn-g" id="shSetupClose">Cancel</button>':'')+'</div>';
 }
@@ -10131,11 +10128,6 @@ function shAdmSetupWire(el){
   if(c) c.addEventListener('click',function(){ SH_SETUP=null; render(); });
   if(!s) return;
   document.getElementById('shSeason').addEventListener('change',function(e){ SH_SETUP.season=Math.max(1,Math.min(999,parseInt(e.target.value,10)||11)); render(); });
-  document.getElementById('shCountSel').addEventListener('change',function(e){
-    var n=+e.target.value, list=getAllAlliances(), or=SH_SETUP.order.slice(0,n);
-    list.forEach(function(a){ if(or.length<n&&or.indexOf(a)<0) or.push(a); });
-    SH_SETUP.order=or; render();
-  });
   el.querySelectorAll('[data-lot]').forEach(function(x){ x.addEventListener('change',function(){
     // Picking an alliance that already has a share trades the two shares.
     var i=+x.dataset.lot, or=SH_SETUP.order, j=or.indexOf(x.value); if(j>=0) or[j]=or[i]; or[i]=x.value; render();
@@ -10184,11 +10176,11 @@ function renderStrongholdsGuideContent(rc){
     guideSection('How it works')+
     guideStep(1,'All 12 Forts and 4 Strongholds are shared fairly between the alliances. Nobody waits for a turn.')+
     guideStep(2,'The game registers you <strong>automatically</strong> for what you held last week. By hand you add one new Stronghold and one new Fort a week.')+
-    guideStep(3,'A season has 8 phases and starts empty. The shares fill up in the first weeks, then everyone holds the same number of buildings.')+
+    guideStep(3,'A season has 8 phases and starts empty. The shares fill up in the first weeks, then everyone holds four Forts and at least one Stronghold.')+
     guideStep(4,'<strong>Board</strong> shows what each alliance registers this week, what comes automatically, and what it should not defend.')+
     guideSection('Fairness')+
-    guideStep('•','Rewards move to the next building every week, so over four weeks each Fort gives every kind of reward.')+
-    guideStep('•','Strongholds are not equal: SH 2 gives Fire Crystals most often. It changes hands in phase 5 and phase 7, each time against one Fort.')+
+    guideStep('•','Everyone has four Forts, one from each reward group, so every week each alliance gets all four kinds of Fort rewards.')+
+    guideStep('•','Strongholds are not equal: SH 2 gives Fire Crystals most often, so it changes hands in phase 5 and phase 7.')+
     guideStep('•','<strong>Balance</strong> counts buildings and rewards per alliance.')+
     guideSection('Swaps')+
     guideStep('•','A representative offers one building, with or without one in return. Once the other side accepts, the board changes for the rest of the season.')+
