@@ -3121,6 +3121,7 @@ var ALL_PLAYERS = []; // all registered players from DB
 
 // TRANSFER STATE
 var TRANSFER_PERIOD = null;
+var TRANSFER_ERR = ''; // the period could not be read: not the same as having none
 var TRANSFER_INVITES = [];
 var TR_TAB = 'list'; // list | admin
 
@@ -3383,7 +3384,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v71'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v72'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -3561,7 +3562,8 @@ async function loadAll(){
     MY_ALLIANCES=myReps.map(function(r){ return r.alliance; });
     MY_ALLIANCE=myReps.length?myReps[0].alliance:null;
   }
-  if(!rTR.error&&rTR.data) TRANSFER_PERIOD=rTR.data;
+  TRANSFER_ERR=rTR.error?rTR.error.message:'';
+  if(!rTR.error) TRANSFER_PERIOD=rTR.data||null;
   if(!rTRi.error&&rTRi.data) TRANSFER_INVITES=rTRi.data;
   if(!rIDR.error&&rIDR.data) ID_REQUESTS=rIDR.data;
   var rCJT=results[11],rCJM=results[12],rRUL=results[13],rLIB=results[14],rNOT=results[15];
@@ -4935,7 +4937,7 @@ function renderTransferApp(app){
 
 function renderTransferList(tc){
   if(!TRANSFER_PERIOD){
-    tc.innerHTML='<div class="empty"><div class="empty-icon">'+icon('inbox')+'</div><p>No active transfer period.<br>Admin needs to create one.</p></div>';
+    tc.innerHTML='<div class="empty"><div class="empty-icon">'+icon('inbox')+'</div><p>No active transfer period.<br>'+(isChief(SESSION.name)?'Start one in the Admin tab.':'An admin needs to start one.')+'</p></div>';
     return;
   }
   var p=TRANSFER_PERIOD;
@@ -5106,20 +5108,25 @@ function renderTransferAdmin(tc){
     tc.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>';
     return;
   }
-  if(!TRANSFER_PERIOD){ tc.innerHTML='<div style="color:var(--t2);padding:20px;text-align:center;">Loading...</div>'; return; }
-  var p=TRANSFER_PERIOD;
+  if(!TRANSFER_PERIOD&&TRANSFER_ERR){
+    tc.innerHTML='<div class="empty"><div class="empty-icon">'+icon('warn')+'</div><p>Could not load the transfer period.<br>'+escHtml(TRANSFER_ERR)+'</p></div>';
+    return;
+  }
+  // No period yet (a new state): the same form, filled with the usual limits, starts the first one.
+  var first=!TRANSFER_PERIOD, p=TRANSFER_PERIOD||{name:'Transfer Period',normal_limit:35,special_limit:1,power_cap:290000000};
 
   tc.innerHTML=
-    '<div class="glabel" style="margin-top:4px;">Current period</div>'+
+    '<div class="glabel" style="margin-top:4px;">'+(first?'First period':'Current period')+'</div>'+
     '<div class="panel">'+
-      '<div style="margin-bottom:8px;"><label style="font-size:12px;color:var(--t2);">Period Name</label><input class="inp" id="trPName" value="'+p.name+'" style="margin-top:4px;"></div>'+
+      (first?'<p style="font-size:14px;line-height:1.5;margin-bottom:14px;">No transfer period yet. Check the limits and start the first one; then you can add invites.</p>':'')+
+      '<div style="margin-bottom:8px;"><label style="font-size:12px;color:var(--t2);">Period Name</label><input class="inp" id="trPName" value="'+escHtml(p.name)+'" style="margin-top:4px;"></div>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">'+
         '<div><label style="font-size:12px;color:var(--t2);">Normal Limit</label><input class="inp" id="trNLimit" type="number" value="'+p.normal_limit+'" style="margin-top:4px;"></div>'+
         '<div><label style="font-size:12px;color:var(--t2);">Special Invites</label><input class="inp" id="trSLimit" type="number" value="'+p.special_limit+'" style="margin-top:4px;"></div>'+
         '<div><label style="font-size:12px;color:var(--t2);">Power Cap</label><input class="inp" id="trPCap" value="'+formatPower(p.power_cap)+'" style="margin-top:4px;"></div>'+
       '</div>'+
-      '<button class="btn btn-p" id="trSavePeriod" style="margin-bottom:8px;">Save period settings</button>'+
-      '<button class="btn btn-d" id="trNewPeriod">End period & start new</button>'+
+      '<button class="btn btn-p" id="trSavePeriod" >'+(first?'Start period':'Save period settings')+'</button>'+
+      (first?'':'<button class="btn btn-d" id="trNewPeriod" style="margin-top:8px;">End period & start new</button>')+
     '</div>'+
     '<div class="glabel">Transfer managers</div>'+
     '<div class="panel">'+
@@ -5137,21 +5144,26 @@ function renderTransferAdmin(tc){
     '</div>';
 
   document.getElementById('trSavePeriod').addEventListener('click',async function(){
-    var r=await sb.from('transfer_periods').update({
-      name:document.getElementById('trPName').value.trim(),
+    var btn=this; if(btn.disabled) return; btn.disabled=true; // a double tap must not start two periods
+    var v={
+      name:document.getElementById('trPName').value.trim()||'Transfer Period',
       normal_limit:parseInt(document.getElementById('trNLimit').value)||35,
       special_limit:parseInt(document.getElementById('trSLimit').value)||1,
       power_cap:parsePower(document.getElementById('trPCap').value)
-    }).eq('id',p.id).select().single();
+    };
+    var r=first?await sb.from('transfer_periods').insert([Object.assign(v,{is_active:true,created_by:SESSION.name})]).select().single():
+      await sb.from('transfer_periods').update(v).eq('id',p.id).select().single();
+    btn.disabled=false;
     if(r.error){ toast('Error: '+r.error.message); return; }
     TRANSFER_PERIOD=r.data;
-    toast('✅ Period settings saved!'); render();
+    toast(first?'✅ Transfer period started':'✅ Period settings saved!'); render();
   });
 
-  document.getElementById('trNewPeriod').addEventListener('click',async function(){
+  if(!first) document.getElementById('trNewPeriod').addEventListener('click',async function(){
     if(!await confirmDanger('End the current transfer period and start a new one? The existing invites are archived.',{title:'New transfer period',confirmLabel:'End & start new',requireTyped:'NEW'})) return;
     // End current
-    await sb.from('transfer_periods').update({is_active:false,ended_at:new Date().toISOString()}).eq('id',p.id);
+    var e=await sb.from('transfer_periods').update({is_active:false,ended_at:new Date().toISOString()}).eq('id',p.id);
+    if(e.error){ toast('Error: '+e.error.message); return; }
     // Create new
     var r=await sb.from('transfer_periods').insert([{
       name:'Transfer Period',normal_limit:p.normal_limit,
