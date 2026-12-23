@@ -3365,7 +3365,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v69'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v70'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -9972,7 +9972,7 @@ function renderStrongholdsApp(app){
   var openN=SH_SWAPS.filter(function(s){ return s.status==='open'; }).length;
   var tabs=[['board','Board'],['balance','Balance'],['swaps','Swaps'+(openN?' · '+openN:'')]]; if(adm) tabs.push(['admin','Admin']);
   app.innerHTML=
-    buildModuleHeader('strongholds','🏰','Strongholds & Forts','A fair share for every alliance','strongholds')+
+    buildModuleHeader('strongholds','🏰','Strongholds & Forts','Weekly plan, swaps & rewards','strongholds')+
     '<div class="content" id="shContent"></div>'+
     '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>'+
     '<div class="nav">'+tabs.map(function(t){ return '<button class="nav-btn'+(SH_TAB===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'; }).join('')+'</div>';
