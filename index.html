@@ -55,6 +55,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 
 /* SCREEN TRANSITIONS — set by render() on a real screen change. The fixed tab
    bar is excluded: a transformed ancestor would un-fix it mid-animation. */
+/* Clipped while it slides: the 26px sticking out would widen the phone's page and make fixed bars jump */
+#app.push-in,#app.pop-in{overflow-x:clip;}
 #app.push-in > :not(.tabbar){animation:pushIn .32s cubic-bezier(.2,.9,.25,1);}
 #app.pop-in > :not(.tabbar){animation:popIn .28s cubic-bezier(.2,.9,.25,1);}
 @keyframes pushIn{from{transform:translateX(26px);opacity:0;}to{transform:none;opacity:1;}}
@@ -521,6 +523,8 @@ body.auth-intro #authFx{opacity:.9;}
 .tab .i{font-size:24px;stroke-width:1.7;}
 .tab.on{color:var(--gold);}
 .tab:active{opacity:.6;}
+.tab{transition:color .2s var(--ease);}
+.tabbar[hidden],.tab[hidden],.tab-badge[hidden]{display:none;}
 
 /* DESKTOP — signed in on a wide screen: fixed side rail + wide content.
    Below 1024px none of this applies and the phone layout is unchanged. */
@@ -928,6 +932,7 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 <body>
 <aside id="rail"></aside>
 <div id="app"></div>
+<nav class="tabbar" id="tabbar" aria-label="Main" hidden></nav>
 <script>/* calculator data: buildings (generated from kutuphane/veri/buildings.ts) */
 var CALC_BUILDINGS = (() => {
   var __defProp = Object.defineProperty;
@@ -3385,7 +3390,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v73'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v74'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -3992,28 +3997,33 @@ function renderHome(app){
 
 // Phone tab bar on the main stops only: Home, Profile, Admin and its sections. Modules keep the
 // whole screen for the job at hand and go back with "Home".
+// The bar lives outside #app and is built once: screens change behind it, only the lit tab moves.
 function mountTabbar(){
-  var app=document.getElementById('app'), adm=MODULE==='adminpanel';
+  var app=document.getElementById('app'), nav=document.getElementById('tabbar'), adm=MODULE==='adminpanel';
   var on=!!SESSION&&!app.querySelector(':scope > .auth')&&(PROFILE_OPEN||!MODULE||adm);
-  app.classList.toggle('tabbed',on);
+  app.classList.toggle('tabbed',on); nav.hidden=!on;
   if(!on) return;
-  var cur=PROFILE_OPEN?'profile':adm?'admin':'home', wait=adminPendingCount();
-  function tab(key,id,ic,label,extra,aria){
-    return '<button class="tab'+(cur===key?' on':'')+'" id="'+id+'"'+(cur===key?' aria-current="page"':'')+(aria?' aria-label="'+aria+'"':'')+'>'+
-      '<span class="tab-ic">'+icon(ic)+(extra||'')+'</span><span>'+label+'</span></button>';
+  if(!nav.firstChild){
+    nav.innerHTML=[['goHome','home','Home'],['goProfile','user','Profile'],['goAdmin','adminpanel','Admin']].map(function(t){
+      return '<button class="tab" id="'+t[0]+'"><span class="tab-ic">'+icon(t[1])+(t[0]==='goAdmin'?'<span class="tab-badge" hidden></span>':'')+'</span><span>'+t[2]+'</span></button>';
+    }).join('');
+    nav.addEventListener('click',function(e){
+      var b=e.target.closest('.tab'); if(!b) return;
+      var here=b.classList.contains('on');
+      if(b.id==='goHome'&&!here){ PROF_OPEN={}; PROFILE_OPEN=false; MODULE=null; ADMIN_TAB=null; render(); }
+      if(b.id==='goProfile'&&!here){ MODULE=null; ADMIN_TAB=null; PROFILE_OPEN=true; render(); }
+      if(b.id==='goAdmin'&&!(here&&!ADMIN_TAB)){ PROF_OPEN={}; openAdminPanel(); } // inside a section: back to the Admin list
+      window.scrollTo(0,0);
+    });
   }
-  var nav=document.createElement('nav');
-  nav.className='tabbar'; nav.setAttribute('aria-label','Main');
-  nav.innerHTML=tab('home','goHome','home','Home')+tab('profile','goProfile','user','Profile')+
-    (isSuperAdmin(SESSION.name)||getRole(SESSION.name)?tab('admin','goAdmin','adminpanel','Admin',wait?'<span class="tab-badge">'+wait+'</span>':'',wait?'Admin, '+wait+' waiting':''):'');
-  app.appendChild(nav);
-  function go(id,f){
-    var b=nav.querySelector('#'+id); if(!b) return;
-    b.addEventListener('click',function(){ if(id!=='goProfile') PROF_OPEN={}; f(); window.scrollTo(0,0); });
-  }
-  go('goHome',function(){ if(cur==='home') return; PROFILE_OPEN=false; MODULE=null; ADMIN_TAB=null; render(); });
-  go('goProfile',function(){ if(cur==='profile') return; MODULE=null; ADMIN_TAB=null; PROFILE_OPEN=true; render(); });
-  go('goAdmin',function(){ if(cur==='admin'&&!ADMIN_TAB) return; openAdminPanel(); }); // inside a section: back to the Admin list
+  var cur=PROFILE_OPEN?'goProfile':adm?'goAdmin':'goHome', wait=adminPendingCount(), ab=document.getElementById('goAdmin'), badge=ab.querySelector('.tab-badge');
+  nav.querySelectorAll('.tab').forEach(function(b){
+    var x=b.id===cur; b.classList.toggle('on',x);
+    if(x) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  ab.hidden=!(isSuperAdmin(SESSION.name)||getRole(SESSION.name));
+  badge.hidden=!wait; if(badge.textContent!==String(wait)) badge.textContent=wait;
+  if(wait) ab.setAttribute('aria-label','Admin, '+wait+' waiting'); else ab.removeAttribute('aria-label');
 }
 
 // Welcome card: the member's name in the turning light, and what is on for them this week.
