@@ -503,6 +503,17 @@ body.has-rail .tabbed{padding-bottom:0;}
 }
 /* Login backdrop canvas (spiral), lives outside #app so PIN re-renders keep it */
 #authFx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.6;transition:opacity .8s ease;}
+.auth-links{display:flex;justify-content:center;gap:4px;margin-top:4px;}
+.auth-links button{background:none;border:none;min-height:44px;padding:0 10px;color:rgba(134,167,197,.75);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:Manrope,sans-serif;}
+/* Public calculators: after the intro the sign-in screen gives way to them */
+.auth.pub-out{opacity:0;transform:scale(.985);transition:opacity .35s var(--ease),transform .35s var(--ease);}
+.pub-brand{justify-self:start;display:flex;align-items:center;gap:8px;padding-left:12px;font-family:var(--serif);font-size:15px;color:var(--ac);white-space:nowrap;}
+.pub-brand img{width:28px;height:28px;border-radius:50%;}
+.pub-in{min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--b2);background:var(--surface2);color:var(--gold);font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.pub-app{animation:authReveal .6s var(--ease) both;}
+.pub-card{display:block;margin-top:12px;}
+.pub-link{display:flex;gap:8px;margin-top:12px;}
+.pub-link .inp{flex:1;min-width:0;font-size:13px;}
 /* Login intro: first open after a sign-out wave shows only seal, title and spiral */
 body.auth-intro #authFx{opacity:.9;}
 .auth.intro > :not(.auth-seal):not(.auth-title):not(.auth-state){opacity:0;pointer-events:none;}
@@ -3581,7 +3592,8 @@ async function loadAll(){
     sb.rpc('my_troops'),
     homeBearFetch(), // own Bear Trap wave for the Welcome card
     shFetch().then(function(e){ return {data:null,error:e}; },function(){ return {data:null,error:null}; }), // Home line; the module loads again on open
-    sb.from('war_settings').select('*').eq('id',1).maybeSingle()
+    sb.from('war_settings').select('*').eq('id',1).maybeSingle(),
+    sb.from('site_settings').select('*').eq('id',1).maybeSingle()
   ]));
   var r3=results[0],r5=results[2],r6=results[3];
   var r10=results[7];
@@ -3607,6 +3619,7 @@ async function loadAll(){
   if(!rNOT.error&&rNOT.data) PENDING_NOTIFS=rNOT.data;
   var rWH=results[16], rWT=results[17], rWM=results[18], rAC=results[19];
   if(!rWH.error&&rWH.data) WAR_HEROES=rWH.data;
+  if(!results[24].error) PUB_CALC=!!(results[24].data&&results[24].data.public_calc);
   if(!results[23].error) WAR_GEN=results[23].data&&results[23].data.current_gen||null;
   if(!rWT.error&&rWT.data) WAR_TEAMS=rWT.data;
   if(!rWM.error&&rWM.data) WAR_MEMBERS=rWM.data;
@@ -3620,6 +3633,66 @@ async function loadAll(){
   LOGS_LOADED=false;
 }
 
+
+// ── PUBLIC CALCULATORS (step08) ──────────────────────────
+// A chief can open the calculators to people without an account (Admin). They come in through
+// PUB_HASH: the intro plays, then the calculators show instead of the sign-in form.
+var PUB_HASH='#calculators';
+var PUB_CALC=null;  // site_settings.public_calc, null = not known yet
+var PUB_VIEW=null;  // signed out: null = sign-in screen, 'intro', 'calc'
+function pubUrl(){ return location.origin+location.pathname+PUB_HASH; }
+async function pubLoad(){
+  var ok=false;
+  try{
+    var r=await Promise.race([sb.from('site_settings').select('public_calc').eq('id',1).maybeSingle(),new Promise(function(done){ setTimeout(done,6000); })]);
+    ok=!!(r&&!r.error&&r.data&&r.data.public_calc);
+  }catch(e){}
+  PUB_CALC=ok; if(SESSION) return;
+  var b=document.getElementById('pubCalcLink'); if(b) b.hidden=!ok;
+  pubStep();
+}
+// Once the intro is over and the answer is in: the calculators, or the sign-in form when they are closed
+function pubStep(){
+  if(SESSION||PUB_VIEW!=='intro'||PUB_CALC===null||authIntroOn()) return;
+  if(!PUB_CALC){ PUB_VIEW=null; pubHash(false); render(); return; }
+  var a=document.querySelector('.auth'); if(a) a.classList.add('pub-out');
+  // The tap that skipped the intro must be over before anything new is under the finger
+  setTimeout(function(){ if(!SESSION&&PUB_VIEW==='intro') pubOpen(); },a?380:0);
+}
+function pubHash(on){ history.replaceState(history.state,'',location.pathname+(on?PUB_HASH:'')); }
+function pubOpen(){ PUB_VIEW='calc'; pubHash(true); render(); window.scrollTo(0,0); }
+function renderPublicCalc(app){
+  var first=!app.querySelector('.pub-in');
+  renderCalculatorsApp(app);
+  var back=document.getElementById('backHome');
+  back.outerHTML='<div class="pub-brand"><img src="icons/icon-192.png" alt="">State 3044</div>';
+  app.querySelector('.mod-nav-end').innerHTML='<button class="pub-in" id="pubSignIn">Sign in</button>';
+  document.getElementById('pubSignIn').addEventListener('click',function(){ PUB_VIEW=null; AUTH_STEP='name'; pubHash(false); render(); window.scrollTo(0,0); });
+  if(first) app.querySelectorAll(':scope > .mod-large,:scope > .nav,:scope > .content').forEach(function(x){ x.classList.add('pub-app'); });
+}
+// The link opened while the site is already open in this tab. Entries of our own back guard carry a state.
+window.addEventListener('hashchange',function(){ if(location.hash===PUB_HASH&&history.state===null) location.reload(); });
+
+// Admin: switch, link and copy button
+function pubCardHtml(){
+  return '<div class="panel push-card pub-card"><div style="display:flex;align-items:center;gap:12px;"><div style="flex:1;min-width:0;">'+
+      '<div style="font-size:15px;font-weight:800;">Public calculators</div>'+
+      '<div style="font-size:12px;color:var(--t2);margin-top:3px;line-height:1.45;">'+(PUB_CALC?'Anyone with the link can use the calculators, without an account. Nothing else is open.':'Off. Turn it on to let people without an account use the calculators.')+'</div></div>'+
+      '<button class="btn btn-g btn-sm" id="pubToggle" aria-pressed="'+!!PUB_CALC+'" style="width:auto;flex-shrink:0;">'+(PUB_CALC?'On ✓':'Turn on')+'</button></div>'+
+    (PUB_CALC?'<div class="pub-link"><input class="inp" id="pubUrl" readonly value="'+escHtml(pubUrl())+'" aria-label="Public link"><button class="btn btn-p btn-sm" id="pubCopy" style="width:auto;flex-shrink:0;">'+ico('copy')+'Copy link</button></div>':'')+
+  '</div>';
+}
+function wirePubCard(){
+  var b=document.getElementById('pubToggle'); if(!b) return;
+  b.addEventListener('click',async function(){
+    var on=!PUB_CALC; b.disabled=true;
+    var r=await sb.from('site_settings').update({public_calc:on}).eq('id',1).select().single();
+    if(r.error){ toast('Error: '+r.error.message); b.disabled=false; return; }
+    PUB_CALC=on; toast(on?'✅ Calculators are public':'Calculators are closed to visitors');
+    document.querySelector('.pub-card').outerHTML=pubCardHtml(); wirePubCard();
+  });
+  var c=document.getElementById('pubCopy'); if(c) c.addEventListener('click',function(){ btCopy(pubUrl()); });
+}
 
 // AUTH
 async function doNameNext(){
@@ -3747,15 +3820,15 @@ document.addEventListener('visibilitychange',function(){ if(document.visibilityS
 function viewDepth(){ return !MODULE?(PROFILE_OPEN?1:0):(MODULE==='adminpanel'&&ADMIN_TAB?2:1); }
 function render(){
   var prev=_lastView;
-  authFx(!SESSION&&AUTH_STEP!=='pin-profile');
+  authFx(!SESSION&&AUTH_STEP!=='pin-profile'&&PUB_VIEW!=='calc');
   renderView();
   mountTabbar();
   renderRail();
-  var key=!SESSION?'auth':PROFILE_OPEN?'profile':!MODULE?'home':MODULE==='adminpanel'?'admin|'+(ADMIN_TAB||''):MODULE;
+  var key=!SESSION?(PUB_VIEW==='calc'?'pub':'auth'):PROFILE_OPEN?'profile':!MODULE?'home':MODULE==='adminpanel'?'admin|'+(ADMIN_TAB||''):MODULE;
   _lastView={key:key,depth:viewDepth()};
   saveViewState(prev&&prev.key!==key?0:window.scrollY);
   navSync();
-  if(!prev||prev.key===key||key==='auth'||prev.key==='auth') return;
+  if(!prev||prev.key===key||key==='auth'||key==='pub'||prev.key==='auth'||prev.key==='pub') return;
   window.scrollTo(0,0);
   var mh=document.querySelector('.mod-hdr'); if(mh) mh.classList.remove('scrolled');
   var app=document.getElementById('app');
@@ -3871,7 +3944,7 @@ new MutationObserver(function(){ navSync(); }).observe(document.body,{childList:
 function renderView(){
   var app=document.getElementById('app');
   if(AUTH_STEP==='pin-profile'){ renderProfileSetup(app); return; }
-  if(!SESSION){ renderAuth(app); return; }
+  if(!SESSION){ if(PUB_VIEW==='calc'){ renderPublicCalc(app); placeModuleTabs(app); } else renderAuth(app); return; }
   if(SESSION.pending){ renderPending(app); return; }
   if(SESSION.needsProfile){ renderProfileSetup(app); return; }
   // Signed in but still waiting for approval: the server gives this account
@@ -3897,8 +3970,11 @@ function renderView(){
   if(MODULE==='library')   renderLibraryApp(app);
   if(MODULE==='calculators') renderCalculatorsApp(app);
   if(MODULE==='adminpanel') renderAdminPanel(app);
-  // Modules still emit their tab bar last; show it as a segmented control
-  // under the large title. Moving the node keeps its click handlers.
+  placeModuleTabs(app);
+}
+// Modules still emit their tab bar last; show it as a segmented control
+// under the large title. Moving the node keeps its click handlers.
+function placeModuleTabs(app){
   var nv=app.querySelector(':scope > .nav'), lg=app.querySelector(':scope > .mod-large');
   if(nv&&lg) lg.after(nv);
   var mh=app.querySelector('.mod-hdr'); if(mh) mh.classList.toggle('scrolled',window.scrollY>40);
@@ -4796,6 +4872,7 @@ function authIntroEnd(){
   document.removeEventListener('pointerdown',authIntroEnd,true);
   document.removeEventListener('keydown',authIntroEnd,true);
   document.body.classList.remove('auth-intro');
+  if(PUB_VIEW==='intro'){ var pa=document.querySelector('.auth.intro'); if(pa) pa.classList.add('title-in'); pubStep(); return; }
   var a=document.querySelector('.auth.intro');
   if(!a) return;
   a.classList.remove('intro','title-in'); a.classList.add('intro-out'); // fade plays once, re-renders do not repeat it
@@ -4809,6 +4886,10 @@ function renderAuth(app){
   var stepChanged=(_lastAuthStep!==AUTH_STEP);
   _lastAuthStep=AUTH_STEP;
   var inner='';
+  if(PUB_VIEW==='intro'){
+    app.innerHTML='<div class="auth'+(intro?' intro'+(AUTH_TITLE_IN?' title-in':''):'')+'"><span class="auth-seal"><img src="icons/icon-512.png" alt="" width="122" height="122"></span><div class="auth-title">State 3044</div><div class="auth-state">Calculators</div></div>';
+    return;
+  }
   if(AUTH_STEP==='name'){
     inner='<span class="auth-seal"><img src="icons/icon-512.png" alt="" width="122" height="122"></span><div class="auth-title">State 3044</div><div class="auth-state">State Management System</div>'+
       '<div class="auth-sub">Enter your in-game name to continue.</div>'+
@@ -4826,7 +4907,7 @@ function renderAuth(app){
       '<div class="auth-sub">'+(isNew?'Hi <strong style="color:var(--ac)">'+escHtml(NAME_INP)+'</strong>! Set a 6-digit PIN.':'Welcome back, <strong style="color:var(--ac)">'+escHtml(NAME_INP)+'</strong>!')+'</div>'+
       '<div class="glow-wrap soft auth-card"><div class="card"><div class="pin-dots">'+dots+'</div><div class="numpad">'+numpad+'</div><div class="err">'+AUTH_ERR+'</div><button class="btn btn-g" id="backBtn">← Back</button></div></div>';
   }
-  var rulesLinkHtml='<div style="text-align:center;margin-top:14px;"><button id="stateRulesLink" style="background:none;border:none;color:rgba(134,167,197,.65);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:Manrope,sans-serif;">View State Rules</button></div>';
+  var rulesLinkHtml='<div class="auth-links"><button id="stateRulesLink">View State Rules</button><button id="pubCalcLink"'+(PUB_CALC?'':' hidden')+'>Calculators</button></div>';
   app.innerHTML='<div class="auth'+(stepChanged?' gate-in':'')+(intro?' intro'+(AUTH_TITLE_IN?' title-in':''):'')+'">'+inner+rulesLinkHtml+'</div><div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>';
   if(AUTH_STEP==='name'){
     var inp=document.getElementById('nameInp'); inp.value=NAME_INP;
@@ -4840,6 +4921,7 @@ function renderAuth(app){
     document.getElementById('backBtn').addEventListener('click',function(){ AUTH_STEP='name'; PIN_INP=''; AUTH_ERR=''; render(); });
   }
   document.getElementById('stateRulesLink').addEventListener('click',openStateRulesModal);
+  document.getElementById('pubCalcLink').addEventListener('click',pubOpen);
 }
 
 
@@ -5398,8 +5480,8 @@ function renderAdminPanel(app){
           '<span class="row-chev">'+icon('chevR')+'</span></button>';
       }).join('')+'</div></section>';
     }).join('');
-    if(isChf) ac.insertAdjacentHTML('afterbegin',pushCardHtml());
-    wirePushCard();
+    if(isChf){ ac.insertAdjacentHTML('afterbegin',pushCardHtml()); ac.insertAdjacentHTML('beforeend',pubCardHtml()); }
+    wirePushCard(); wirePubCard();
     ac.querySelectorAll('.row[data-tab]').forEach(function(b){
       b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; if(ADMIN_TAB==='members'||ADMIN_TAB==='players') MD_ROWS=null; render(); window.scrollTo(0,0); });
     });
@@ -5969,7 +6051,7 @@ var AUDIT_TABLE_LABEL = {
   players:'Players', admin_roles:'Roles', alliance_reps:'Alliance reps', alliance_colors:'Alliance colours',
   transfer_periods:'Transfer periods', transfer_invites:'Transfer invites', id_change_requests:'Name/ID requests',
   rules_topics:'Rules', library_entries:'Library',
-  cj_teams:'CJ teams', cj_team_members:'CJ members', war_teams:'War teams', war_team_members:'War members', war_heroes:'War heroes', war_settings:'War settings',
+  cj_teams:'CJ teams', cj_team_members:'CJ members', war_teams:'War teams', war_team_members:'War members', war_heroes:'War heroes', war_settings:'War settings', site_settings:'Site settings',
   rally_timer_presets:'Rally presets',
   bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players'
 };
@@ -10563,17 +10645,21 @@ function renderStrongholdsGuideContent(rc){
 
 
 async function init(){
-  var restoreY=null;
+  var restoreY=null, pub=location.hash===PUB_HASH;
+  if(history.state===null) history.replaceState({base:1},''); // tells our own entries from a link opened later
+  if(pub&&SESSION) pubHash(false); // members get the module itself
+  if(!SESSION){ if(pub) PUB_VIEW='intro'; pubLoad(); }
   if(SESSION){
     document.getElementById('app').innerHTML=loadingScreenHtml();
     await loadAll();
     // A tap on an admin notification opens Admin → Players
     if(location.hash==='#admin-players'&&isChief(SESSION.name)){ MODULE='adminpanel'; ADMIN_TAB='players'; }
+    else if(pub) MODULE='calculators';
     else restoreY=restoreViewState();
   }
   render();
   if(restoreY) restoreScroll(restoreY);
-  if(location.hash) history.replaceState(history.state,'',location.pathname); // keep the back guard
+  if(location.hash&&!PUB_VIEW) history.replaceState(history.state,'',location.pathname); // keep the back guard
   if(SESSION) showPendingRoleNotifs();
 }
 init();
