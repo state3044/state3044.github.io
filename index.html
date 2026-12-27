@@ -919,6 +919,16 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .rules-md code{background:rgba(134,167,197,.09);border:1px solid var(--b2);border-radius:5px;padding:1px 6px;font-size:12px;font-family:var(--mono);}
 .rules-md blockquote{border-left:3px solid rgba(92,138,122,.45);padding:4px 12px;margin:10px 0;background:rgba(92,138,122,.06);border-radius:0 8px 8px 0;color:var(--t2);}
 
+/* LIBRARY: a chat message as it is in the game, never wrapped or formatted; libFit() sizes the letters */
+.lib-msg{background:var(--surface);border:1px solid var(--b);border-radius:16px;padding:16px 14px;overflow-x:auto;scrollbar-width:none;
+  white-space:pre;font-family:system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;font-size:15px;line-height:1.4;color:var(--t);-webkit-user-select:text;user-select:text;}
+.lib-msg.nil{color:var(--t3);white-space:normal;}
+.lib-card-msg::after{content:none;}
+.lib-copy{grid-column:3;grid-row:1 / span 2;color:var(--ac);width:44px;height:44px;}
+.lib-card-msg>.rules-topic-title:nth-last-child(2){grid-row:1 / span 2;}
+.lib-raw{resize:vertical;line-height:1.5;}
+.lib-raw.msg{white-space:pre;overflow-x:auto;font-family:system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;}
+
 /* RULES ADMIN */
 .rules-admin-wrap{padding:0;}
 .rules-admin-card{background:var(--surface);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
@@ -6186,8 +6196,9 @@ function renderLibraryGuideContent(rc){
   var html=
     guideSection('How it works')+
     guideStep(1,'The Library is a knowledge archive for announcements, guides, and reference material — only players with the <strong>Library Admin</strong> role (or Super Admin) can open it.')+
-    guideStep(2,'Use <strong>+ New Entry</strong> to add a page: pick an emoji icon, a title, an optional short description, and write the content in Markdown.')+
-    guideStep(3,'Open any entry to <strong>Edit</strong>, <strong>Delete</strong>, or move it <strong>▲/▼</strong> to reorder the list.')+
+    guideStep(2,'Use <strong>+ New entry</strong> and pick the kind. A <strong>Text page</strong> is written in Markdown. A <strong>Chat message</strong> keeps emoji art from the game exactly as you paste it, spaces included.')+
+    guideStep(3,'The copy button next to a chat message copies it as it is, ready to paste in the game chat.')+
+    guideStep(4,'Open any entry to <strong>Edit</strong>, <strong>Delete</strong>, or move it <strong>▲/▼</strong> to reorder the list.')+
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Entries are shown to everyone who can open the Library, in the order you set here.</div>';
   rc.innerHTML=html;
 }
@@ -7468,29 +7479,59 @@ function renderLibraryContent(){
   else renderLibraryGrid(el);
 }
 
+// Two kinds of entries. A text page is Markdown. A chat message (emoji art, copied from the game)
+// must stay exactly as pasted, spaces included, so its content sits in a fence and nothing formats it.
+var LIB_FENCE='```message\n';
+function libIsMsg(t){ return !!(t&&t.content&&t.content.indexOf(LIB_FENCE)===0); }
+function libText(t){ var c=(t&&t.content)||''; return libIsMsg(t)?c.slice(LIB_FENCE.length).replace(/\n```$/,''):c; }
+function libWrap(text){ return LIB_FENCE+text+'\n```'; }
+// The widest line decides the letter size, so a drawing is seen whole. Very wide ones scroll sideways.
+function libFit(box){
+  if(!box) return;
+  for(var s=15;s>=8;s-=.5){ box.style.fontSize=s+'px'; if(box.scrollWidth<=box.clientWidth) break; }
+}
+function libShowMsg(box,text){
+  box.className='lib-msg'+(text?'':' nil');
+  box.textContent=text||'Your message shows here as it will be copied.';
+  if(text) libFit(box); else box.style.fontSize='';
+}
+window.addEventListener('resize',function(){ document.querySelectorAll('.lib-msg:not(.nil)').forEach(libFit); });
+function libCopy(t){
+  if(!navigator.clipboard||!navigator.clipboard.writeText){ toast('Copy not supported'); return; }
+  navigator.clipboard.writeText(libText(t)).then(function(){ toast('✅ Copied! Paste it in the game chat'); },function(){ toast('Copy failed'); });
+}
+// Messages and pages are listed apart, so up and down move an entry among its own kind.
+function libGroup(msg){ return LIBRARY_ENTRIES.filter(function(x){ return libIsMsg(x)===msg; }); }
+
 function renderLibraryDetail(el){
-  var t = LIBRARY_SELECTED;
-  var idx = LIBRARY_ENTRIES.findIndex(function(x){ return x.id===t.id; });
+  var t = LIBRARY_SELECTED, msg = libIsMsg(t), grp = libGroup(msg);
+  var idx = grp.findIndex(function(x){ return x.id===t.id; });
   el.innerHTML =
     '<div class="rules-detail">'+
       '<button class="rules-detail-back" id="libraryBack">← Back</button>'+
       '<div class="rules-detail-header">'+
-        '<div class="rules-detail-icon">'+t.emoji+'</div>'+
+        '<div class="rules-detail-icon">'+escHtml(t.emoji)+'</div>'+
         '<div>'+
           '<div class="rules-detail-title">'+escHtml(t.title)+'</div>'+
           (t.description?'<div class="rules-detail-desc">'+escHtml(t.description)+'</div>':'')+
         '</div>'+
       '</div>'+
-      '<div class="rules-md">'+
+      (msg?'<div class="lib-msg" id="libraryMsg" dir="ltr"></div>'+
+        '<button class="btn btn-p" id="libraryCopyBtn" style="margin-top:12px;">Copy message</button>'
+      :'<div class="rules-md">'+
         (t.content ? simpleMarkdown(t.content) : '<p style="color:var(--t2);font-style:italic;">No content yet.</p>')+
-      '</div>'+
+      '</div>')+
       '<div style="display:flex;gap:8px;margin-top:16px;">'+
-        (idx>0?'<button class="btn btn-g btn-sm" id="libraryMoveUpBtn" style="width:auto;padding:13px 16px;">'+icon('up')+'</button>':'')+
-        (idx<LIBRARY_ENTRIES.length-1?'<button class="btn btn-g btn-sm" id="libraryMoveDnBtn" style="width:auto;padding:13px 16px;">'+icon('down')+'</button>':'')+
+        (idx>0?'<button class="btn btn-g btn-sm" id="libraryMoveUpBtn" aria-label="Move up" style="width:auto;padding:13px 16px;">'+icon('up')+'</button>':'')+
+        (idx<grp.length-1?'<button class="btn btn-g btn-sm" id="libraryMoveDnBtn" aria-label="Move down" style="width:auto;padding:13px 16px;">'+icon('down')+'</button>':'')+
         '<button class="btn btn-g btn-sm" id="libraryEditBtn" style="flex:1;">Edit</button>'+
         '<button class="btn btn-d btn-sm" id="libraryDelBtn" style="flex:1;">Delete</button>'+
       '</div>'+
     '</div>';
+  if(msg){
+    libShowMsg(document.getElementById('libraryMsg'),libText(t));
+    document.getElementById('libraryCopyBtn').addEventListener('click',function(){ libCopy(t); });
+  }
   document.getElementById('libraryBack').addEventListener('click',function(){ LIBRARY_SELECTED=null; renderLibraryContent(); });
   document.getElementById('libraryEditBtn').addEventListener('click',function(){ LIBRARY_EDIT=LIBRARY_SELECTED; renderLibraryContent(); });
   document.getElementById('libraryDelBtn').addEventListener('click',async function(){
@@ -7502,26 +7543,17 @@ function renderLibraryDetail(el){
     LIBRARY_SELECTED=null;
     toast('🗑 Deleted'); renderLibraryContent();
   });
-  var moveUpBtn=document.getElementById('libraryMoveUpBtn');
-  if(moveUpBtn) moveUpBtn.addEventListener('click',async function(){
-    var a=LIBRARY_ENTRIES[idx],b=LIBRARY_ENTRIES[idx-1];
+  async function swap(a,b){
     var tmpO=a.order_index; a.order_index=b.order_index; b.order_index=tmpO;
     var r1=await sb.from('library_entries').update({order_index:a.order_index}).eq('id',a.id);
     var r2=await sb.from('library_entries').update({order_index:b.order_index}).eq('id',b.id);
     if(r1.error||r2.error){ toast('Error: '+(r1.error||r2.error).message); }
     LIBRARY_ENTRIES.sort(function(x,y){ return x.order_index-y.order_index; });
     renderLibraryContent();
-  });
-  var moveDnBtn=document.getElementById('libraryMoveDnBtn');
-  if(moveDnBtn) moveDnBtn.addEventListener('click',async function(){
-    var a=LIBRARY_ENTRIES[idx],b=LIBRARY_ENTRIES[idx+1];
-    var tmpO=a.order_index; a.order_index=b.order_index; b.order_index=tmpO;
-    var r1=await sb.from('library_entries').update({order_index:a.order_index}).eq('id',a.id);
-    var r2=await sb.from('library_entries').update({order_index:b.order_index}).eq('id',b.id);
-    if(r1.error||r2.error){ toast('Error: '+(r1.error||r2.error).message); }
-    LIBRARY_ENTRIES.sort(function(x,y){ return x.order_index-y.order_index; });
-    renderLibraryContent();
-  });
+  }
+  var up=document.getElementById('libraryMoveUpBtn'), dn=document.getElementById('libraryMoveDnBtn');
+  if(up) up.addEventListener('click',function(){ swap(grp[idx],grp[idx-1]); });
+  if(dn) dn.addEventListener('click',function(){ swap(grp[idx],grp[idx+1]); });
 }
 
 function renderLibraryGrid(el){
@@ -7533,74 +7565,93 @@ function renderLibraryGrid(el){
         '<div class="rules-empty-text">No entries yet.<br>Add one with the button above.</div>'+
       '</div>';
   } else {
-    var cards = LIBRARY_ENTRIES.map(function(t){
-      return '<div class="rules-topic-card" data-tid="'+t.id+'">'+
-        '<div class="rules-topic-icon">'+t.emoji+'</div>'+
+    var msgs = libGroup(true), pages = libGroup(false);
+    var list = function(entries){ return '<div class="rules-grid">'+entries.map(function(t){
+      var msg = libIsMsg(t);
+      return '<div class="rules-topic-card'+(msg?' lib-card-msg':'')+'" data-tid="'+t.id+'">'+
+        '<div class="rules-topic-icon">'+escHtml(t.emoji)+'</div>'+
         '<div class="rules-topic-title">'+escHtml(t.title)+'</div>'+
         (t.description?'<div class="rules-topic-desc">'+escHtml(t.description)+'</div>':'')+
+        (msg?'<button class="icon-btn lib-copy" data-copy="'+t.id+'" aria-label="Copy '+escHtml(t.title)+'">'+icon('copy')+'</button>':'')+
       '</div>';
-    }).join('');
-    el.innerHTML = newBtnHtml + '<div class="rules-grid">'+cards+'</div>';
+    }).join('')+'</div>'; };
+    el.innerHTML = newBtnHtml +
+      (msgs.length?'<div class="glabel" style="margin-top:6px;">Chat messages</div>'+list(msgs):'')+
+      (pages.length?(msgs.length?'<div class="glabel">Pages</div>':'')+list(pages):'');
   }
   document.getElementById('libraryNewBtn').addEventListener('click',function(){ LIBRARY_EDIT={}; renderLibraryContent(); });
+  var find=function(id){ return LIBRARY_ENTRIES.find(function(x){ return x.id===id; }); };
   el.querySelectorAll('.rules-topic-card').forEach(function(card){
-    card.addEventListener('click',function(){
-      var tid=card.dataset.tid;
-      LIBRARY_SELECTED=LIBRARY_ENTRIES.find(function(x){ return x.id===tid; });
-      renderLibraryContent();
-    });
+    card.addEventListener('click',function(){ LIBRARY_SELECTED=find(card.dataset.tid); renderLibraryContent(); });
+  });
+  el.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(ev){ ev.stopPropagation(); libCopy(find(b.dataset.copy)); });
   });
 }
 
 function renderLibraryForm(el){
   var e = LIBRARY_EDIT || {};
-  var isNew = !e.id;
+  var isNew = !e.id, msg = libIsMsg(e);
   el.innerHTML =
     '<div id="libraryEditForm" style="background:var(--surface);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px;">'+
       '<div style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">'+
         (isNew?'New Entry':'Edit Entry')+
       '</div>'+
-      '<div class="field">'+
-        '<label class="lbl">Emoji</label>'+
-        '<input class="inp" id="libraryEmoji" value="'+(e.emoji||'📌')+'" placeholder="📌" style="font-size:22px;max-width:80px;">'+
+      '<div class="seg" id="libraryKind" role="group" aria-label="Kind of entry">'+
+        [['page','Text page'],['msg','Chat message']].map(function(k){ return '<button type="button" class="nav-btn" data-kind="'+k[0]+'">'+k[1]+'</button>'; }).join('')+
       '</div>'+
       '<div class="field">'+
-        '<label class="lbl">Title</label>'+
-        '<input class="inp" id="libraryTitle" value="'+(e.title?escHtml(e.title):'')+'" placeholder="e.g. Event Announcement">'+
+        '<label class="lbl" for="libraryEmoji">Emoji</label>'+
+        '<input class="inp" id="libraryEmoji" value="'+escHtml(e.emoji||'📌')+'" placeholder="📌" style="font-size:22px;max-width:80px;">'+
       '</div>'+
       '<div class="field">'+
-        '<label class="lbl">Short Description (optional)</label>'+
-        '<input class="inp" id="libraryDesc" value="'+(e.description?escHtml(e.description):'')+'" placeholder="One-line summary">'+
+        '<label class="lbl" for="libraryTitle">Title</label>'+
+        '<input class="inp" id="libraryTitle" value="'+escHtml(e.title)+'" placeholder="e.g. Event Announcement">'+
       '</div>'+
       '<div class="field">'+
-        '<label class="lbl">Content (Markdown)</label>'+
-        '<textarea class="inp" id="libraryContentField" rows="10" style="resize:vertical;font-family:var(--mono);font-size:12px;line-height:1.6;" placeholder="# Title&#10;&#10;## Section&#10;&#10;- Item 1&#10;- Item 2">'+(e.content?e.content.replace(/</g,'&lt;'):'')+'</textarea>'+
+        '<label class="lbl" for="libraryDesc">Short Description (optional)</label>'+
+        '<input class="inp" id="libraryDesc" value="'+escHtml(e.description)+'" placeholder="One-line summary">'+
       '</div>'+
+      '<div class="field">'+
+        '<label class="lbl" for="libraryContentField" id="libraryContentLbl"></label>'+
+        '<textarea class="inp lib-raw" id="libraryContentField" rows="12"></textarea>'+
+      '</div>'+
+      '<div style="font-size:11.5px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin:4px 0 8px;">Preview</div>'+
+      '<div id="libraryMdPreview" dir="ltr" style="margin-bottom:14px;"></div>'+
       '<div style="display:flex;gap:8px;">'+
         '<button class="btn btn-p" id="librarySaveBtn" style="flex:1;">'+(isNew?'Add Entry':'Save Changes')+'</button>'+
         '<button class="btn btn-g btn-sm" id="libraryCancelBtn" style="width:auto;padding:13px 18px;">Cancel</button>'+
       '</div>'+
-      (e.id?'<div style="margin-top:10px;">'+
-        '<div style="height:1px;background:var(--b);margin-bottom:10px;"></div>'+
-        '<div style="font-size:11.5px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Markdown Preview</div>'+
-        '<div class="rules-md" id="libraryMdPreview" style="font-size:12px;">'+simpleMarkdown(e.content||'')+'</div>'+
-      '</div>':'')+
     '</div>';
 
   document.getElementById('libraryCancelBtn').addEventListener('click',function(){ LIBRARY_EDIT=undefined; renderLibraryContent(); });
 
-  var contentTa = document.getElementById('libraryContentField');
-  var previewEl = document.getElementById('libraryMdPreview');
-  if(contentTa && previewEl){
-    contentTa.addEventListener('input',function(){ previewEl.innerHTML=simpleMarkdown(contentTa.value); });
+  var ta = document.getElementById('libraryContentField'), box = document.getElementById('libraryMdPreview');
+  ta.value = libText(e); // as a value, not as HTML: that would drop a first empty line and decode &amp;
+  function preview(){
+    if(msg){ libShowMsg(box,ta.value); return; }
+    box.className='rules-md'; box.style.fontSize='12px';
+    box.innerHTML=ta.value?simpleMarkdown(ta.value):'<p style="color:var(--t3);">Your text shows here.</p>';
   }
+  function setKind(m){
+    msg=m;
+    el.querySelectorAll('[data-kind]').forEach(function(b){ var on=(b.dataset.kind==='msg')===m; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+    document.getElementById('libraryContentLbl').textContent=m?'Message, exactly as in the game':'Content (Markdown)';
+    ta.classList.toggle('msg',m); ta.wrap=m?'off':'soft'; ta.spellcheck=!m;
+    ta.placeholder=m?'Copy the message in the game and paste it here':'# Title\n\n## Section\n\n- Item 1\n- Item 2';
+    preview();
+  }
+  el.querySelectorAll('[data-kind]').forEach(function(b){ b.addEventListener('click',function(){ setKind(b.dataset.kind==='msg'); }); });
+  ta.addEventListener('input',preview);
+  setKind(msg);
 
   document.getElementById('librarySaveBtn').addEventListener('click',async function(){
     var emoji = (document.getElementById('libraryEmoji').value.trim()||'📌');
     var title = document.getElementById('libraryTitle').value.trim();
     var desc  = document.getElementById('libraryDesc').value.trim();
-    var content = document.getElementById('libraryContentField').value;
+    var content = msg?libWrap(ta.value):ta.value;
     if(!title){ toast('⚠️ Title required'); return; }
+    if(msg&&!ta.value.trim()){ toast('⚠️ Paste the message first'); return; }
     var saveBtn=document.getElementById('librarySaveBtn');
     saveBtn.disabled=true; saveBtn.textContent='Saving...';
     if(LIBRARY_EDIT&&LIBRARY_EDIT.id){
