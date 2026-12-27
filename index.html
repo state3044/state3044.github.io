@@ -777,6 +777,7 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .team-hdr{display:flex;align-items:baseline;gap:10px;margin:16px 4px 8px;}
 .team-name{flex:1;min-width:0;font-size:15px;font-weight:800;color:var(--t);}
 .team-count{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;}
+.war-gen{margin-left:8px;font-size:12px;font-weight:500;color:var(--t3);}
 .war-pick{display:flex;align-items:center;gap:12px;margin-bottom:6px;padding:0 14px;min-height:46px;font-size:14px;font-weight:600;cursor:pointer;}
 .war-pick input{width:20px;height:20px;flex:none;accent-color:var(--ac);}
 .war-pick span{flex:1;}.war-pick small{font-size:12px;font-weight:500;color:var(--t3);}.war-pick.used{opacity:.55;cursor:default;}
@@ -3181,6 +3182,7 @@ var WAR_TAB     = 'board'; // board | admin | heroes
 var WAR_EDIT_TEAM    = null; // null=new, obj=editing (war_teams row)
 var WAR_EDIT_MEMBERS = []; // in-memory squad rows while editing/creating a team
 var WAR_EDIT_HERO    = undefined; // undefined=hidden, {}=new, obj=editing
+var WAR_GEN          = null; // current generation (war_settings), null = show all heroes
 var WAR_HERO_PICK    = null; // Heroes tab: null, or the Set of ids ticked for deletion
 
 // RALLY TIMER STATE — working roster is saved per admin in rally_timer_state
@@ -3578,7 +3580,8 @@ async function loadAll(){
     sb.from('alliance_colors').select('*').order('ord').order('alliance'),
     sb.rpc('my_troops'),
     homeBearFetch(), // own Bear Trap wave for the Welcome card
-    shFetch().then(function(e){ return {data:null,error:e}; },function(){ return {data:null,error:null}; }) // Home line; the module loads again on open
+    shFetch().then(function(e){ return {data:null,error:e}; },function(){ return {data:null,error:null}; }), // Home line; the module loads again on open
+    sb.from('war_settings').select('*').eq('id',1).maybeSingle()
   ]));
   var r3=results[0],r5=results[2],r6=results[3];
   var r10=results[7];
@@ -3604,6 +3607,7 @@ async function loadAll(){
   if(!rNOT.error&&rNOT.data) PENDING_NOTIFS=rNOT.data;
   var rWH=results[16], rWT=results[17], rWM=results[18], rAC=results[19];
   if(!rWH.error&&rWH.data) WAR_HEROES=rWH.data;
+  if(!results[23].error) WAR_GEN=results[23].data&&results[23].data.current_gen||null;
   if(!rWT.error&&rWT.data) WAR_TEAMS=rWT.data;
   if(!rWM.error&&rWM.data) WAR_MEMBERS=rWM.data;
   // The state's alliances: one row each in alliance_colors (tag, colour, order), kept in Admin → Alliances.
@@ -5965,7 +5969,7 @@ var AUDIT_TABLE_LABEL = {
   players:'Players', admin_roles:'Roles', alliance_reps:'Alliance reps', alliance_colors:'Alliance colours',
   transfer_periods:'Transfer periods', transfer_invites:'Transfer invites', id_change_requests:'Name/ID requests',
   rules_topics:'Rules', library_entries:'Library',
-  cj_teams:'CJ teams', cj_team_members:'CJ members', war_teams:'War teams', war_team_members:'War members', war_heroes:'War heroes',
+  cj_teams:'CJ teams', cj_team_members:'CJ members', war_teams:'War teams', war_team_members:'War members', war_heroes:'War heroes', war_settings:'War settings',
   rally_timer_presets:'Rally presets',
   bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players'
 };
@@ -6232,7 +6236,7 @@ function renderWarTeamGuideContent(rc){
     html+=guideSection('As a War Team Admin, you can:','var(--green)');
     html+=guideStep('•','Create, edit, and delete teams in the <strong>Admin</strong> tab.');
     html+=guideStep('•','Use <strong>Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
-    html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
+    html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
   }
   rc.innerHTML=html;
 }
@@ -9417,23 +9421,26 @@ function warHeroName(id){
   return h?h.name:'—';
 }
 
-// Options for one class-locked hero slot (see renderFormationFields).
-function warHeroOptsForClass(cls, selId){
-  var inClass=WAR_HEROES.filter(function(h){ return h.class===cls; });
-  return '<option value="">'+cls+' hero</option>'+inClass.map(function(h){
-    return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+'>'+escHtml(h.name)+'</option>';
+// Heroes of one class up to the current generation, newest first. keepId: a hero a team already
+// uses stays in its list even when its generation is hidden, or saving the team would drop it.
+function warHeroList(cls, keepId){
+  return WAR_HEROES.filter(function(h){ return h.class===cls&&(!WAR_GEN||!h.gen||h.gen<=WAR_GEN||h.id===keepId); })
+    .sort(function(a,b){ return (b.gen||0)-(a.gen||0)||a.name.localeCompare(b.name); });
+}
+function warHeroOpts(list, selId){
+  return list.map(function(h){
+    return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+'>'+escHtml(h.name)+(h.gen?' · Gen '+h.gen:'')+'</option>';
   }).join('');
 }
-
-// Options spanning every hero regardless of class — used for a squad
-// member's single hero slot (see renderMemberHeroFields), which isn't
-// class-locked the way the leader's formation slots are.
+// Options for one class-locked hero slot (see renderFormationFields).
+function warHeroOptsForClass(cls, selId){
+  return '<option value="">'+cls+' hero</option>'+warHeroOpts(warHeroList(cls,selId),selId);
+}
+// Options for a squad member's only hero, of any class (see renderMemberHeroFields).
 function warHeroOptsAll(selId){
   return '<option value="">First hero</option>'+['Infantry','Lancer','Marksman','Support'].map(function(c){
-    var list=WAR_HEROES.filter(function(h){ return h.class===c; });
-    return list.length?'<optgroup label="'+c+'">'+list.map(function(h){
-      return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+'>'+escHtml(h.name)+'</option>';
-    }).join('')+'</optgroup>':'';
+    var list=warHeroList(c,selId);
+    return list.length?'<optgroup label="'+c+'">'+warHeroOpts(list,selId)+'</optgroup>':'';
   }).join('');
 }
 
@@ -9603,9 +9610,10 @@ function readMemberHeroes(prefix){
 }
 
 function setFormationFields(prefix, values){
-  document.getElementById(prefix+'Hero1').value=values.hero1||'';
-  document.getElementById(prefix+'Hero2').value=values.hero2||'';
-  document.getElementById(prefix+'Hero3').value=values.hero3||'';
+  ['Infantry','Lancer','Marksman'].forEach(function(cls,i){
+    var id=values['hero'+(i+1)]||'', s=document.getElementById(prefix+'Hero'+(i+1));
+    s.innerHTML=warHeroOptsForClass(cls,id); s.value=id;
+  });
   document.getElementById(prefix+'Inf').value=values.infantry_pct!=null?values.infantry_pct:'';
   document.getElementById(prefix+'Lan').value=values.lancer_pct!=null?values.lancer_pct:'';
   document.getElementById(prefix+'Mar').value=values.marksman_pct!=null?values.marksman_pct:'';
@@ -9919,17 +9927,17 @@ function countHeroUsage(heroId){
 function renderWarHeroesAdmin(el){
   var classes=['Infantry','Lancer','Marksman','Support'], pick=WAR_HERO_PICK;
   var listHtml = classes.map(function(cls){
-    var inClass=WAR_HEROES.filter(function(h){ return h.class===cls; });
+    var inClass=warHeroList(cls);
     if(!inClass.length) return '';
     return '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin:10px 0 6px;">'+cls+' <span class="glabel-n">'+inClass.length+'</span></div>'+
       inClass.map(function(h){
         if(pick){
           var used=heroInUse(h.id);
           return '<label class="card war-pick'+(used?' used':'')+'"><input type="checkbox" class="warHeroPick" value="'+h.id+'"'+(pick.has(h.id)?' checked':'')+(used?' disabled':'')+'>'+
-            '<span>'+escHtml(h.name)+'</span>'+(used?'<small>In a team</small>':'')+'</label>';
+            '<span>'+escHtml(h.name)+'</span>'+(used?'<small>In a team</small>':h.gen?'<small>Gen '+h.gen+'</small>':'')+'</label>';
         }
         return '<div class="card" style="margin-bottom:6px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">'+
-          '<span style="font-size:13px;font-weight:600;">'+escHtml(h.name)+'</span>'+
+          '<span style="font-size:13px;font-weight:600;">'+escHtml(h.name)+(h.gen?'<small class="war-gen">Gen '+h.gen+'</small>':'')+'</span>'+
           '<div style="display:flex;gap:6px;flex-shrink:0;">'+
             '<button class="btn btn-g btn-sm warHeroEditBtn" data-id="'+h.id+'">'+icon('edit')+'</button>'+
             '<button class="btn btn-d btn-sm warHeroDelBtn" data-id="'+h.id+'">'+icon('trash')+'</button>'+
@@ -9950,6 +9958,7 @@ function renderWarHeroesAdmin(el){
           classes.map(function(c){ return '<option value="'+c+'"'+(e.class===c?' selected':'')+'>'+c+'</option>'; }).join('')+
         '</select>'+
       '</div>'+
+      '<div class="field"><label class="lbl" for="warHeroGen">Generation (empty = always shown)</label><input class="inp" id="warHeroGen" type="number" inputmode="numeric" min="1" max="99" value="'+(isNew?WAR_GEN||'':e.gen||'')+'"></div>'+
       '<div style="display:flex;gap:8px;">'+
         '<button class="btn btn-p" id="warHeroSaveBtn" style="flex:1;">'+(isNew?'Add Hero':'Save Changes')+'</button>'+
         '<button class="btn btn-g btn-sm" id="warHeroCancelBtn" style="width:auto;padding:13px 18px;">Cancel</button>'+
@@ -9958,11 +9967,27 @@ function renderWarHeroesAdmin(el){
     '</div>';
   })();
 
+  // Up to which generation heroes show, here and in the team form
+  var top=WAR_HEROES.reduce(function(m,h){ return Math.max(m,h.gen||0); },WAR_GEN||0), shown=0, genOpts='<option value="">All generations</option>';
+  classes.forEach(function(c){ shown+=warHeroList(c).length; });
+  for(var g=1;g<=top;g++) genOpts+='<option value="'+g+'"'+(g===WAR_GEN?' selected':'')+'>Gen '+g+'</option>';
+  var later=WAR_HEROES.length-shown;
+  var genHtml=top?'<div class="card" style="margin-bottom:14px;"><label class="lbl" for="warGen">Current generation</label><select class="sel" id="warGen">'+genOpts+'</select>'+
+    '<div style="font-size:12px;color:var(--t2);margin-top:8px;line-height:1.5;">'+(WAR_GEN?(later?later+' heroes of later generations are hidden. ':'')+'Raise it when a new generation arrives.':'Pick your state\'s generation to hide the heroes that are not out yet.')+'</div></div>':'';
+
   el.innerHTML=
     (pick?'<div class="war-pickbar"><span id="warPickCount"></span><button class="btn btn-sm btn-g" id="warPickCancel">Cancel</button><button class="btn btn-d btn-sm" id="warPickDel">'+ico('trash')+'Delete</button></div>'
-      :'<button class="btn btn-p" id="warHeroNewBtn" style="margin-bottom:14px;">+ New Hero</button>'+formHtml+
-        (WAR_HEROES.length?'<div class="glabel-row" style="margin-top:4px;"><span class="glabel">Heroes<span class="glabel-n">'+WAR_HEROES.length+'</span></span><button class="link-btn" id="warPickOn">Select</button></div>':''))+
+      :genHtml+'<button class="btn btn-p" id="warHeroNewBtn" style="margin-bottom:14px;">+ New Hero</button>'+formHtml+
+        (WAR_HEROES.length?'<div class="glabel-row" style="margin-top:4px;"><span class="glabel">Heroes<span class="glabel-n">'+shown+'</span></span><button class="link-btn" id="warPickOn">Select</button></div>':''))+
     listHtml;
+
+  var genSel=document.getElementById('warGen');
+  if(genSel) genSel.addEventListener('change',async function(){
+    var v=genSel.value?Number(genSel.value):null; genSel.disabled=true;
+    var r=await sb.from('war_settings').update({current_gen:v}).eq('id',1).select().single();
+    if(r.error){ toast('Error: '+r.error.message); genSel.value=WAR_GEN||''; genSel.disabled=false; return; }
+    WAR_GEN=v; toast(v?'✅ Heroes up to Gen '+v:'✅ All generations'); renderWarHeroesAdmin(el);
+  });
 
   // Select mode: tick the heroes nobody needs and delete them in one go
   var on=document.getElementById('warPickOn');
@@ -9996,18 +10021,20 @@ function renderWarHeroesAdmin(el){
     var name=document.getElementById('warHeroName').value.trim();
     var cls=document.getElementById('warHeroClass').value;
     var errEl=document.getElementById('warHeroFormErr');
+    var gen=document.getElementById('warHeroGen').value.trim(); gen=gen===''?null:Number(gen);
     if(!name){ errEl.textContent='Name is required.'; return; }
+    if(gen!==null&&!(Number.isInteger(gen)&&gen>=1&&gen<=99)){ errEl.textContent='Generation must be a number from 1 to 99.'; return; }
     saveBtn.disabled=true; saveBtn.textContent='Saving...';
     if(WAR_EDIT_HERO&&WAR_EDIT_HERO.id){
-      var r=await sb.from('war_heroes').update({name:name,class:cls}).eq('id',WAR_EDIT_HERO.id).select().single();
+      var r=await sb.from('war_heroes').update({name:name,class:cls,gen:gen}).eq('id',WAR_EDIT_HERO.id).select().single();
       if(r.error){ errEl.textContent='Error: '+r.error.message; saveBtn.disabled=false; saveBtn.textContent='Save Changes'; return; }
       WAR_HEROES=WAR_HEROES.map(function(x){ return x.id===r.data.id?r.data:x; });
     } else {
-      var r=await sb.from('war_heroes').insert({name:name,class:cls}).select().single();
+      var r=await sb.from('war_heroes').insert({name:name,class:cls,gen:gen}).select().single();
       if(r.error){ errEl.textContent='Error: '+r.error.message; saveBtn.disabled=false; saveBtn.textContent='Add Hero'; return; }
       WAR_HEROES.push(r.data);
     }
-    WAR_EDIT_HERO=undefined; toast('✅ Saved!'); renderWarHeroesAdmin(el);
+    WAR_EDIT_HERO=undefined; toast(WAR_GEN&&gen>WAR_GEN?'✅ Saved! Shows from Gen '+gen:'✅ Saved!'); renderWarHeroesAdmin(el);
   });
 
   el.querySelectorAll('.warHeroEditBtn').forEach(function(btn){
