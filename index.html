@@ -6219,9 +6219,9 @@ function renderLibraryGuideContent(rc){
     guideStep(1,'The Library is a knowledge archive for announcements, guides, and reference material — only players with the <strong>Library Admin</strong> role (or Super Admin) can open it.')+
     guideStep(2,'Use <strong>+ New entry</strong> and pick the kind. A <strong>Text page</strong> is written in Markdown. A <strong>Chat message</strong> keeps emoji art from the game exactly as you paste it, spaces included.')+
     guideStep(3,'The copy button next to a chat message copies it as it is, ready to paste in the game chat.')+
-    guideStep(4,'Give chat messages a <strong>Group</strong> to keep them sorted. Tap a group above the list to see only that one, or to rename it.')+
-    guideStep(5,'Open any entry to <strong>Edit</strong>, <strong>Delete</strong>, or move it <strong>▲/▼</strong> to reorder the list.')+
-    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Entries are shown to everyone who can open the Library, in the order you set here.</div>';
+    guideStep(4,'Give chat messages a <strong>Group</strong> to keep them sorted. Tap a group above the list to see only that one, or to rename it. Messages are listed by title, A to Z.')+
+    guideStep(5,'Open any entry to <strong>Edit</strong> or <strong>Delete</strong> it. Pages also have arrows to set their order by hand.')+
+    '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Entries are shown to everyone who can open the Library.</div>';
   rc.innerHTML=html;
 }
 function renderWarTeamGuideContent(rc){
@@ -7533,8 +7533,13 @@ function libCopy(t){
   if(!navigator.clipboard||!navigator.clipboard.writeText){ toast('Copy not supported'); return; }
   navigator.clipboard.writeText(libText(t)).then(function(){ toast('✅ Copied! Paste it in the game chat'); },function(){ toast('Copy failed'); });
 }
-// Messages and pages are listed apart, messages by group: up and down move an entry in its own list.
-function libPeers(msg,group){ return LIBRARY_ENTRIES.filter(function(x){ return libIsMsg(x)===msg&&(!msg||group==null||libGrp(x)===group); }); }
+// Messages and pages are listed apart. Messages go by group and title, A to Z; pages keep the
+// order the admin gives them with up and down. An emoji or a sign in front of a title does not count.
+function libKey(t){ return String(t.title||'').replace(/^[^\p{L}\p{N}]+/u,'')||String(t.title||''); }
+function libPeers(msg,group){
+  var r=LIBRARY_ENTRIES.filter(function(x){ return libIsMsg(x)===msg&&(!msg||group==null||libGrp(x)===group); });
+  return msg?r.sort(function(a,b){ return libKey(a).localeCompare(libKey(b),undefined,{sensitivity:'base',numeric:true}); }):r;
+}
 function libRename(old){
   openModal({title:'Rename group',size:'sm',
     bodyHtml:'<label class="lbl" for="libRenInp">Group name</label><input class="inp" id="libRenInp" maxlength="30" autocomplete="off" value="'+escHtml(old)+'">'+
@@ -7572,8 +7577,8 @@ function renderLibraryDetail(el){
         (t.content ? simpleMarkdown(t.content) : '<p style="color:var(--t2);font-style:italic;">No content yet.</p>')+
       '</div>')+
       '<div style="display:flex;gap:8px;margin-top:16px;">'+
-        (idx>0?'<button class="btn btn-g btn-sm" id="libraryMoveUpBtn" aria-label="Move up" style="width:auto;padding:13px 16px;">'+icon('up')+'</button>':'')+
-        (idx<grp.length-1?'<button class="btn btn-g btn-sm" id="libraryMoveDnBtn" aria-label="Move down" style="width:auto;padding:13px 16px;">'+icon('down')+'</button>':'')+
+        (!msg&&idx>0?'<button class="btn btn-g btn-sm" id="libraryMoveUpBtn" aria-label="Move up" style="width:auto;padding:13px 16px;">'+icon('up')+'</button>':'')+
+        (!msg&&idx<grp.length-1?'<button class="btn btn-g btn-sm" id="libraryMoveDnBtn" aria-label="Move down" style="width:auto;padding:13px 16px;">'+icon('down')+'</button>':'')+
         '<button class="btn btn-g btn-sm" id="libraryEditBtn" style="flex:1;">Edit</button>'+
         '<button class="btn btn-d btn-sm" id="libraryDelBtn" style="flex:1;">Delete</button>'+
       '</div>'+
