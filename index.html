@@ -926,6 +926,12 @@ button.sh-t{cursor:pointer;min-height:60px;}button.sh-t:active{border-color:var(
 .lib-card-msg::after{content:none;}
 .lib-copy{grid-column:3;grid-row:1 / span 2;color:var(--ac);width:44px;height:44px;}
 .lib-card-msg>.rules-topic-title:nth-last-child(2){grid-row:1 / span 2;}
+.lib-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 4px;padding:0 16px;}
+.lib-chips::-webkit-scrollbar{display:none;}
+.lib-chips .cx-chip{flex:none;white-space:nowrap;}
+.lib-chips .cx-chip small{margin-left:6px;font-size:12px;font-weight:600;opacity:.7;}
+.lib-grp{font-size:14px;font-weight:700;color:var(--t);margin:16px 4px 8px;overflow-wrap:anywhere;}
+.lib-pick{margin-top:8px;}
 .lib-raw{resize:vertical;line-height:1.5;}
 .lib-raw.msg{white-space:pre;overflow-x:auto;font-family:system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;}
 
@@ -3262,6 +3268,7 @@ var RULES_EDIT     = undefined; // undefined=hidden, {}=new, obj=editing
 var LIBRARY_ENTRIES  = []; // library_entries
 var LIBRARY_SELECTED = null; // selected entry obj
 var LIBRARY_EDIT     = undefined; // undefined=hidden, {}=new, obj=editing
+var LIBRARY_GROUP    = null; // chat messages: null=all, ''=no group, else the group shown
 
 // MODULE HEADER CONFIGS
 var MOD_COLORS = {
@@ -4087,7 +4094,7 @@ function homeModules(){
     {id:'goRules',mod:'rules',group:'State',key:'rules',color:MOD_COLORS.rules.text,title:'State Rules',short:'State Rules',sub:'State rules & regulations',
       go:open('rules',function(){ RULES_TAB='board'; RULES_SELECTED=null; })},
     {id:'goLibrary',mod:'library',group:'State',key:'library',color:MOD_COLORS.library.text,title:'Library',short:'Library',sub:'Announcements & knowledge archive',
-      go:open('library',function(){ LIBRARY_SELECTED=null; LIBRARY_EDIT=undefined; })},
+      go:open('library',function(){ LIBRARY_SELECTED=null; LIBRARY_EDIT=undefined; LIBRARY_GROUP=null; })},
     {id:'goCalc',mod:'calculators',group:'Tools',key:'calculators',color:MOD_COLORS.calculators.text,title:'Calculators',short:'Calculators',sub:'Buildings, pets, gear, charms, experts',
       go:open('calculators')}
   ].filter(Boolean);
@@ -6198,7 +6205,8 @@ function renderLibraryGuideContent(rc){
     guideStep(1,'The Library is a knowledge archive for announcements, guides, and reference material — only players with the <strong>Library Admin</strong> role (or Super Admin) can open it.')+
     guideStep(2,'Use <strong>+ New entry</strong> and pick the kind. A <strong>Text page</strong> is written in Markdown. A <strong>Chat message</strong> keeps emoji art from the game exactly as you paste it, spaces included.')+
     guideStep(3,'The copy button next to a chat message copies it as it is, ready to paste in the game chat.')+
-    guideStep(4,'Open any entry to <strong>Edit</strong>, <strong>Delete</strong>, or move it <strong>▲/▼</strong> to reorder the list.')+
+    guideStep(4,'Give chat messages a <strong>Group</strong> to keep them sorted. Tap a group above the list to see only that one, or to rename it.')+
+    guideStep(5,'Open any entry to <strong>Edit</strong>, <strong>Delete</strong>, or move it <strong>▲/▼</strong> to reorder the list.')+
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Entries are shown to everyone who can open the Library, in the order you set here.</div>';
   rc.innerHTML=html;
 }
@@ -7481,10 +7489,21 @@ function renderLibraryContent(){
 
 // Two kinds of entries. A text page is Markdown. A chat message (emoji art, copied from the game)
 // must stay exactly as pasted, spaces included, so its content sits in a fence and nothing formats it.
-var LIB_FENCE='```message\n';
-function libIsMsg(t){ return !!(t&&t.content&&t.content.indexOf(LIB_FENCE)===0); }
-function libText(t){ var c=(t&&t.content)||''; return libIsMsg(t)?c.slice(LIB_FENCE.length).replace(/\n```$/,''):c; }
-function libWrap(text){ return LIB_FENCE+text+'\n```'; }
+// The first line of the fence carries the group: ```message Christmas
+var LIB_FENCE=/^```message(?: ([^\n]*))?\n/;
+function libIsMsg(t){ return LIB_FENCE.test((t&&t.content)||''); }
+function libText(t){ var c=(t&&t.content)||''; return libIsMsg(t)?c.replace(LIB_FENCE,'').replace(/\n```$/,''):c; }
+function libGrp(t){ var m=LIB_FENCE.exec((t&&t.content)||''); return m&&m[1]||''; }
+function libWrap(text,group){ return '```message'+(group?' '+group:'')+'\n'+text+'\n```'; }
+// Every group once, A to Z. A name typed in other letter case is the same group.
+function libGroups(){
+  var r=[]; LIBRARY_ENTRIES.forEach(function(t){ var g=libGrp(t); if(g&&r.indexOf(g)<0) r.push(g); });
+  return r.sort(function(a,b){ return a.localeCompare(b); });
+}
+function libGrpName(v){
+  v=String(v||'').replace(/\s+/g,' ').trim();
+  return libGroups().find(function(g){ return g.toLowerCase()===v.toLowerCase(); })||v;
+}
 // The widest line decides the letter size, so a drawing is seen whole. Very wide ones scroll sideways.
 function libFit(box){
   if(!box) return;
@@ -7500,11 +7519,27 @@ function libCopy(t){
   if(!navigator.clipboard||!navigator.clipboard.writeText){ toast('Copy not supported'); return; }
   navigator.clipboard.writeText(libText(t)).then(function(){ toast('✅ Copied! Paste it in the game chat'); },function(){ toast('Copy failed'); });
 }
-// Messages and pages are listed apart, so up and down move an entry among its own kind.
-function libGroup(msg){ return LIBRARY_ENTRIES.filter(function(x){ return libIsMsg(x)===msg; }); }
+// Messages and pages are listed apart, messages by group: up and down move an entry in its own list.
+function libPeers(msg,group){ return LIBRARY_ENTRIES.filter(function(x){ return libIsMsg(x)===msg&&(!msg||group==null||libGrp(x)===group); }); }
+function libRename(old){
+  openModal({title:'Rename group',size:'sm',
+    bodyHtml:'<label class="lbl" for="libRenInp">Group name</label><input class="inp" id="libRenInp" maxlength="30" autocomplete="off" value="'+escHtml(old)+'">'+
+      '<p style="font-size:12px;color:var(--t2);margin:8px 0 0;">Changes it on every message of the group. Leave it empty to take the messages out of the group.</p>',
+    actions:[{label:'Cancel',kind:'ghost',onClick:function(close){ close(); }},{label:'Save',kind:'primary',onClick:async function(close){
+      var raw=document.getElementById('libRenInp').value.replace(/\s+/g,' ').trim(), g=raw.toLowerCase()===old.toLowerCase()?raw:libGrpName(raw);
+      close(); if(g===old) return;
+      var err=null, list=libPeers(true,old);
+      for(var i=0;i<list.length&&!err;i++){
+        var c=libWrap(libText(list[i]),g), r=await sb.from('library_entries').update({content:c}).eq('id',list[i].id);
+        if(r.error) err=r.error; else list[i].content=c;
+      }
+      LIBRARY_GROUP=err||!g?null:g;
+      toast(err?'Error: '+err.message:'✅ Saved!'); renderLibraryContent();
+    }}]});
+}
 
 function renderLibraryDetail(el){
-  var t = LIBRARY_SELECTED, msg = libIsMsg(t), grp = libGroup(msg);
+  var t = LIBRARY_SELECTED, msg = libIsMsg(t), grp = libPeers(msg,libGrp(t));
   var idx = grp.findIndex(function(x){ return x.id===t.id; });
   el.innerHTML =
     '<div class="rules-detail">'+
@@ -7514,6 +7549,7 @@ function renderLibraryDetail(el){
         '<div>'+
           '<div class="rules-detail-title">'+escHtml(t.title)+'</div>'+
           (t.description?'<div class="rules-detail-desc">'+escHtml(t.description)+'</div>':'')+
+          (libGrp(t)?'<div class="rules-detail-desc">Group: '+escHtml(libGrp(t))+'</div>':'')+
         '</div>'+
       '</div>'+
       (msg?'<div class="lib-msg" id="libraryMsg" dir="ltr"></div>'+
@@ -7565,7 +7601,9 @@ function renderLibraryGrid(el){
         '<div class="rules-empty-text">No entries yet.<br>Add one with the button above.</div>'+
       '</div>';
   } else {
-    var msgs = libGroup(true), pages = libGroup(false);
+    var msgs = libPeers(true), pages = libPeers(false), groups = libGroups(), loose = libPeers(true,'');
+    if(LIBRARY_GROUP!==null&&!libPeers(true,LIBRARY_GROUP).length) LIBRARY_GROUP=null;
+    var keys = groups.concat(loose.length?['']:[]);
     var list = function(entries){ return '<div class="rules-grid">'+entries.map(function(t){
       var msg = libIsMsg(t);
       return '<div class="rules-topic-card'+(msg?' lib-card-msg':'')+'" data-tid="'+t.id+'">'+
@@ -7575,11 +7613,22 @@ function renderLibraryGrid(el){
         (msg?'<button class="icon-btn lib-copy" data-copy="'+t.id+'" aria-label="Copy '+escHtml(t.title)+'">'+icon('copy')+'</button>':'')+
       '</div>';
     }).join('')+'</div>'; };
-    el.innerHTML = newBtnHtml +
-      (msgs.length?'<div class="glabel" style="margin-top:6px;">Chat messages</div>'+list(msgs):'')+
+    var chip = function(v,label,n){ var on=LIBRARY_GROUP===v; return '<button type="button" class="cx-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-grp="'+(v===null?'*':'='+escHtml(v))+'">'+escHtml(label)+'<small>'+n+'</small></button>'; };
+    var msgHtml = !msgs.length?'':'<div class="glabel" style="margin-top:6px;">Chat messages</div>'+(!groups.length?list(msgs):
+      '<div class="lib-chips">'+chip(null,'All',msgs.length)+keys.map(function(g){ return chip(g,g||'No group',libPeers(true,g).length); }).join('')+'</div>'+
+      (LIBRARY_GROUP===null?keys.map(function(g){ return '<div class="lib-grp">'+escHtml(g||'No group')+'</div>'+list(libPeers(true,g)); }).join('')
+        :'<div style="height:10px;"></div>'+list(libPeers(true,LIBRARY_GROUP))+(LIBRARY_GROUP?'<button class="btn btn-g" id="libraryRenBtn" style="margin-top:12px;">Rename group</button>':'')));
+    if(LIBRARY_GROUP!==null) pages=[];
+    el.innerHTML = newBtnHtml + msgHtml +
       (pages.length?(msgs.length?'<div class="glabel">Pages</div>':'')+list(pages):'');
   }
   document.getElementById('libraryNewBtn').addEventListener('click',function(){ LIBRARY_EDIT={}; renderLibraryContent(); });
+  el.querySelectorAll('[data-grp]').forEach(function(b){ b.addEventListener('click',function(){
+    var v=b.dataset.grp, box=b.parentNode, x=box.scrollLeft;
+    LIBRARY_GROUP=v==='*'?null:v.slice(1); renderLibraryContent();
+    var n=document.querySelector('#libraryContent .lib-chips'); if(n) n.scrollLeft=x;
+  }); });
+  var ren=document.getElementById('libraryRenBtn'); if(ren) ren.addEventListener('click',function(){ libRename(LIBRARY_GROUP); });
   var find=function(id){ return LIBRARY_ENTRIES.find(function(x){ return x.id===id; }); };
   el.querySelectorAll('.rules-topic-card').forEach(function(card){
     card.addEventListener('click',function(){ LIBRARY_SELECTED=find(card.dataset.tid); renderLibraryContent(); });
@@ -7591,7 +7640,8 @@ function renderLibraryGrid(el){
 
 function renderLibraryForm(el){
   var e = LIBRARY_EDIT || {};
-  var isNew = !e.id, msg = libIsMsg(e);
+  var isNew = !e.id, msg = libIsMsg(e)||(isNew&&LIBRARY_GROUP!==null); // a new entry starts in the group on screen
+  var groups = libGroups();
   el.innerHTML =
     '<div id="libraryEditForm" style="background:var(--surface);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px;">'+
       '<div style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">'+
@@ -7611,6 +7661,11 @@ function renderLibraryForm(el){
       '<div class="field">'+
         '<label class="lbl" for="libraryDesc">Short Description (optional)</label>'+
         '<input class="inp" id="libraryDesc" value="'+escHtml(e.description)+'" placeholder="One-line summary">'+
+      '</div>'+
+      '<div class="field" id="libraryGrpField">'+
+        '<label class="lbl" for="libraryGrp">Group (optional)</label>'+
+        '<input class="inp" id="libraryGrp" maxlength="30" autocomplete="off" value="'+escHtml(isNew?LIBRARY_GROUP:libGrp(e))+'" placeholder="e.g. Christmas">'+
+        (groups.length?'<div class="cx-chips lib-pick">'+groups.map(function(g){ return '<button type="button" class="cx-chip" data-pick="'+escHtml(g)+'">'+escHtml(g)+'</button>'; }).join('')+'</div>':'')+
       '</div>'+
       '<div class="field">'+
         '<label class="lbl" for="libraryContentField" id="libraryContentLbl"></label>'+
@@ -7633,8 +7688,14 @@ function renderLibraryForm(el){
     box.className='rules-md'; box.style.fontSize='12px';
     box.innerHTML=ta.value?simpleMarkdown(ta.value):'<p style="color:var(--t3);">Your text shows here.</p>';
   }
+  var grpInp = document.getElementById('libraryGrp'), picks = el.querySelectorAll('[data-pick]');
+  function markPick(){ var g=libGrpName(grpInp.value); picks.forEach(function(b){ var on=b.dataset.pick===g; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
+  // Tapping the chosen group again takes it off
+  picks.forEach(function(b){ b.addEventListener('click',function(){ grpInp.value=b.classList.contains('on')?'':b.dataset.pick; markPick(); }); });
+  grpInp.addEventListener('input',markPick); markPick();
   function setKind(m){
     msg=m;
+    document.getElementById('libraryGrpField').hidden=!m;
     el.querySelectorAll('[data-kind]').forEach(function(b){ var on=(b.dataset.kind==='msg')===m; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
     document.getElementById('libraryContentLbl').textContent=m?'Message, exactly as in the game':'Content (Markdown)';
     ta.classList.toggle('msg',m); ta.wrap=m?'off':'soft'; ta.spellcheck=!m;
@@ -7649,7 +7710,7 @@ function renderLibraryForm(el){
     var emoji = (document.getElementById('libraryEmoji').value.trim()||'📌');
     var title = document.getElementById('libraryTitle').value.trim();
     var desc  = document.getElementById('libraryDesc').value.trim();
-    var content = msg?libWrap(ta.value):ta.value;
+    var content = msg?libWrap(ta.value,libGrpName(grpInp.value)):ta.value;
     if(!title){ toast('⚠️ Title required'); return; }
     if(msg&&!ta.value.trim()){ toast('⚠️ Paste the message first'); return; }
     var saveBtn=document.getElementById('librarySaveBtn');
@@ -7665,6 +7726,7 @@ function renderLibraryForm(el){
       if(r.error){ toast('Error: '+r.error.message); saveBtn.disabled=false; saveBtn.textContent='Add Entry'; return; }
       LIBRARY_ENTRIES.push(r.data);
       LIBRARY_SELECTED=null;
+      if(LIBRARY_GROUP!==null&&(!msg||libGrp(r.data)!==LIBRARY_GROUP)) LIBRARY_GROUP=null; // else the new entry would be out of sight
     }
     LIBRARY_EDIT=undefined; toast('✅ Saved!'); renderLibraryContent();
   });
