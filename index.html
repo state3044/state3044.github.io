@@ -7538,7 +7538,7 @@ function cxAcLoad(){
   var v=cxLoad(CX_AC_KEY)||{}, ow=v.owned||{}, o={};
   CX_AC_RES.forEach(function(r){ o[r[0]]=cxNum(ow[r[0]],1e12); });
   return {cls:CX_AC_CLS.some(function(c){ return c[0]===v.cls; })?v.cls:'infantry',
-    plans:v.plans&&typeof v.plans==='object'?v.plans:{},prereqs:v.prereqs!==false,speed:v.speed>0?Math.min(1000,Number(v.speed)):0,owned:o};
+    plans:v.plans&&typeof v.plans==='object'?v.plans:{},prereqs:v.prereqs!==false,owned:o};
 }
 function cxAcPlan(){
   var p=CX_AC.plans[CX_AC.cls]||{}, r={};
@@ -7560,12 +7560,11 @@ function cxAcRender(){
   var S=CX_AC, ci=CX_AC_CLS.findIndex(function(c){ return c[0]===S.cls; }), plan=cxAcPlan(), t=A.cost(plan,S.prereqs), any=t.steps.length>0;
   var lv=function(r,n){ return r.id==='helios'?(n?'Unlocked':'Locked'):n?'Lv '+n:'Not started'; };
   var opts=function(r,min,sel){ var h=''; for(var n=min;n<=r.cost.length;n++) h+='<option value="'+n+'"'+(n===sel?' selected':'')+'>'+lv(r,n)+'</option>'; return h; };
-  var time=function(s){ return cxDuration(s/(1+S.speed/100)); };
   var html='<div class="cx-cols"><div>'+
     '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Troop type</div><div class="cx-chips">'+
       CX_AC_CLS.map(function(c){ return '<button type="button" class="cx-chip'+(c[0]===S.cls?' on':'')+'" aria-pressed="'+(c[0]===S.cls)+'" data-cxac="'+c[0]+'">'+c[1]+'</button>'; }).join('')+'</div>'+
       '<div class="cx-ac-go"><button type="button" class="btn btn-p" id="cxAcHelios">Up to Helios</button><button type="button" class="btn btn-g" id="cxAcAll">Everything</button><button type="button" class="btn btn-g" id="cxAcClear">Clear</button></div>'+
-      (any?'<button type="button" class="cx-ac-sum" id="cxAcSum"><span><b>'+cxN(t.res.shards)+'</b> shards</span><span><b>'+CX_CF.format(t.res.steel)+'</b> steel</span><span><b class="cx-ac-t">'+time(t.sec)+'</b></span>'+icon('down')+'</button>'
+      (any?'<button type="button" class="cx-ac-sum" id="cxAcSum"><span><b>'+cxN(t.res.shards)+'</b> shards</span><span><b>'+CX_CF.format(t.res.steel)+'</b> steel</span><span><b>'+cxDuration(t.sec)+'</b></span>'+icon('down')+'</button>'
         :'<div class="cx-help">Sets the targets for you. Your current levels stay as they are.</div>')+'</div>'+
     '<div class="card cx-card"><div class="cx-title" style="margin-bottom:4px;">T11 research</div>'+
       A.RESEARCH.map(function(r){
@@ -7582,17 +7581,16 @@ function cxAcRender(){
   if(!any) html+='<div class="cx-empty">Tap Up to Helios, or set a target above its current level.</div>';
   else {
     html+=cxTotHtml(CX_AC_RES,t.res)+
-      '<div class="cx-line"><span>Research time</span><b id="cxAcTime">'+time(t.sec)+'</b></div>'+
+      '<div class="cx-line"><span>Research time</span><b>'+cxDuration(t.sec)+'</b></div>'+
       '<div class="cx-line"><span>Power gained</span><b>+'+cxN(t.power)+'</b></div>'+
       '<div class="cx-line"><span>War Academy level</span><b>FC '+t.academy+'</b></div>'+
       '<div class="cx-next"><div>You gain:</div><ul>'+Object.keys(t.bonus).map(function(k){ var b=cxAcBonus(k,t.bonus[k],S.cls); return '<li>'+b[0]+' <b>'+b[1]+'</b></li>'; }).join('')+'</ul></div>';
   }
-  html+='<div style="margin-top:14px;"><label class="lbl" for="cxAcSpeed">Research speed bonus (%)</label><input class="inp" id="cxAcSpeed" type="number" inputmode="decimal" min="0" max="1000" placeholder="0" value="'+(S.speed||'')+'"></div>'+
-    '<div class="cx-help">With 0 it is the base time. Upgrading the War Academy itself is not included, see Buildings.</div>';
-  if(any) html+='<details class="cx-det"><summary>Step by step ('+t.steps.length+')</summary><ol class="cx-steps">'+
+  if(any) html+='<div class="cx-help">Base values: your research speed and other bonuses are not included, so in the game the time is shorter. Upgrading the War Academy itself is not included either, see Buildings.</div>'+
+    '<details class="cx-det"><summary>Step by step ('+t.steps.length+')</summary><ol class="cx-steps">'+
       t.steps.map(function(s){ var r=A.by[s.id];
         return '<li><div><span>'+escHtml(r.name[ci])+(s.id==='helios'?'':' Lv '+s.lv)+(s.auto?' <span class="cx-tag">prerequisite</span>':'')+'</span><b>'+cxN(s.res.shards)+' <small>shards</small> · '+CX_CF.format(s.res.steel)+' <small>steel</small></b></div>'+
-          '<small><span data-cxsec="'+s.sec+'">'+time(s.sec)+'</span> · +'+cxN(s.power)+' power</small></li>'; }).join('')+'</ol></details>';
+          '<small>'+cxDuration(s.sec)+' · +'+cxN(s.power)+' power</small></li>'; }).join('')+'</ol></details>';
   html+=cxOwnedHtml('cxa',CX_AC_RES,S.owned)+'<div class="cx-help">Levels are kept per troop type.</div></div></div></div>';
   var open=[].map.call(el.querySelectorAll('details[open]'),function(d){ return d.querySelector('summary').textContent.split(' (')[0]; }), stay=!!el.querySelector('#cxAcPre');
   el.innerHTML=html;
@@ -7609,11 +7607,6 @@ function cxAcRender(){
   }); }); });
   el.querySelectorAll('[data-cxat]').forEach(function(s){ s.addEventListener('change',function(){ setPlan(function(p){ p[s.dataset.cxat].to=Number(s.value); }); }); });
   document.getElementById('cxAcPre').addEventListener('change',function(e){ CX_AC.prereqs=e.target.checked; save(); cxAcRender(); });
-  document.getElementById('cxAcSpeed').addEventListener('input',function(e){ // no redraw while typing
-    CX_AC.speed=Math.min(1000,Math.max(0,Number(e.target.value)||0)); S.speed=CX_AC.speed; save();
-    el.querySelectorAll('#cxAcTime,.cx-ac-t').forEach(function(b){ b.textContent=time(t.sec); });
-    el.querySelectorAll('[data-cxsec]').forEach(function(x){ x.textContent=time(Number(x.dataset.cxsec)); });
-  });
   var sum=document.getElementById('cxAcSum'); // the full result is far down on a phone
   if(sum) sum.addEventListener('click',function(){ window.scrollTo({top:el.querySelector('.cx-res').getBoundingClientRect().top+window.scrollY-64,behavior:'smooth'}); });
   cxBindOwned(el,'cxa',CX_AC_RES,CX_AC,t.res,any,save);
