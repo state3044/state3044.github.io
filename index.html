@@ -104,6 +104,10 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
   .mem-r{flex-wrap:wrap;}.mem-r .sel{flex-basis:110px!important;}.mem-r .inp{order:3;flex-basis:100%!important;}
 }
 
+/* ADMIN → LOGS */
+.card.logs-row{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;cursor:pointer;}
+.logs-t{flex:1;min-width:0;}
+
 /* ADMIN → PLAYERS */
 .pl-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 8px 8px 14px;}
 .pl-row+.pl-row,.q-card+.q-card{border-top:1px solid var(--b);}
@@ -3124,7 +3128,7 @@ var ROLE_INFO = {
   deputy_admin:     { label:'Deputy Admin',    guideKey:null,       desc:'You run Transfer, State Rules and the state\'s alliance list. In the Admin Panel you can approve and manage member accounts that hold no admin roles.' },
   library_admin:    { label:'Library Admin',   guideKey:'library',  desc:'You can view the Library and add, edit, or delete chat messages.' },
   cj_admin:         { label:'Crazy Joe Admin', guideKey:null,       desc:'You make the Crazy Joe teams of your own alliance. Other alliances stay hidden from you.' },
-  war_admin:        { label:'War Team Admin',  guideKey:null,       desc:'You can manage War Team Builder rally teams, formations, and the hero list.' },
+  war_admin:        { label:'War Team Admin',  guideKey:null,       desc:'You can manage your alliance\'s War Team Builder teams and formations, and the hero list.' },
   rally_user:       { label:'Rally Timer Access',guideKey:'rallytimer', desc:'You can open the Rally Timer march-sync calculator and load the shared presets.' },
   rally_admin:      { label:'Rally Timer Admin',guideKey:'rallytimer', desc:'You can use the Rally Timer and save or delete the shared presets.' },
   bear_admin:       { label:'Bear Trap Admin', guideKey:'beartrap', desc:'You make the BT1 and BT2 wave lists of your own alliance and copy the announcement. Other alliances stay hidden from you.' },
@@ -5955,7 +5959,7 @@ var ROLE_LIST=[
   {role:'moderator',        icon:'roles',      color:'#7a9c72', short:'General moderator status'},
   {role:'stronghold_admin', icon:'strongholds',color:'#93a7dd', short:'Strongholds & Forts · season, results & reps'},
   {role:'cj_admin',         icon:'crazyjoe',   color:'#c48f6a', short:'Edits own alliance\'s Crazy Joe teams'},
-  {role:'war_admin',        icon:'warteam',    color:'#c97b6b', short:'War Team boards & hero list'},
+  {role:'war_admin',        icon:'warteam',    color:'#c97b6b', short:'Edits own alliance\'s War Teams, and the hero list'},
   {role:'rally_user',       icon:'rallytimer', color:'#7fa6c9', short:'Rally Timer · Access (use)'},
   {role:'rally_admin',      icon:'rallytimer', color:'#7fa6c9', short:'Rally Timer · Admin (shared presets)'},
   {role:'bear_admin',       icon:'beartrap',   color:'#7fb0c9', short:'Edits own alliance\'s Bear Trap waves'},
@@ -6104,8 +6108,16 @@ var AUDIT_TABLE_LABEL = {
   rules_topics:'Rules', library_entries:'Library',
   cj_teams:'CJ teams', war_teams:'War teams', war_heroes:'War heroes', war_settings:'War settings', site_settings:'Site settings',
   rally_timer_presets:'Rally presets',
-  bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players', svs_prep_records:'SvS Prep Records'
+  bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players', svs_prep_records:'SvS Prep Records', sign_ins:'Sign-ins'
 };
+var AUDIT_ICON = {players:'players', admin_roles:'roles', alliance_reps:'roles', alliance_colors:'alliances', id_change_requests:'players',
+  transfer_periods:'transfer', transfer_invites:'transfer', rules_topics:'rules', library_entries:'library', cj_teams:'crazyjoe',
+  war_teams:'warteam', war_heroes:'warteam', war_settings:'warteam', site_settings:'calculators', rally_timer_presets:'rallytimer',
+  bear_trap_config:'beartrap', bear_trap_players:'beartrap', svs_prep_records:'svslog', sh_state:'strongholds', sh_weeks:'strongholds',
+  sh_swaps:'strongholds', sign_ins:'key'};
+// Action: label in the filter, tag on the line, colour
+var AUDIT_OPS = {INSERT:['Added','ADDED','var(--green)'], UPDATE:['Edited','EDITED','var(--gold)'], DELETE:['Deleted','DELETED','var(--red-t)'],
+  LOGIN:['Signed in','SIGNED IN','var(--steel)'], WRONG_PIN:['Wrong PIN','WRONG PIN','#e0a37a'], LOCKED:['Locked','LOCKED','var(--red-t)']};
 // Saving a team replaces all its member rows, so those belong to the log line of the team.
 var AUDIT_MEMBERS = {war_team_members:'war_teams', cj_team_members:'cj_teams'};
 var AUDIT_TEAMS = ['war_teams','war_team_members','cj_teams','cj_team_members'];
@@ -6124,7 +6136,8 @@ async function logsLoad(append){
       q=q.in('table_name',[f.table].concat(sub));
     }
     // Whether a team was added, edited or deleted shows only from all its rows together (see logsGroup)
-    if(f.op) q=q.or('op.eq.'+f.op+',table_name.in.('+AUDIT_TEAMS.join(',')+')');
+    if(['INSERT','UPDATE','DELETE'].indexOf(f.op)>=0) q=q.or('op.eq.'+f.op+',table_name.in.('+AUDIT_TEAMS.join(',')+')');
+    else if(f.op) q=q.eq('op',f.op);
     if(actor) q=q.ilike('actor','%'+actor+'%');
     var r=await q.range(LOGS.length,LOGS.length+LOGS_PAGE-1);
     if(r.error){ toast('Error: '+r.error.message); LOGS_MORE=false; break; }
@@ -6210,7 +6223,12 @@ function auditChanges(e){
   return Object.keys(n).filter(function(k){ return AUDIT_SKIP.indexOf(k)<0&&JSON.stringify(o[k])!==JSON.stringify(n[k]); });
 }
 function auditField(k){ return k.replace(/_/g,' '); }
+function auditSignIn(e){
+  var r=e.new_row||{}, how=r.changing_pin?' while changing the PIN':'';
+  return e.op==='LOGIN'?'Signed in with the PIN':e.op==='LOCKED'?'5 wrong PINs'+how+', locked for 15 minutes':'Wrong PIN for this account'+how+', try '+(r.attempt||1)+' of 5';
+}
 function auditSummary(g){
+  if(g.table==='sign_ins') return escHtml(auditSignIn(g.rows[0]));
   var subj=escHtml(auditSubject(g)), parts=[];
   if(g.op==='DELETE') return 'Deleted '+subj;
   if(g.op==='UPDATE') (g.team?(g.head?[g.head]:[]):g.rows).forEach(function(e){
@@ -6237,7 +6255,6 @@ function logsField(k,html){
     '<div style="font-size:12px;color:var(--t);word-break:break-word;white-space:pre-wrap;">'+html+'</div></div>';
 }
 function openAuditDetail(g){
-  var opWord={INSERT:'Added',UPDATE:'Edited',DELETE:'Deleted'};
   var val=function(e,k,v){
     if(/^hero[123]$/.test(k)&&v) return escHtml(WAR_HEROES.some(function(h){ return h.id===v; })?warHeroName(v):'a deleted hero');
     if(e.table_name==='library_entries'&&k==='content'&&v) v=libText({content:v});
@@ -6250,8 +6267,9 @@ function openAuditDetail(g){
     h+=auditChanges(e).map(function(k){ return logsField(auditField(k),val(e,k,o[k])+' <span style="color:var(--t3);">→</span> '+val(e,k,n[k])); }).join('');
     return h||'<div style="font-size:12px;color:var(--t3);">No visible field changes.</div>';
   };
-  var body='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;">'+escHtml(g.rows[0].actor||'?')+' · '+escHtml(opWord[g.op]||g.op)+' · '+fmtStamp(g.rows[0].at)+'</div>';
-  if(g.team){
+  var body='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;">'+escHtml(g.rows[0].actor||'?')+' · '+escHtml((AUDIT_OPS[g.op]||[g.op])[0])+' · '+fmtStamp(g.rows[0].at)+'</div>';
+  if(g.table==='sign_ins') body+=g.rows.map(function(e){ return logsField(fmtStamp(e.at),escHtml(auditSignIn(e))); }).join('');
+  else if(g.team){
     var m=auditMembers(g);
     if(g.head) body+=fields(g.head);
     [['joined',m.added],['left',m.gone],['hero or order changed',m.changed],['members now',m.now]].forEach(function(x){
@@ -6260,7 +6278,7 @@ function openAuditDetail(g){
   } else body+=g.rows.map(function(e){
     return (g.rows.length>1?'<div style="font-size:13px;font-weight:800;color:var(--t);margin-top:14px;">'+escHtml(auditName(e))+'</div>':'')+fields(e);
   }).join('');
-  openModal({title:escHtml(auditSubject(g)),bodyHtml:body,size:'lg'});
+  openModal({title:escHtml(g.table==='sign_ins'?'Sign-ins · '+(g.rows[0].actor||'?'):auditSubject(g)),bodyHtml:body,size:'lg'});
 }
 function openErrorDetail(g){
   var body='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;word-break:break-word;">'+escHtml(g.msg)+'</div>'+
@@ -6300,11 +6318,9 @@ async function renderAdminLogs(ac){
     var tblOpts='<option value="">All areas</option>'+Object.keys(AUDIT_TABLE_LABEL).map(function(t){
       return '<option value="'+t+'"'+(LOGS_FILTER.table===t?' selected':'')+'>'+AUDIT_TABLE_LABEL[t]+'</option>';
     }).join('');
-    var opOpts=[['','All actions'],['INSERT','Added'],['UPDATE','Edited'],['DELETE','Deleted']].map(function(o){
+    var opOpts=[['','All actions']].concat(Object.keys(AUDIT_OPS).map(function(k){ return [k,AUDIT_OPS[k][0]]; })).map(function(o){
       return '<option value="'+o[0]+'"'+(LOGS_FILTER.op===o[0]?' selected':'')+'>'+o[1]+'</option>';
     }).join('');
-    var opCol={INSERT:'var(--green)',UPDATE:'var(--gold)',DELETE:'var(--red)'};
-    var opLbl={INSERT:'ADDED',UPDATE:'EDITED',DELETE:'DELETED'};
     html+=
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">'+
         '<select class="sel" id="logsTable" aria-label="Area">'+tblOpts+'</select>'+
@@ -6313,13 +6329,14 @@ async function renderAdminLogs(ac){
       '<input class="inp" id="logsActor" placeholder="Search by player…" value="'+escHtml(LOGS_FILTER.actor)+'" style="margin-bottom:10px;" aria-label="Search by player">'+
       (lines.length?lines.map(function(g,i){
         var e=g.rows[0];
-        return '<div class="card logs-row" role="button" tabindex="0" data-i="'+i+'" style="padding:10px 12px;margin-bottom:6px;cursor:pointer;">'+
-          '<div style="display:flex;gap:8px;align-items:baseline;font-size:12px;">'+
-            '<span style="font-weight:800;color:var(--t);">'+escHtml(e.actor||'?')+'</span>'+
-            '<span style="font-weight:800;color:'+(opCol[g.op]||'var(--t2)')+';">'+(opLbl[g.op]||escHtml(g.op))+'</span>'+
-            '<span style="flex:1;text-align:right;color:var(--t3);">'+fmtStamp(e.at)+'</span>'+
+        var op=AUDIT_OPS[g.op]||[g.op,g.op,'var(--t2)'];
+        return '<div class="card logs-row" role="button" tabindex="0" data-i="'+i+'">'+iconTile(AUDIT_ICON[g.table]||'logs',op[2])+
+          '<div class="logs-t"><div style="display:flex;gap:8px;align-items:baseline;font-size:12px;">'+
+            '<span style="font-weight:800;color:var(--t);overflow-wrap:anywhere;">'+escHtml(e.actor||'?')+'</span>'+
+            '<span style="font-weight:800;white-space:nowrap;color:'+op[2]+';">'+escHtml(op[1])+'</span>'+
+            '<span style="flex:1;text-align:right;white-space:nowrap;color:var(--t3);">'+fmtStamp(e.at)+'</span>'+
           '</div>'+
-          '<div style="font-size:12px;color:var(--t2);margin-top:4px;line-height:1.5;">'+auditSummary(g)+'</div>'+
+          '<div style="font-size:12px;color:var(--t2);margin-top:4px;line-height:1.5;overflow-wrap:anywhere;">'+auditSummary(g)+'</div></div>'+
         '</div>';
       }).join('')+(LOGS_MORE?'<button class="btn btn-g" id="logsMore" style="width:100%;margin-top:4px;">Load more</button>':'')
       :'<div class="empty"><div class="empty-icon">'+icon('logs')+'</div><p>No changes match.</p></div>');
@@ -6383,7 +6400,7 @@ function renderLogsGuideContent(rc){
   rc.innerHTML=
     guideSection('How it works')+
     guideStep(1,'<strong>Changes</strong> lists every add, edit and delete in the app: who did it, when, and what changed. The database writes it, so it cannot be skipped or edited from the app.')+
-    guideStep(2,'Filter by <strong>area</strong>, <strong>action</strong>, or type a player name and press Enter. Tap any row to see the full before and after values. A saved team is one row: it says who joined and who left.')+
+    guideStep(2,'Filter by <strong>area</strong>, <strong>action</strong>, or type a player name and press Enter. Tap any row to see the full before and after values. A saved team is one row: it says who joined and who left. <strong>Sign-ins</strong> shows who signed in, wrong PINs and locked accounts; the PIN itself is never kept.')+
     guideStep(3,'<strong>Errors</strong> lists app errors that happened on players\' phones, grouped by message. Tap one to see who hit it, on which device, and the technical details.')+
     guideStep(4,'Entries named <strong>system</strong> come from automatic jobs or the database editor, not a player.')+
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Changes are kept for 180 days, errors for 30 days. PINs and device keys are never logged. Only Super Admins can see this tab.</div>';
@@ -6451,13 +6468,13 @@ function renderWarTeamGuideContent(rc){
     guideStep(1,'Each <strong>Team</strong> represents a rally: a leader, a single formation (either Attack <em>or</em> Defense, never both), and a squad of other members.')+
     guideStep(2,'A formation is 3 hero slots locked one-per-troop-class — slot 1 is always an <strong>Infantry</strong> hero, slot 2 <strong>Lancer</strong>, slot 3 <strong>Marksman</strong> — plus the troop-type percentages that must add up to 100%.')+
     guideStep(3,'A squad member needs only the <strong>first hero</strong>, of any class. The other two do not matter in a rally. Members automatically follow the leader\'s troop-percentage ratio, so you only set it once per team.')+
-    guideStep(4,'The <strong>Teams</strong> tab is a read-only board everyone can view. The copy button on a team, or <strong>Copy all</strong> for an alliance, gives a short text to paste into the game.')+
+    guideStep(4,'The <strong>Teams</strong> tab shows the teams of your own alliance, view only. Super Admins see every alliance. The copy button on a team, or <strong>Copy all</strong> for an alliance, gives a short text to paste into the game.')+
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
   if(isWarAdmin(SESSION.name)){
     html+=guideSection('As a War Team Admin, you can:','var(--green)');
-    html+=guideStep('•','Create, edit, and delete teams in the <strong>Admin</strong> tab. Pick the leader and the members from the roster, or type the name of someone who is not on this site.');
+    html+=guideStep('•','Create, edit, and delete the teams of your own alliance in the <strong>Admin</strong> tab. Pick the leader and the members from the roster, or type the name of someone who is not on this site.');
     html+=guideStep('•','Use <strong>Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
-    html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
+    html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). All alliances share it. Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
   }
   rc.innerHTML=html;
 }
@@ -8437,7 +8454,15 @@ function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&l
 // ── WAR TEAM BUILDER ──────────────────────────────────────────
 
 function renderWarTeamApp(app){
-  var isAdm = isWarAdmin(SESSION.name);
+  var isAdm = isWarAdmin(SESSION.name), myAl = isSuperAdmin(SESSION.name)?null:btMyAlliance();
+  // Teams are per alliance (the database sends only the own ones); super admins see all
+  if(myAl===null&&!isSuperAdmin(SESSION.name)){
+    app.innerHTML=
+      buildModuleHeader('warteam','⚔️','War Team Builder','Rally Formations')+
+      '<div class="empty"><div class="empty-icon">'+icon('warn')+'</div><p>Please set your Alliance in your profile to see your alliance\'s war teams.</p></div>';
+    document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
+    return;
+  }
   if(!isAdm && WAR_TAB!=='board') WAR_TAB='board';
 
   var tabs = [{id:'board',icon:'🛡️',label:'Teams'}];
@@ -8449,7 +8474,7 @@ function renderWarTeamApp(app){
   }).join('');
 
   app.innerHTML=
-    buildModuleHeader('warteam','⚔️','War Team Builder','Rally Formations','warteam')+
+    buildModuleHeader('warteam','⚔️','War Team Builder',(myAl?escHtml(myAl)+' · ':'')+'Rally Formations','warteam')+
     '<div class="content" id="warContent"></div>'+
     '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>'+
     '<div class="nav">'+navHtml+'</div>';
@@ -10097,7 +10122,8 @@ function renderWarAdmin(el, isAdm){
         '<input class="inp" id="warTeamName" placeholder="e.g. Rally Alpha" autocomplete="off">'+
       '</div>'+
       '<div class="field"><label class="lbl">Alliance</label>'+
-        allianceFieldHtml('warFormAlliance','','Alliance tag','Choose an alliance')+
+        (isSuperAdmin(SESSION.name)?allianceFieldHtml('warFormAlliance','','Alliance tag','Choose an alliance')
+          :'<select class="sel" id="warFormAlliance"><option>'+escHtml(btMyAlliance())+'</option></select>')+
       '</div>'+
       '<div class="field"><label class="lbl">Rally Leader</label>'+
         '<div class="mem-r" style="margin-bottom:0;">'+
