@@ -3122,7 +3122,7 @@ const ADMIN_NAME   = 'Otto';
 var ROLE_INFO = {
   super_admin:      { label:'Super Admin',     guideKey:null,       desc:'You have full administrative access to every module.' },
   deputy_admin:     { label:'Deputy Admin',    guideKey:null,       desc:'You run Transfer, State Rules and the state\'s alliance list. In the Admin Panel you can approve and manage member accounts that hold no admin roles.' },
-  library_admin:    { label:'Library Admin',   guideKey:'library',  desc:'You can view the Library and add, edit, reorder, or delete entries.' },
+  library_admin:    { label:'Library Admin',   guideKey:'library',  desc:'You can view the Library and add, edit, or delete chat messages.' },
   cj_admin:         { label:'Crazy Joe Admin', guideKey:null,       desc:'You make the Crazy Joe teams of your own alliance. Other alliances stay hidden from you.' },
   war_admin:        { label:'War Team Admin',  guideKey:null,       desc:'You can manage War Team Builder rally teams, formations, and the hero list.' },
   rally_user:       { label:'Rally Timer Access',guideKey:'rallytimer', desc:'You can open the Rally Timer march-sync calculator and load the shared presets.' },
@@ -4237,7 +4237,7 @@ function homeModules(){
       go:open('transfer',function(){ TR_TAB='list'; })},
     {id:'goRules',mod:'rules',group:'State',key:'rules',color:MOD_COLORS.rules.text,title:'State Rules',short:'State Rules',sub:'State rules & regulations',
       go:open('rules',function(){ RULES_TAB='board'; RULES_SELECTED=null; })},
-    {id:'goLibrary',mod:'library',group:'State',key:'library',color:MOD_COLORS.library.text,title:'Library',short:'Library',sub:'Announcements & knowledge archive',
+    {id:'goLibrary',mod:'library',group:'State',key:'library',color:MOD_COLORS.library.text,title:'Library',short:'Library',sub:'Chat messages, ready to copy',
       go:open('library',function(){ LIBRARY_SELECTED=null; LIBRARY_EDIT=undefined; LIBRARY_GROUP=null; })},
     {id:'goCalc',mod:'calculators',group:'Tools',key:'calculators',color:MOD_COLORS.calculators.text,title:'Calculators',short:'Calculators',sub:'Buildings, pets, gear, experts, War Academy',
       go:open('calculators')}
@@ -4359,11 +4359,11 @@ function troopsRead(px){
 // Alliance field: a pick list when the state's list exists, free text before that.
 var PUB_ALLIANCES=null;
 function pickAlliances(){ return ALLIANCE_LIST.length?ALLIANCE_LIST:(PUB_ALLIANCES||[]); }
-function allianceFieldHtml(id,val,ph){
+function allianceFieldHtml(id,val,ph,first){
   var list=pickAlliances();
   if(!list.length) return '<input class="inp" id="'+id+'" placeholder="'+(ph||'Your alliance tag')+'" value="'+escHtml(val||'')+'" autocomplete="off">';
   var opts=list.slice(); if(val&&opts.indexOf(val)<0) opts.push(val);
-  return '<select class="sel" id="'+id+'"><option value="">Choose your alliance</option>'+
+  return '<select class="sel" id="'+id+'"><option value="">'+(first||'Choose your alliance')+'</option>'+
     opts.map(function(a){ return '<option value="'+escHtml(a)+'"'+(a===val?' selected':'')+'>'+escHtml(a)+'</option>'; }).join('')+'</select>';
 }
 async function loadPubAlliances(){
@@ -6349,11 +6349,11 @@ function renderRulesGuideContent(rc){
 function renderLibraryGuideContent(rc){
   var html=
     guideSection('How it works')+
-    guideStep(1,'The Library is a knowledge archive for announcements, guides, and reference material — only players with the <strong>Library Admin</strong> role (or Super Admin) can open it.')+
-    guideStep(2,'Use <strong>+ New entry</strong> and pick the kind. A <strong>Text page</strong> is written in Markdown. A <strong>Chat message</strong> keeps emoji art from the game exactly as you paste it, spaces included.')+
-    guideStep(3,'The copy button next to a chat message copies it as it is, ready to paste in the game chat.')+
-    guideStep(4,'Give chat messages a <strong>Group</strong> to keep them sorted. Tap a group above the list to see only that one, or to rename it. Messages are listed by title, A to Z.')+
-    guideStep(5,'Open any entry to <strong>Edit</strong> or <strong>Delete</strong> it. Pages also have arrows to set their order by hand.')+
+    guideStep(1,'The Library keeps chat messages ready to send again. Only players with the <strong>Library Admin</strong> role (or Super Admin) can open it.')+
+    guideStep(2,'Copy a message in the game, tap <strong>+ New message</strong> and paste it. Emoji art stays exactly as you paste it, spaces included.')+
+    guideStep(3,'The copy button next to a message copies it as it is, ready to paste in the game chat.')+
+    guideStep(4,'Give messages a <strong>Group</strong> to keep them sorted. Tap a group above the list to see only that one, or to rename it. Messages are listed by title, A to Z.')+
+    guideStep(5,'Open any message to <strong>Edit</strong> or <strong>Delete</strong> it.')+
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Entries are shown to everyone who can open the Library.</div>';
   rc.innerHTML=html;
 }
@@ -7698,13 +7698,13 @@ function cxHgRender(){
 function renderLibraryApp(app){
   if(!isLibraryAdmin(SESSION.name)){
     app.innerHTML =
-      buildModuleHeader('library','📚','Library','Announcements & knowledge archive')+
+      buildModuleHeader('library','📚','Library','Chat messages, ready to copy')+
       '<div class="content"><div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div></div>';
     document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
     return;
   }
   app.innerHTML =
-    buildModuleHeader('library','📚','Library','Announcements & knowledge archive','library')+
+    buildModuleHeader('library','📚','Library','Chat messages, ready to copy','library')+
     '<div id="libraryContent" class="content"></div>';
   document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; LIBRARY_SELECTED=null; LIBRARY_EDIT=undefined; render(); });
   document.getElementById('guideBtn').addEventListener('click',function(){ openGuideModal('library'); });
@@ -7718,8 +7718,10 @@ function renderLibraryContent(){
   else renderLibraryGrid(el);
 }
 
-// Two kinds of entries. A text page is Markdown. A chat message (emoji art, copied from the game)
-// must stay exactly as pasted, spaces included, so its content sits in a fence and nothing formats it.
+// Entries are chat messages (emoji art, copied from the game). They must stay exactly as pasted,
+// spaces included, so the content sits in a fence and nothing formats it. Entries without the fence are
+// text pages (Markdown) from before v86: they can be read, edited, turned into a message or deleted,
+// but no new ones are made.
 // The first line of the fence carries the group: ```message Christmas
 var LIB_FENCE=/^```message(?: ([^\n]*))?\n/;
 function libIsMsg(t){ return LIB_FENCE.test((t&&t.content)||''); }
@@ -7829,12 +7831,12 @@ function renderLibraryDetail(el){
 }
 
 function renderLibraryGrid(el){
-  var newBtnHtml = '<button class="btn btn-p" id="libraryNewBtn" style="margin-bottom:14px;">+ New entry</button>';
+  var newBtnHtml = '<button class="btn btn-p" id="libraryNewBtn" style="margin-bottom:14px;">+ New message</button>';
   if(!LIBRARY_ENTRIES.length){
     el.innerHTML = newBtnHtml +
       '<div class="rules-empty">'+
         '<div class="rules-empty-icon">'+icon('library')+'</div>'+
-        '<div class="rules-empty-text">No entries yet.<br>Add one with the button above.</div>'+
+        '<div class="rules-empty-text">No messages yet.<br>Add one with the button above.</div>'+
       '</div>';
   } else {
     var msgs = libPeers(true), pages = libPeers(false), groups = libGroups(), loose = libPeers(true,'');
@@ -7850,13 +7852,13 @@ function renderLibraryGrid(el){
       '</div>';
     }).join('')+'</div>'; };
     var chip = function(v,label,n){ var on=LIBRARY_GROUP===v; return '<button type="button" class="cx-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-grp="'+(v===null?'*':'='+escHtml(v))+'">'+escHtml(label)+'<small>'+n+'</small></button>'; };
-    var msgHtml = !msgs.length?'':'<div class="glabel" style="margin-top:6px;">Chat messages</div>'+(!groups.length?list(msgs):
+    var msgHtml = !msgs.length?'':''+(pages.length?'<div class="glabel" style="margin-top:6px;">Chat messages</div>':'')+(!groups.length?list(msgs):
       '<div class="lib-chips">'+chip(null,'All',msgs.length)+keys.map(function(g){ return chip(g,g||'No group',libPeers(true,g).length); }).join('')+'</div>'+
       (LIBRARY_GROUP===null?keys.map(function(g){ return '<div class="lib-grp">'+escHtml(g||'No group')+'</div>'+list(libPeers(true,g)); }).join('')
         :'<div style="height:10px;"></div>'+list(libPeers(true,LIBRARY_GROUP))+(LIBRARY_GROUP?'<button class="btn btn-g" id="libraryRenBtn" style="margin-top:12px;">Rename group</button>':'')));
     if(LIBRARY_GROUP!==null) pages=[];
     el.innerHTML = newBtnHtml + msgHtml +
-      (pages.length?(msgs.length?'<div class="glabel">Pages</div>':'')+list(pages):'');
+      (pages.length?'<div class="glabel">Old text pages</div>'+list(pages):'');
   }
   document.getElementById('libraryNewBtn').addEventListener('click',function(){ LIBRARY_EDIT={}; renderLibraryContent(); });
   el.querySelectorAll('[data-grp]').forEach(function(b){ b.addEventListener('click',function(){
@@ -7876,16 +7878,17 @@ function renderLibraryGrid(el){
 
 function renderLibraryForm(el){
   var e = LIBRARY_EDIT || {};
-  var isNew = !e.id, msg = libIsMsg(e)||(isNew&&LIBRARY_GROUP!==null); // a new entry starts in the group on screen
+  var isNew = !e.id, msg = isNew||libIsMsg(e), oldPage = !msg;
   var groups = libGroups();
   el.innerHTML =
     '<div id="libraryEditForm" style="background:var(--surface);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px;">'+
       '<div style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">'+
-        (isNew?'New Entry':'Edit Entry')+
+        (isNew?'New Message':oldPage?'Edit Page':'Edit Message')+
       '</div>'+
-      '<div class="seg" id="libraryKind" role="group" aria-label="Kind of entry">'+
+      // Only an old text page still has the choice, so it can be turned into a message
+      (oldPage?'<div class="seg" id="libraryKind" role="group" aria-label="Kind of entry">'+
         [['page','Text page'],['msg','Chat message']].map(function(k){ return '<button type="button" class="nav-btn" data-kind="'+k[0]+'">'+k[1]+'</button>'; }).join('')+
-      '</div>'+
+      '</div>':'')+
       '<div class="field">'+
         '<label class="lbl" for="libraryEmoji">Emoji</label>'+
         '<input class="inp" id="libraryEmoji" value="'+escHtml(e.emoji||'📌')+'" placeholder="📌" style="font-size:22px;max-width:80px;">'+
@@ -7910,7 +7913,7 @@ function renderLibraryForm(el){
       '<div style="font-size:11.5px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin:4px 0 8px;">Preview</div>'+
       '<div id="libraryMdPreview" dir="ltr" style="margin-bottom:14px;"></div>'+
       '<div style="display:flex;gap:8px;">'+
-        '<button class="btn btn-p" id="librarySaveBtn" style="flex:1;">'+(isNew?'Add Entry':'Save Changes')+'</button>'+
+        '<button class="btn btn-p" id="librarySaveBtn" style="flex:1;">'+(isNew?'Add Message':'Save Changes')+'</button>'+
         '<button class="btn btn-g btn-sm" id="libraryCancelBtn" style="width:auto;padding:13px 18px;">Cancel</button>'+
       '</div>'+
     '</div>';
@@ -7959,7 +7962,7 @@ function renderLibraryForm(el){
     } else {
       var maxOrder = LIBRARY_ENTRIES.length ? Math.max.apply(null,LIBRARY_ENTRIES.map(function(x){ return x.order_index||0; }))+1 : 0;
       var r=await sb.from('library_entries').insert({emoji,title,description:desc,content,order_index:maxOrder}).select().single();
-      if(r.error){ toast('Error: '+r.error.message); saveBtn.disabled=false; saveBtn.textContent='Add Entry'; return; }
+      if(r.error){ toast('Error: '+r.error.message); saveBtn.disabled=false; saveBtn.textContent='Add Message'; return; }
       LIBRARY_ENTRIES.push(r.data);
       LIBRARY_SELECTED=null;
       if(LIBRARY_GROUP!==null&&(!msg||libGrp(r.data)!==LIBRARY_GROUP)) LIBRARY_GROUP=null; // else the new entry would be out of sight
@@ -9907,6 +9910,13 @@ function renderWarMemberRows(){
   });
 }
 
+// A team of an alliance that is no longer on the state's list keeps it.
+function setWarAlliance(al){
+  var f=document.getElementById('warFormAlliance'); al=al||'';
+  if(al&&f.options&&![].some.call(f.options,function(o){ return o.value===al; })) f.add(new Option(al,al));
+  f.value=al;
+}
+
 // The leader is picked from the roster or typed; a name that is not on the
 // roster goes into the text box, so editing or duplicating a team keeps it.
 function setWarLeader(name){
@@ -9920,7 +9930,7 @@ function loadWarTeamIntoForm(team){
   WAR_EDIT_TEAM=team;
   document.getElementById('warFormTitle').textContent='Edit Team';
   document.getElementById('warTeamName').value=team.team_name;
-  document.getElementById('warFormAlliance').value=team.alliance||'';
+  setWarAlliance(team.alliance);
   setWarLeader(team.leader_name);
   document.getElementById('warTypeSel').value=team.formation_type||'Attack';
   updateFormationTypeStyle();
@@ -9953,7 +9963,7 @@ function duplicateWarTeam(teamId){
 
   document.getElementById('warFormTitle').textContent='Add New Team';
   document.getElementById('warTeamName').value=team.team_name+' (Copy)';
-  document.getElementById('warFormAlliance').value=team.alliance||'';
+  setWarAlliance(team.alliance);
   setWarLeader(team.leader_name);
   document.getElementById('warTypeSel').value=team.formation_type||'Attack';
   updateFormationTypeStyle();
@@ -9999,7 +10009,7 @@ function renderWarAdmin(el, isAdm){
         '<input class="inp" id="warTeamName" placeholder="e.g. Rally Alpha" autocomplete="off">'+
       '</div>'+
       '<div class="field"><label class="lbl">Alliance</label>'+
-        '<input class="inp" id="warFormAlliance" placeholder="Alliance name'+(ALLIANCE_LIST.length?' (e.g. '+escHtml(ALLIANCE_LIST[0])+')':'')+'" autocomplete="off">'+
+        allianceFieldHtml('warFormAlliance','','Alliance tag','Choose an alliance')+
       '</div>'+
       '<div class="field"><label class="lbl">Rally Leader</label>'+
         '<div class="mem-r" style="margin-bottom:0;">'+
