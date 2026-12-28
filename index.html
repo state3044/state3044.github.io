@@ -9999,7 +9999,7 @@ function renderWarAdmin(el, isAdm){
         '<input class="inp" id="warTeamName" placeholder="e.g. Rally Alpha" autocomplete="off">'+
       '</div>'+
       '<div class="field"><label class="lbl">Alliance</label>'+
-        '<input class="inp" id="warFormAlliance" placeholder="Alliance name (e.g. BST)" autocomplete="off">'+
+        '<input class="inp" id="warFormAlliance" placeholder="Alliance name'+(ALLIANCE_LIST.length?' (e.g. '+escHtml(ALLIANCE_LIST[0])+')':'')+'" autocomplete="off">'+
       '</div>'+
       '<div class="field"><label class="lbl">Rally Leader</label>'+
         '<div class="mem-r" style="margin-bottom:0;">'+
