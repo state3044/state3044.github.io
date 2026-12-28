@@ -6367,7 +6367,7 @@ function renderWarTeamGuideContent(rc){
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
   if(isWarAdmin(SESSION.name)){
     html+=guideSection('As a War Team Admin, you can:','var(--green)');
-    html+=guideStep('•','Create, edit, and delete teams in the <strong>Admin</strong> tab.');
+    html+=guideStep('•','Create, edit, and delete teams in the <strong>Admin</strong> tab. Pick the leader and the members from the roster, or type the name of someone who is not on this site.');
     html+=guideStep('•','Use <strong>Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
     html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
   }
@@ -9907,12 +9907,21 @@ function renderWarMemberRows(){
   });
 }
 
+// The leader is picked from the roster or typed; a name that is not on the
+// roster goes into the text box, so editing or duplicating a team keeps it.
+function setWarLeader(name){
+  name=name||'';
+  var onRoster=ALL_PLAYERS.some(function(p){ return p.name===name; });
+  document.getElementById('warLeaderSel').value=onRoster?name:'';
+  document.getElementById('warLeaderMan').value=onRoster?'':name;
+}
+
 function loadWarTeamIntoForm(team){
   WAR_EDIT_TEAM=team;
   document.getElementById('warFormTitle').textContent='Edit Team';
   document.getElementById('warTeamName').value=team.team_name;
   document.getElementById('warFormAlliance').value=team.alliance||'';
-  document.getElementById('warLeaderSel').value=team.leader_name||'';
+  setWarLeader(team.leader_name);
   document.getElementById('warTypeSel').value=team.formation_type||'Attack';
   updateFormationTypeStyle();
   setFormationFields('warTeam', {hero1:team.hero1,hero2:team.hero2,hero3:team.hero3,infantry_pct:team.infantry_pct,lancer_pct:team.lancer_pct,marksman_pct:team.marksman_pct});
@@ -9945,7 +9954,7 @@ function duplicateWarTeam(teamId){
   document.getElementById('warFormTitle').textContent='Add New Team';
   document.getElementById('warTeamName').value=team.team_name+' (Copy)';
   document.getElementById('warFormAlliance').value=team.alliance||'';
-  document.getElementById('warLeaderSel').value=team.leader_name||'';
+  setWarLeader(team.leader_name);
   document.getElementById('warTypeSel').value=team.formation_type||'Attack';
   updateFormationTypeStyle();
   setFormationFields('warTeam', {hero1:team.hero1,hero2:team.hero2,hero3:team.hero3,infantry_pct:team.infantry_pct,lancer_pct:team.lancer_pct,marksman_pct:team.marksman_pct});
@@ -9993,10 +10002,13 @@ function renderWarAdmin(el, isAdm){
         '<input class="inp" id="warFormAlliance" placeholder="Alliance name (e.g. BST)" autocomplete="off">'+
       '</div>'+
       '<div class="field"><label class="lbl">Rally Leader</label>'+
-        '<select class="sel" id="warLeaderSel">'+
-          '<option value="">Pick from roster</option>'+
-          ALL_PLAYERS.map(function(p){ return '<option value="'+escHtml(p.name)+'">'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>'; }).join('')+
-        '</select>'+
+        '<div class="mem-r" style="margin-bottom:0;">'+
+          '<select class="sel" id="warLeaderSel" style="flex:1;">'+
+            '<option value="">Pick from roster</option>'+
+            ALL_PLAYERS.map(function(p){ return '<option value="'+escHtml(p.name)+'">'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>'; }).join('')+
+          '</select>'+
+          '<input class="inp" id="warLeaderMan" placeholder="or type name" aria-label="Rally leader name" style="flex:1;" autocomplete="off">'+
+        '</div>'+
       '</div>'+
       '<div class="field"><label class="lbl">Team Type</label>'+
         '<select class="sel" id="warTypeSel">'+
@@ -10019,6 +10031,9 @@ function renderWarAdmin(el, isAdm){
 
   bindFormationFields('warTeam');
   document.getElementById('warTypeSel').addEventListener('change', updateFormationTypeStyle);
+  var leadSel=document.getElementById('warLeaderSel'), leadMan=document.getElementById('warLeaderMan');
+  leadSel.addEventListener('change',function(){ if(this.value) leadMan.value=''; });
+  leadMan.addEventListener('input',function(){ if(this.value.trim()) leadSel.value=''; });
   renderWarMemberRows();
 
   el.querySelectorAll('.warCopyTeam').forEach(function(btn){
@@ -10066,7 +10081,7 @@ function renderWarAdmin(el, isAdm){
     var saveBtn=this;
     var teamName=document.getElementById('warTeamName').value.trim();
     var alliance=document.getElementById('warFormAlliance').value.trim().toUpperCase();
-    var leaderName=document.getElementById('warLeaderSel').value;
+    var leaderName=document.getElementById('warLeaderMan').value.trim()||document.getElementById('warLeaderSel').value;
     var formationType=document.getElementById('warTypeSel').value;
     var errEl=document.getElementById('warFormErr');
     errEl.textContent='';
