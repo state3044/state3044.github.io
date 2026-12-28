@@ -188,6 +188,10 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .cx-ac-go .btn{flex:1 1 90px;width:auto;padding:12px 10px;font-size:13px;}
 .cx-ac-go .btn-p{flex-basis:100%;}
 .cx-ac-sum{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;width:100%;min-height:46px;margin-top:12px;padding:8px 12px;border-radius:11px;border:1px solid rgba(127,166,201,.3);background:var(--surface2);color:var(--t2);font-family:inherit;font-size:12px;text-align:left;cursor:pointer;}
+.cx-ac-g{border-top:1px solid var(--b);padding-top:4px;margin-top:4px;}
+.cx-ac-g summary{font-size:14px;min-height:44px;display:list-item;line-height:32px;}
+.cx-ac-g summary .cx-tag{display:inline-block;line-height:1.5;vertical-align:middle;}
+.cx-ac-g>.cx-two{margin:4px 0 12px;}
 .cx-ac-sum b{color:var(--t);font-size:13.5px;font-variant-numeric:tabular-nums;}
 .cx-ac-sum .i{margin-left:auto;font-size:18px;color:var(--ac);}
 .cx-ac-b{font-size:12px;color:var(--t2);margin:-4px 0 8px;line-height:1.4;}
@@ -3073,11 +3077,10 @@ var CALC_HEROGEAR = (() => {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// War Academy research, T11 (step: calculators, 27 Dec 2026). Same costs for the three troop types.
+// War Academy research, T11 and T12 (Dec 2026). Same costs for the three troop types.
 // Data: npm whiteout-survival-data 0.13.0, MIT License, Copyright (c) 2026 Christopher Pezza.
-// cost row: [meat = wood, coal, iron, steel, shards, seconds, power]; req: what a level asks for.
-var CALC_ACADEMY=(function(){
-  var RESEARCH=[
+// cost row: [meat = wood, coal, iron, steel, shards, (T12: refined,) seconds, power]; req: what a level asks for.
+var CALC_ACADEMY=academyCalc(['coal','iron','steel','shards'],[
     {"id":"squad","name":["Flame Squad","Flame Squad","Flame Squad"],"cost":[[300000,60000,15000,5000,16,28800,60000],[480000,96000,24000,8000,25,46080,60000],[780000,150000,39000,13000,41,74880,60000],[1200000,250000,64000,21000,68,123840,60000],[2000000,400000,100000,33000,108,194400,60000]],"req":{"1":{"academy":1}},"bonus":{"deploy":[200,200,200,200,200]}},
     {"id":"lethality","name":["Flame Strike","Blazing Charge","Crystal Vision"],"cost":[[800000,160000,40000,10000,40,72000,82500],[1100000,220000,56000,14000,56,100800,74250],[1400000,290000,74000,18000,74,133200,90750],[2000000,400000,100000,25000,102,183600,99000],[2700000,540000,130000,34000,136,244800,95700],[3600000,730000,180000,46000,184,331200,98175],[4900000,990000,240000,62000,248,446400,122925],[6600000,1300000,330000,83000,334,601200,120450]],"req":{"1":{"squad":3},"2":{"academy":2},"4":{"squad":4},"5":{"academy":3,"squad":5},"7":{"academy":4},"8":{"academy":5}},"bonus":{"lethality":[1.5,1.5,3,3,3,3,5,5]}},
     {"id":"health","name":["Flame Shield","Blazing Armor","Crystal Armor"],"cost":[[800000,160000,40000,10000,40,72000,82500],[1100000,220000,56000,14000,56,100800,74250],[1400000,290000,74000,18000,74,133200,90750],[2000000,400000,100000,25000,102,183600,99000],[2700000,540000,130000,34000,136,244800,95700],[3600000,730000,180000,46000,184,331200,98175],[4900000,990000,240000,62000,248,446400,122925],[6600000,1300000,330000,83000,334,601200,120450]],"req":{"1":{"squad":3},"2":{"academy":2},"4":{"squad":4},"5":{"academy":3,"squad":5},"7":{"academy":4},"8":{"academy":5}},"bonus":{"health":[1.5,1.5,3,3,3,3,5,5]}},
@@ -3088,10 +3091,52 @@ var CALC_ACADEMY=(function(){
     {"id":"firstaid","name":["Helios Infantry First Aid","Helios Lancer First Aid","Helios Marksman First Aid"],"cost":[[1200000,250000,62000,15000,51,90000,137250],[1600000,330000,84000,20000,68,121500,137250],[2300000,460000,110000,27000,94,166500,137250],[3100000,620000,150000,37000,127,225000,137250],[4100000,830000,200000,50000,170,301500,137250],[5600000,1100000,280000,67000,229,405000,137250],[7500000,1500000,370000,90000,306,540000,137250],[10000000,2000000,510000,120000,418,738000,137250],[13000000,2700000,680000,160000,561,990000,137250],[18000000,3700000,930000,220000,765,1350000,137250]],"req":{"1":{"academy":5,"helios":1}},"bonus":{"healTime":[1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5],"defense":[2,2,2,2,2,2,2,2,2,2]}},
     {"id":"healing","name":["Helios Infantry Healing","Helios Lancer Healing","Helios Marksman Healing"],"cost":[[2500000,500000,120000,30000,102,180000,155000],[3300000,670000,160000,40000,137,243000,155000],[4600000,920000,230000,55000,188,333000,155000],[6200000,1200000,310000,75000,255,450000,155000],[8300000,1600000,410000,100000,341,603000,155000],[11000000,2200000,560000,130000,459,810000,155000],[15000000,3000000,750000,180000,612,1080000,155000],[20000000,4100000,1000000,240000,836,1476000,155000],[27000000,5500000,1300000,330000,1122,1980000,155000],[37000000,7500000,1800000,450000,1500,2700000,155000]],"req":{"1":{"academy":5,"helios":1}},"bonus":{"healCost":[5,5,5,5,5,5,5,5,5,5],"attack":[2,2,2,2,2,2,2,2,2,2]}},
     {"id":"training","name":["Helios Infantry Training","Helios Lancer Training","Helios Marksman Training"],"cost":[[2500000,500000,120000,30000,102,180000,65000],[3300000,670000,160000,40000,137,243000,65000],[4600000,920000,230000,55000,188,333000,65000],[6200000,1200000,310000,75000,255,450000,65000],[8300000,1600000,410000,100000,341,603000,65000],[11000000,2200000,560000,130000,459,810000,65000],[15000000,3000000,750000,180000,612,1080000,65000],[20000000,4100000,1000000,240000,836,1476000,65000],[27000000,5500000,1300000,330000,1122,1980000,65000],[37000000,7500000,1800000,450000,1500,2700000,65000]],"req":{"1":{"academy":5,"helios":1}},"bonus":{"trainCost":[5,5,5,5,5,5,5,5,5,5],"deploy":[100,100,100,100,100,100,100,100,100,100]}}
-  ];
-  var RES=['shards','steel','meat','wood','coal','iron'], by={};
+]);
+var CALC_T12=(function(){
+  var C={
+    gear:[[0,0,0,40000,70,10,0,180000],[0,0,0,60000,105,15,0,180000],[0,0,0,80000,140,20,0,180000],[0,0,0,100000,175,25,0,180000],[0,0,0,120000,210,30,0,180000]],
+    e:[[0,0,0,36000,70,10,0,150000],[0,0,0,36000,70,10,0,150000],[0,0,0,54000,105,15,0,150000],[0,0,0,72000,140,20,0,150000],[0,0,0,108000,210,30,0,150000]],
+    exalted:[[0,0,0,0,0,0,0,8000000]],
+    m1:[[500000,100000,25000,15000,16,2,36000,50000],[520000,100000,26000,15750,17,2,37800,50000],[550000,110000,27000,16500,17,2,39600,50000],[570000,110000,28000,17250,18,2,41400,50000],[600000,120000,30000,18000,19,3,43200,50000],[620000,120000,31000,18750,20,3,45000,50000],[650000,130000,32000,19500,21,3,46800,50000],[700000,140000,35000,21000,22,3,50400,50000],[750000,150000,37000,22500,24,3,54000,50000],[800000,160000,40000,24000,26,4,57600,50000],[850000,170000,42000,25500,27,4,61200,50000],[900000,180000,45000,27000,29,4,64800,50000],[950000,190000,47000,28500,30,4,68400,50000],[1000000,200000,50000,30000,32,5,72000,50000],[1000000,210000,52000,31500,34,5,75600,50000],[1100000,220000,55000,33000,35,5,79200,50000],[1100000,230000,57000,34500,37,5,82800,50000],[1200000,240000,60000,36000,39,6,86400,50000],[1200000,250000,62000,37500,40,6,90000,50000],[1300000,260000,65000,39000,42,6,93600,50000]],
+    skill:[[15000000,3000000,750000,200000,325,50,1728000,350000],[15000000,3000000,750000,200000,325,50,1728000,350000],[15000000,3000000,750000,200000,325,50,1728000,350000]],
+    m2:[[500000,100000,25000,18000,75,5,43200,50000],[500000,100000,25000,18000,75,5,43200,50000],[500000,100000,25000,18000,75,5,43200,50000],[500000,100000,25000,18000,75,5,43200,50000],[500000,100000,25000,18000,75,5,43200,50000],[500000,100000,25000,18000,75,5,43200,50000],[500000,100000,25000,18000,75,5,43200,50000],[500000,100000,25000,18000,75,5,43200,50000],[500000,100000,25000,18000,75,5,43200,50000],[500000,100000,25000,18000,75,5,43200,50000],[620000,120000,31000,22500,93,6,54000,50000],[620000,120000,31000,22500,93,6,54000,50000],[620000,120000,31000,22500,93,6,54000,50000],[620000,120000,31000,22500,93,6,54000,50000],[620000,120000,31000,22500,93,6,54000,50000],[620000,120000,31000,22500,93,6,54000,50000],[620000,120000,31000,22500,93,6,54000,50000],[620000,120000,31000,22500,93,6,54000,50000],[620000,120000,31000,22500,93,6,54000,50000],[620000,120000,31000,22500,93,6,54000,50000],[750000,150000,37000,27000,112,7,64800,50000],[750000,150000,37000,27000,112,7,64800,50000],[750000,150000,37000,27000,112,7,64800,50000],[750000,150000,37000,27000,112,7,64800,50000],[750000,150000,37000,27000,112,7,64800,50000],[750000,150000,37000,27000,112,7,64800,50000],[750000,150000,37000,27000,112,7,64800,50000],[750000,150000,37000,27000,112,7,64800,50000],[750000,150000,37000,27000,112,7,64800,50000],[750000,150000,37000,27000,112,7,64800,50000],[870000,170000,43000,31500,131,8,75600,50000],[870000,170000,43000,31500,131,8,75600,50000],[870000,170000,43000,31500,131,8,75600,50000],[870000,170000,43000,31500,131,8,75600,50000],[870000,170000,43000,31500,131,8,75600,50000],[870000,170000,43000,31500,131,8,75600,50000],[870000,170000,43000,31500,131,8,75600,50000],[870000,170000,43000,31500,131,8,75600,50000],[870000,170000,43000,31500,131,8,75600,50000],[870000,170000,43000,31500,131,8,75600,50000],[1000000,200000,50000,36000,150,10,86400,50000],[1000000,200000,50000,36000,150,10,86400,50000],[1000000,200000,50000,36000,150,10,86400,50000],[1000000,200000,50000,36000,150,10,86400,50000],[1000000,200000,50000,36000,150,10,86400,50000],[1000000,200000,50000,36000,150,10,86400,50000],[1000000,200000,50000,36000,150,10,86400,50000],[1000000,200000,50000,36000,150,10,86400,50000],[1000000,200000,50000,36000,150,10,86400,50000],[1000000,200000,50000,36000,150,10,86400,50000]],
+    solar:[[500000,100000,25000,25000,75,5,43200,60000],[520000,100000,26000,26250,78,5,45360,60000],[550000,110000,27000,27500,82,5,47520,60000],[600000,120000,30000,30000,90,6,51840,60000],[650000,130000,32000,32500,97,6,56160,60000],[700000,140000,35000,35000,105,7,60480,60000],[750000,150000,37000,37500,112,7,64800,60000],[800000,160000,40000,40000,120,8,69120,60000],[850000,170000,42000,40000,127,8,73440,60000],[900000,180000,45000,45000,135,9,77760,60000],[950000,190000,47000,47500,142,9,82080,60000],[1000000,200000,50000,50000,150,10,86400,60000],[1000000,210000,52000,52500,157,10,90720,60000],[1100000,230000,57000,57500,172,11,99360,60000],[1200000,250000,62000,62500,187,12,108000,60000]],
+    m3:[[1000000,200000,50000,25000,125,5,172800,50000],[1000000,200000,50000,25000,125,5,172800,50000],[1000000,200000,50000,25000,125,5,172800,50000],[1000000,200000,50000,25000,125,5,172800,50000],[1000000,200000,50000,25000,125,5,172800,50000],[1000000,200000,50000,25000,125,5,172800,50000],[1000000,200000,50000,25000,125,5,172800,50000],[1000000,200000,50000,25000,125,5,172800,50000],[1000000,200000,50000,25000,125,5,172800,50000],[1000000,200000,50000,25000,125,5,172800,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1200000,250000,62000,31250,156,6,216000,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1500000,300000,75000,37500,187,7,259200,50000],[1700000,350000,87000,43750,218,8,302400,50000],[1700000,350000,87000,43750,218,8,302400,50000],[1700000,350000,87000,43750,218,8,302400,50000],[1700000,350000,87000,43750,218,8,302400,50000],[1700000,350000,87000,43750,218,8,302400,50000],[1700000,350000,87000,43750,218,8,302400,50000],[1700000,350000,87000,43750,218,8,302400,50000],[1700000,350000,87000,43750,218,8,302400,50000],[1700000,350000,87000,43750,218,8,302400,50000],[1700000,350000,87000,43750,218,8,302400,50000],[2000000,400000,100000,50000,250,10,345600,50000],[2000000,400000,100000,50000,250,10,345600,50000],[2000000,400000,100000,50000,250,10,345600,50000],[2000000,400000,100000,50000,250,10,345600,50000],[2000000,400000,100000,50000,250,10,345600,50000],[2000000,400000,100000,50000,250,10,345600,50000],[2000000,400000,100000,50000,250,10,345600,50000],[2000000,400000,100000,50000,250,10,345600,50000],[2000000,400000,100000,50000,250,10,345600,50000],[2000000,400000,100000,50000,250,10,345600,50000]],
+    firstaid:[[500000,100000,25000,15000,16,2,36000,10500],[520000,100000,26000,15750,17,2,37800,10500],[550000,110000,27000,16500,17,2,39600,10500],[570000,110000,28000,17250,18,2,41400,10500],[600000,120000,30000,18000,19,3,43200,10500],[620000,120000,31000,18750,20,3,45000,10500],[650000,130000,32000,19500,21,3,46800,10500],[700000,140000,35000,21000,22,3,50400,10500],[750000,150000,37000,22500,24,3,54000,10500],[800000,160000,40000,24000,26,4,57600,10500]],
+    healing:[[500000,100000,25000,15000,16,2,36000,35000],[520000,100000,26000,15750,17,2,37800,35000],[550000,110000,27000,16500,17,2,39600,35000],[570000,110000,28000,17250,18,2,41400,35000],[600000,120000,30000,18000,19,3,43200,35000],[620000,120000,31000,18750,20,3,45000,35000],[650000,130000,32000,19500,21,3,46800,35000],[700000,140000,35000,21000,22,3,50400,35000],[750000,150000,37000,22500,24,3,54000,35000],[800000,160000,40000,24000,26,4,57600,35000]],
+    training:[[500000,100000,25000,15000,16,2,36000,17500],[520000,100000,26000,15750,17,2,37800,17500],[550000,110000,27000,16500,17,2,39600,17500],[570000,110000,28000,17250,18,2,41400,17500],[600000,120000,30000,18000,19,3,43200,17500],[620000,120000,31000,18750,20,3,45000,17500],[650000,130000,32000,19500,21,3,46800,17500],[700000,140000,35000,21000,22,3,50400,17500],[750000,150000,37000,22500,24,3,54000,17500],[800000,160000,40000,24000,26,4,57600,17500]]
+  };
+  return academyCalc(['coal','iron','steel','shards','refined'],[
+    {"id":"gear","name":["Exalted Helm","Exalted Warcrown","Exalted Veil"],"cost":C.gear,"req":{"1":{"academy":5},"3":{"academy":6}},"bonus":{"deploy":[600,600,600,600,600]}},
+    {"id":"e-attack","name":["Exalted Shoulderguard","Exalted Pauldron","Exalted Mantle"],"cost":C.e,"req":{"1":{"academy":7,"gear":5}},"bonus":{"attack":[3,3,3,3,3]}},
+    {"id":"e-defense","name":["Exalted Bastion","Exalted Platemail","Exalted War Garb"],"cost":C.e,"req":{"1":{"academy":8,"e-attack":5}},"bonus":{"defense":[3,3,3,3,3]}},
+    {"id":"e-lethality","name":["Exalted Trek","Exalted Warpath","Exalted Cadence"],"cost":C.e,"req":{"1":{"academy":9,"e-defense":5}},"bonus":{"lethality":[3,3,3,3,3]}},
+    {"id":"e-health","name":["Exalted Armament","Exalted Pike","Exalted Blunderbuss"],"cost":C.e,"req":{"1":{"academy":10,"e-lethality":5}},"bonus":{"health":[3,3,3,3,3]}},
+    {"id":"exalted","name":["Exalted Infantry","Exalted Lancer","Exalted Marksman"],"cost":C.exalted,"req":{"1":{"e-attack":5,"e-defense":5,"e-health":5,"e-lethality":5,"gear":5}},"bonus":{"unlock":[1]}},
+    {"id":"m1-lethality","name":["Molten Guard I","Molten Tactics I","Molten Sharpshooting I"],"cost":C.m1,"req":{"1":{"academy":10,"exalted":1}},"bonus":{"lethality":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"m1-health","name":["Molten Plating I","Molten Helmets I","Molten Scales I"],"cost":C.m1,"req":{"1":{"academy":10,"exalted":1}},"bonus":{"health":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"m1-attack","name":["Molten Blades I","Molten Lance I","Molten Shot I"],"cost":C.m1,"req":{"1":{"academy":10,"exalted":1}},"bonus":{"attack":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"m1-defense","name":["Molten Shields I","Molten Vambrace I","Molten Grips I"],"cost":C.m1,"req":{"1":{"academy":10,"exalted":1}},"bonus":{"defense":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"skill","name":["Indomitable Wall","Meridian Phalanx","Starfire"],"cost":C.skill,"req":{"1":{"academy":10,"m1-attack":5,"m1-defense":5,"m1-health":5,"m1-lethality":5},"2":{"m1-attack":10,"m1-defense":10,"m1-health":10,"m1-lethality":10},"3":{"m1-attack":15,"m1-defense":15,"m1-health":15,"m1-lethality":15}},"bonus":{"skill":[1,1,1]}},
+    {"id":"m2-lethality","name":["Molten Guard II","Molten Tactics II","Molten Sharpshooting II"],"cost":C.m2,"req":{"1":{"academy":10,"skill":1},"15":{"academy":10,"skill":2},"30":{"academy":10,"skill":3}},"bonus":{"lethality":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"m2-health","name":["Molten Plating II","Molten Helmets II","Molten Scales II"],"cost":C.m2,"req":{"1":{"academy":10,"skill":1},"15":{"academy":10,"skill":2},"30":{"academy":10,"skill":3}},"bonus":{"health":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"m2-attack","name":["Molten Blades II","Molten Lance II","Molten Shot II"],"cost":C.m2,"req":{"1":{"academy":10,"skill":1},"15":{"academy":10,"skill":2},"30":{"academy":10,"skill":3}},"bonus":{"attack":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"m2-defense","name":["Molten Shields II","Molten Vambrace II","Molten Grips II"],"cost":C.m2,"req":{"1":{"academy":10,"skill":1},"15":{"academy":10,"skill":2},"30":{"academy":10,"skill":3}},"bonus":{"defense":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"solar","name":["Solar Supremacy","Solar Supremacy","Solar Supremacy"],"cost":C.solar,"req":{"1":{"academy":10,"m2-attack":30,"m2-defense":30,"m2-health":30,"m2-lethality":30},"6":{"academy":10,"m2-attack":40,"m2-defense":40,"m2-health":40,"m2-lethality":40},"11":{"academy":10,"m2-attack":50,"m2-defense":50,"m2-health":50,"m2-lethality":50}},"bonus":{"deploy":[200,200,200,200,200,200,200,200,200,200,200,200,200,200,200]}},
+    {"id":"m3-lethality","name":["Molten Guard III","Molten Tactics III","Molten Sharpshooting III"],"cost":C.m3,"req":{"1":{"academy":10,"solar":15}},"bonus":{"lethality":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"m3-health","name":["Molten Plating III","Molten Helmets III","Molten Scales III"],"cost":C.m3,"req":{"1":{"academy":10,"solar":15}},"bonus":{"health":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"m3-attack","name":["Molten Blades III","Molten Lance III","Molten Shot III"],"cost":C.m3,"req":{"1":{"academy":10,"solar":15}},"bonus":{"attack":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"m3-defense","name":["Molten Shields III","Molten Vambrace III","Molten Grips III"],"cost":C.m3,"req":{"1":{"academy":10,"solar":15}},"bonus":{"defense":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}},
+    {"id":"firstaid","name":["Exalted Infantry First Aid","Exalted Lancer First Aid","Exalted Marksman First Aid"],"cost":C.firstaid,"req":{"1":{"academy":10,"skill":1}},"bonus":{"healTime":[1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5]}},
+    {"id":"healing","name":["Exalted Infantry Healing","Exalted Lancer Healing","Exalted Marksman Healing"],"cost":C.healing,"req":{"1":{"academy":10,"skill":1}},"bonus":{"healCost":[5,5,5,5,5,5,5,5,5,5]}},
+    {"id":"training","name":["Exalted Infantry Training","Exalted Lancer Training","Exalted Marksman Training"],"cost":C.training,"req":{"1":{"academy":10,"firstaid":1,"healing":1}},"bonus":{"trainCost":[2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5]}}
+  ]);
+})();
+// cols: what a cost row holds between the meat (= wood) in front and the seconds and power at the end
+function academyCalc(cols,RESEARCH){
+  var RES=['meat','wood'].concat(cols), by={}, SEC=cols.length+1;
   RESEARCH.forEach(function(r){ by[r.id]=r; });
-  function zero(){ return {shards:0,steel:0,meat:0,wood:0,coal:0,iron:0}; }
+  function zero(){ var z={}; RES.forEach(function(k){ z[k]=0; }); return z; }
   // plan: {id:{from,to}}. Steps come in an order the game allows: what a level asks for goes first.
   function cost(plan,prereqs){
     var cur={}, steps=[], res=zero(), sec=0, power=0, academy=0, bonus={}, reach={};
@@ -3102,11 +3147,12 @@ var CALC_ACADEMY=(function(){
         var lv=cur[id]+1, q=r.req[lv]||{};
         if(q.academy) academy=Math.max(academy,q.academy);
         if(prereqs) Object.keys(q).forEach(function(k){ if(k!=='academy') go(k,q[k],true); });
-        var c=r.cost[lv-1], s={meat:c[0],wood:c[0],coal:c[1],iron:c[2],steel:c[3],shards:c[4]};
+        var c=r.cost[lv-1], s={meat:c[0],wood:c[0]};
+        cols.forEach(function(k,i){ s[k]=c[i+1]; });
         RES.forEach(function(k){ res[k]+=s[k]; });
-        sec+=c[5]; power+=c[6];
+        sec+=c[SEC]; power+=c[SEC+1];
         Object.keys(r.bonus).forEach(function(k){ bonus[k]=(bonus[k]||0)+r.bonus[k][lv-1]; });
-        steps.push({id:id,lv:lv,res:s,sec:c[5],power:c[6],auto:auto&&lv>plan[id].to});
+        steps.push({id:id,lv:lv,res:s,sec:c[SEC],power:c[SEC+1],auto:auto&&lv>plan[id].to});
         cur[id]=lv; reach[id]=Math.max(reach[id],lv);
       }
     }
@@ -3114,7 +3160,7 @@ var CALC_ACADEMY=(function(){
     return {steps:steps,res:res,sec:sec,power:power,academy:academy,bonus:bonus,reach:reach};
   }
   return {RESEARCH:RESEARCH,RES:RES,by:by,cost:cost,zero:zero};
-})();
+}
 </script>
 <script>
 'use strict';
@@ -6910,7 +6956,7 @@ function renderRulesAdmin(el){
 var CALC_TAB='buildings';
 var CX_TABS=[['buildings','Buildings',function(){ cxBldRender(); }],['pets','Pets',function(){ cxPetRender(); }],
   ['gear','Chief Gear',function(){ cxGearRender(); }],['charms','Charms',function(){ cxCharmRender(); }],
-  ['experts','Experts',function(){ cxExpRender(); }],['herogear','Hero Gear',function(){ cxHgRender(); }],['academy','War Academy',function(){ cxAcRender(); }]];
+  ['experts','Experts',function(){ cxExpRender(); }],['herogear','Hero Gear',function(){ cxHgRender(); }],['academy','War Academy',function(){ cxAcRender(CX_ACT.t11); }],['t12','T12 Exalted',function(){ cxAcRender(CX_ACT.t12); }]];
 var CX_NF=new Intl.NumberFormat('en-US');
 var CX_CF=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1});
 function cxN(n){ return CX_NF.format(n); }
@@ -7634,87 +7680,122 @@ function cxExpRender(){
 }
 
 // ── War Academy ───────────────────────────────────────────
-// T11 only: T12 is not out in this state yet, and its numbers are not complete in the source.
-var CX_AC_KEY='s3044-calc-academy', CX_AC=null;
+// One screen for both tiers; T12 has more researches (in folds), Refined Fire Crystals and up to 50 levels.
 var CX_AC_CLS=[['infantry','Infantry'],['lancer','Lancer'],['marksman','Marksman']];
 var CX_AC_RES=[['shards','Fire Crystal Shards'],['steel','Steel'],['meat','Meat'],['wood','Wood'],['coal','Coal'],['iron','Iron']];
-var CX_AC_HELIOS=['squad','lethality','health','attack','defense','legion','helios'];
-function cxAcLoad(){
-  var v=cxLoad(CX_AC_KEY)||{}, ow=v.owned||{}, o={};
-  CX_AC_RES.forEach(function(r){ o[r[0]]=cxNum(ow[r[0]],1e12); });
+var CX_M4=function(p){ return ['lethality','health','attack','defense'].map(function(k){ return p+k; }); };
+var CX_ACT={
+  t11:{key:'s3044-calc-academy',A:CALC_ACADEMY,S:null,tier:'T11',unit:'Helios',res:CX_AC_RES,one:'helios',go:'Up to Helios',
+    goal:['squad','lethality','health','attack','defense','legion','helios']},
+  t12:{key:'s3044-calc-t12',A:CALC_T12,S:null,tier:'T12',unit:'Exalted',res:[['refined','Refined Fire Crystals']].concat(CX_AC_RES),one:'exalted',go:'Unlock Exalted',
+    goal:['gear'].concat(CX_M4('e-'),'exalted'),
+    note:'T12 is not open in our state yet. The costs come from public game data: check them in the game when it opens. Helios (T11) comes first, see War Academy.',
+    groups:[['Unlock Exalted',['gear','e-attack','e-defense','e-lethality','e-health','exalted']],['Molten I',CX_M4('m1-')],['Troop skill',['skill']],
+      ['Molten II',CX_M4('m2-')],['Solar Supremacy',['solar']],['Molten III',CX_M4('m3-')],['Healing and training',['firstaid','healing','training']]]}
+};
+function cxAcLoad(T){
+  var v=cxLoad(T.key)||{}, ow=v.owned||{}, o={};
+  T.res.forEach(function(r){ o[r[0]]=cxNum(ow[r[0]],1e12); });
   return {cls:CX_AC_CLS.some(function(c){ return c[0]===v.cls; })?v.cls:'infantry',
     plans:v.plans&&typeof v.plans==='object'?v.plans:{},prereqs:v.prereqs!==false,owned:o};
 }
-function cxAcPlan(){
-  var p=CX_AC.plans[CX_AC.cls]||{}, r={};
-  CALC_ACADEMY.RESEARCH.forEach(function(x){
+function cxAcPlan(T){
+  var p=T.S.plans[T.S.cls]||{}, r={};
+  T.A.RESEARCH.forEach(function(x){
     var o=p[x.id]||{}, max=x.cost.length, f=cxNum(o.from,max); r[x.id]={from:f,to:Math.max(f,cxNum(o.to,max))};
   });
   return r;
 }
 // What a bonus is called for the chosen troop type, and how it reads
-function cxAcBonus(k,n,cls){
-  var c=CX_AC_CLS.find(function(x){ return x[0]===cls; })[1], pct=function(v){ return Math.round(v*100)/100+'%'; };
-  return {deploy:['Troop deployment capacity','+'+cxN(n)],rally:['Rally capacity','+'+cxN(n)],unlock:['Unlocks','T11 Helios '+c],
+function cxAcBonus(T,k,n){
+  var ci=CX_AC_CLS.findIndex(function(x){ return x[0]===T.S.cls; }), c=CX_AC_CLS[ci][1], pct=function(v){ return Math.round(v*100)/100+'%'; };
+  return {deploy:['Troop deployment capacity','+'+cxN(n)],rally:['Rally capacity','+'+cxN(n)],unlock:['Unlocks',T.tier+' '+T.unit+' '+c],
+    skill:['Troop skill'+(n>1&&T.A.by.skill?' '+T.A.by.skill.name[ci]:''),'+'+n+(n>1?' levels':' level')],
     lethality:[c+' lethality','+'+pct(n)],health:[c+' health','+'+pct(n)],attack:[c+' attack','+'+pct(n)],defense:[c+' defense','+'+pct(n)],
-    healTime:['Helios healing time','-'+pct(n)],healCost:['Helios healing cost','-'+pct(n)],trainCost:['Helios training cost','-'+pct(n)]}[k];
+    healTime:[T.unit+' healing time','-'+pct(n)],healCost:[T.unit+' healing cost','-'+pct(n)],trainCost:[T.unit+' training cost','-'+pct(n)]}[k];
 }
-function cxAcRender(){
+// Many levels of one research in a row read as one line
+function cxAcRuns(steps){
+  var out=[];
+  steps.forEach(function(s){
+    var l=out[out.length-1];
+    if(l&&l.id===s.id&&l.auto===s.auto){ l.to=s.lv; l.sec+=s.sec; l.power+=s.power; Object.keys(s.res).forEach(function(k){ l.res[k]+=s.res[k]; }); }
+    else out.push({id:s.id,from:s.lv,to:s.lv,auto:s.auto,sec:s.sec,power:s.power,res:Object.assign({},s.res)});
+  });
+  return out;
+}
+function cxAcRender(T){
   var el=document.getElementById('cxContent'); if(!el) return;
-  var A=CALC_ACADEMY; if(!CX_AC) CX_AC=cxAcLoad();
-  var S=CX_AC, ci=CX_AC_CLS.findIndex(function(c){ return c[0]===S.cls; }), plan=cxAcPlan(), t=A.cost(plan,S.prereqs), any=t.steps.length>0;
-  var lv=function(r,n){ return r.id==='helios'?(n?'Unlocked':'Locked'):n?'Lv '+n:'Not started'; };
+  var A=T.A, RES=T.res; if(!T.S) T.S=cxAcLoad(T);
+  var S=T.S, ci=CX_AC_CLS.findIndex(function(c){ return c[0]===S.cls; }), plan=cxAcPlan(T), t=A.cost(plan,S.prereqs), any=t.steps.length>0;
+  var lv=function(r,n){ return r.id===T.one?(n?'Unlocked':'Locked'):n?'Lv '+n:'Not started'; };
   var opts=function(r,min,sel){ var h=''; for(var n=min;n<=r.cost.length;n++) h+='<option value="'+n+'"'+(n===sel?' selected':'')+'>'+lv(r,n)+'</option>'; return h; };
+  var time=function(sec){ return sec?cxDuration(sec):'Instant'; };
+  var piece=function(r){
+    var p=plan[r.id], over=t.reach[r.id]>p.to;
+    return '<div class="cx-piece"><div class="cx-piece-n">'+escHtml(r.name[ci])+'</div>'+
+      '<div class="cx-ac-b">'+Object.keys(r.bonus).map(function(k){ var b=cxAcBonus(T,k,1); return k==='unlock'?b[0]+' '+b[1]:b[0]; }).join(' · ')+'</div>'+
+      '<div class="cx-two"><div><label class="lbl" for="cxAcF-'+r.id+'">Now</label><select class="sel" id="cxAcF-'+r.id+'" data-cxaf="'+r.id+'">'+opts(r,0,p.from)+'</select></div>'+
+      '<div><label class="lbl" for="cxAcT-'+r.id+'">Target</label><select class="sel" id="cxAcT-'+r.id+'" data-cxat="'+r.id+'">'+opts(r,p.from,p.to)+'</select></div></div>'+
+      (over?'<div class="cx-note">Counted '+(r.id===T.one?'':'up to '+lv(r,t.reach[r.id])+' ')+'as a prerequisite</div>':'')+'</div>';
+  };
+  var folds=el.querySelector('[data-cxg]'), isOpen=function(i){ var d=el.querySelector('[data-cxg="'+T.tier+i+'"]'); return folds&&d?d.open:i===0; };
+  var fold=function(g,i){
+    var rs=g[1].map(function(id){ return A.by[id]; }), same=rs.length>1&&rs.every(function(r){ return r.cost===rs[0].cost; });
+    var done=rs.every(function(r){ return plan[r.id].from===r.cost.length; }), on=rs.some(function(r){ return t.reach[r.id]>plan[r.id].from; });
+    return '<details class="cx-det cx-ac-g" data-cxg="'+T.tier+i+'"'+(isOpen(i)?' open':'')+'><summary>'+g[0]+(done?' <span class="cx-tag">done</span>':on?' <span class="cx-tag">counted</span>':'')+'</summary>'+
+      (same?'<div class="cx-two">'+cxAllSel('cxAcGF-'+i,'All now',opts(rs[0],0,-1))+cxAllSel('cxAcGT-'+i,'All target',opts(rs[0],0,-1))+'</div>':'')+rs.map(piece).join('')+'</details>';
+  };
   var html='<div class="cx-cols"><div>'+
     '<div class="card cx-card"><div class="cx-title" style="margin-bottom:10px;">Troop type</div><div class="cx-chips">'+
       CX_AC_CLS.map(function(c){ return '<button type="button" class="cx-chip'+(c[0]===S.cls?' on':'')+'" aria-pressed="'+(c[0]===S.cls)+'" data-cxac="'+c[0]+'">'+c[1]+'</button>'; }).join('')+'</div>'+
-      '<div class="cx-ac-go"><button type="button" class="btn btn-p" id="cxAcHelios">Up to Helios</button><button type="button" class="btn btn-g" id="cxAcAll">Everything</button><button type="button" class="btn btn-g" id="cxAcClear">Clear</button></div>'+
-      (any?'<button type="button" class="cx-ac-sum" id="cxAcSum"><span><b>'+cxN(t.res.shards)+'</b> shards</span><span><b>'+CX_CF.format(t.res.steel)+'</b> steel</span><span><b>'+cxDuration(t.sec)+'</b></span>'+icon('down')+'</button>'
-        :'<div class="cx-help">Sets the targets for you. Your current levels stay as they are.</div>')+'</div>'+
-    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:4px;">T11 research</div>'+
-      A.RESEARCH.map(function(r){
-        var p=plan[r.id], over=t.reach[r.id]>p.to;
-        return '<div class="cx-piece"><div class="cx-piece-n">'+escHtml(r.name[ci])+'</div>'+
-          '<div class="cx-ac-b">'+Object.keys(r.bonus).map(function(k){ var b=cxAcBonus(k,1,S.cls); return k==='unlock'?b[0]+' '+b[1]:b[0]; }).join(' · ')+'</div>'+
-          '<div class="cx-two"><div><label class="lbl" for="cxAcF-'+r.id+'">Now</label><select class="sel" id="cxAcF-'+r.id+'" data-cxaf="'+r.id+'">'+opts(r,0,p.from)+'</select></div>'+
-          '<div><label class="lbl" for="cxAcT-'+r.id+'">Target</label><select class="sel" id="cxAcT-'+r.id+'" data-cxat="'+r.id+'">'+opts(r,p.from,p.to)+'</select></div></div>'+
-          (over?'<div class="cx-note">Counted up to '+lv(r,t.reach[r.id])+' as a prerequisite</div>':'')+'</div>';
-      }).join('')+
+      '<div class="cx-ac-go"><button type="button" class="btn btn-p" id="cxAcHelios">'+T.go+'</button><button type="button" class="btn btn-g" id="cxAcAll">Everything</button><button type="button" class="btn btn-g" id="cxAcClear">Clear</button></div>'+
+      (any?'<button type="button" class="cx-ac-sum" id="cxAcSum">'+(t.res.refined?'<span><b>'+cxN(t.res.refined)+'</b> refined</span>':'')+'<span><b>'+cxN(t.res.shards)+'</b> shards</span><span><b>'+CX_CF.format(t.res.steel)+'</b> steel</span><span><b>'+time(t.sec)+'</b></span>'+icon('down')+'</button>'
+        :'<div class="cx-help">Sets the targets for you. Your current levels stay as they are.</div>')+(T.note?'<div class="cx-help">'+T.note+'</div>':'')+'</div>'+
+    '<div class="card cx-card"><div class="cx-title" style="margin-bottom:4px;">'+T.tier+' research</div>'+
+      (T.groups?T.groups.map(fold):A.RESEARCH.map(piece)).join('')+
       '<label class="cx-sw" style="margin-top:14px;"><input type="checkbox" class="sw" id="cxAcPre"'+(S.prereqs?' checked':'')+'><span>Include prerequisite research</span></label></div>'+
   '</div><div><div class="card cx-card cx-res">'+
     '<div class="cx-res-h"><div class="cx-title cx-res-t">You need</div><small>'+CX_AC_CLS[ci][1]+'</small></div>';
-  if(!any) html+='<div class="cx-empty">Tap Up to Helios, or set a target above its current level.</div>';
+  if(!any) html+='<div class="cx-empty">Tap '+T.go+', or set a target above its current level.</div>';
   else {
-    html+=cxTotHtml(CX_AC_RES,t.res)+
-      '<div class="cx-line"><span>Research time</span><b>'+cxDuration(t.sec)+'</b></div>'+
+    html+=cxTotHtml(RES,t.res)+
+      '<div class="cx-line"><span>Research time</span><b>'+time(t.sec)+'</b></div>'+
       '<div class="cx-line"><span>Power gained</span><b>+'+cxN(t.power)+'</b></div>'+
       '<div class="cx-line"><span>War Academy level</span><b>FC '+t.academy+'</b></div>'+
-      '<div class="cx-next"><div>You gain:</div><ul>'+Object.keys(t.bonus).map(function(k){ var b=cxAcBonus(k,t.bonus[k],S.cls); return '<li>'+b[0]+' <b>'+b[1]+'</b></li>'; }).join('')+'</ul></div>';
+      '<div class="cx-next"><div>You gain:</div><ul>'+Object.keys(t.bonus).map(function(k){ var b=cxAcBonus(T,k,t.bonus[k]); return '<li>'+b[0]+' <b>'+b[1]+'</b></li>'; }).join('')+'</ul></div>';
   }
+  var runs=T.groups?cxAcRuns(t.steps):t.steps.map(function(s){ return cxAcRuns([s])[0]; });
   if(any) html+='<div class="cx-help">Base values: your research speed and other bonuses are not included, so in the game the time is shorter. Upgrading the War Academy itself is not included either, see Buildings.</div>'+
-    '<details class="cx-det"><summary>Step by step ('+t.steps.length+')</summary><ol class="cx-steps">'+
-      t.steps.map(function(s){ var r=A.by[s.id];
-        return '<li><div><span>'+escHtml(r.name[ci])+(s.id==='helios'?'':' Lv '+s.lv)+(s.auto?' <span class="cx-tag">prerequisite</span>':'')+'</span><b>'+cxN(s.res.shards)+' <small>shards</small> · '+CX_CF.format(s.res.steel)+' <small>steel</small></b></div>'+
-          '<small>'+cxDuration(s.sec)+' · +'+cxN(s.power)+' power</small></li>'; }).join('')+'</ol></details>';
-  html+=cxOwnedHtml('cxa',CX_AC_RES,S.owned)+'<div class="cx-help">Levels are kept per troop type.</div></div></div></div>';
-  var open=[].map.call(el.querySelectorAll('details[open]'),function(d){ return d.querySelector('summary').textContent.split(' (')[0]; }), stay=!!el.querySelector('#cxAcPre');
+    '<details class="cx-det"><summary>Step by step ('+runs.length+')</summary><ol class="cx-steps">'+
+      runs.map(function(s){ var r=A.by[s.id];
+        return '<li><div><span>'+escHtml(r.name[ci])+(s.id===T.one?'':' Lv '+s.from+(s.to>s.from?'–'+s.to:''))+(s.auto?' <span class="cx-tag">prerequisite</span>':'')+'</span><b>'+
+          (s.res.shards||s.res.steel?(s.res.refined?cxN(s.res.refined)+' <small>refined</small> · ':'')+cxN(s.res.shards)+' <small>shards</small> · '+CX_CF.format(s.res.steel)+' <small>steel</small>':'Free')+'</b></div>'+
+          '<small>'+time(s.sec)+' · +'+cxN(s.power)+' power</small></li>'; }).join('')+'</ol></details>';
+  html+=cxOwnedHtml('cxa',RES,S.owned)+'<div class="cx-help">Levels are kept per troop type.</div></div></div></div>';
+  var open=[].map.call(el.querySelectorAll('details[open]:not([data-cxg])'),function(d){ return d.querySelector('summary').textContent.split(' (')[0]; }), stay=!!el.querySelector('#cxAcPre');
   el.innerHTML=html;
-  if(stay) el.querySelectorAll('details').forEach(function(d){ if(open.indexOf(d.querySelector('summary').textContent.split(' (')[0])>=0) d.open=true; });
-  function save(){ cxSave(CX_AC_KEY,CX_AC); }
-  function setPlan(f){ var p=cxAcPlan(); f(p); CX_AC.plans[S.cls]=p; save(); cxAcRender(); }
+  if(stay) el.querySelectorAll('details:not([data-cxg])').forEach(function(d){ if(open.indexOf(d.querySelector('summary').textContent.split(' (')[0])>=0) d.open=true; });
+  function save(){ cxSave(T.key,S); }
+  function setPlan(f){ var p=cxAcPlan(T); f(p); S.plans[S.cls]=p; save(); cxAcRender(T); }
   function targets(ids){ setPlan(function(p){ A.RESEARCH.forEach(function(r){ p[r.id].to=ids.indexOf(r.id)>=0?r.cost.length:p[r.id].from; }); }); }
-  el.querySelectorAll('[data-cxac]').forEach(function(b){ b.addEventListener('click',function(){ CX_AC.cls=b.dataset.cxac; save(); cxAcRender(); }); });
-  document.getElementById('cxAcHelios').addEventListener('click',function(){ targets(CX_AC_HELIOS); });
+  el.querySelectorAll('[data-cxac]').forEach(function(b){ b.addEventListener('click',function(){ S.cls=b.dataset.cxac; save(); cxAcRender(T); }); });
+  document.getElementById('cxAcHelios').addEventListener('click',function(){ targets(T.goal); });
   document.getElementById('cxAcAll').addEventListener('click',function(){ targets(A.RESEARCH.map(function(r){ return r.id; })); });
   document.getElementById('cxAcClear').addEventListener('click',function(){ targets([]); });
   el.querySelectorAll('[data-cxaf]').forEach(function(s){ s.addEventListener('change',function(){ setPlan(function(p){
     var x=p[s.dataset.cxaf], same=x.to===x.from; x.from=Number(s.value); if(same||x.to<x.from) x.to=x.from; // a target not set yet follows the current level
   }); }); });
   el.querySelectorAll('[data-cxat]').forEach(function(s){ s.addEventListener('change',function(){ setPlan(function(p){ p[s.dataset.cxat].to=Number(s.value); }); }); });
-  document.getElementById('cxAcPre').addEventListener('change',function(e){ CX_AC.prereqs=e.target.checked; save(); cxAcRender(); });
+  document.getElementById('cxAcPre').addEventListener('change',function(e){ S.prereqs=e.target.checked; save(); cxAcRender(T); });
+  (T.groups||[]).forEach(function(g,i){
+    var f=document.getElementById('cxAcGF-'+i), to=document.getElementById('cxAcGT-'+i); if(!f) return;
+    f.addEventListener('change',function(){ var n=Number(f.value); setPlan(function(p){ g[1].forEach(function(id){ var x=p[id], same=x.to===x.from; x.from=n; if(same||x.to<n) x.to=n; }); }); });
+    to.addEventListener('change',function(){ var n=Number(to.value); setPlan(function(p){ g[1].forEach(function(id){ p[id].to=Math.max(p[id].from,n); }); }); });
+  });
   var sum=document.getElementById('cxAcSum'); // the full result is far down on a phone
   if(sum) sum.addEventListener('click',function(){ window.scrollTo({top:el.querySelector('.cx-res').getBoundingClientRect().top+window.scrollY-64,behavior:'smooth'}); });
-  cxBindOwned(el,'cxa',CX_AC_RES,CX_AC,t.res,any,save);
+  cxBindOwned(el,'cxa',RES,S,t.res,any,save);
 }
 
 // ── Hero Gear ─────────────────────────────────────────────
