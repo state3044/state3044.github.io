@@ -5534,7 +5534,7 @@ function renderAdminPanel(app){
     if(isChf){ ac.insertAdjacentHTML('afterbegin',pushCardHtml()); ac.insertAdjacentHTML('beforeend',pubCardHtml()); }
     wirePushCard(); wirePubCard();
     ac.querySelectorAll('.row[data-tab]').forEach(function(b){
-      b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; if(ADMIN_TAB==='members'||ADMIN_TAB==='players') MD_ROWS=null; render(); window.scrollTo(0,0); });
+      b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; if(ADMIN_TAB==='members'||ADMIN_TAB==='players') MD_ROWS=null; if(ADMIN_TAB==='logs') LOGS_LOADED=ERR_LOADED=false; render(); window.scrollTo(0,0); });
     });
     return;
   }
@@ -6102,24 +6102,56 @@ var AUDIT_TABLE_LABEL = {
   players:'Players', admin_roles:'Roles', alliance_reps:'Alliance reps', alliance_colors:'Alliance colours',
   transfer_periods:'Transfer periods', transfer_invites:'Transfer invites', id_change_requests:'Name/ID requests',
   rules_topics:'Rules', library_entries:'Library',
-  cj_teams:'CJ teams', cj_team_members:'CJ members', war_teams:'War teams', war_team_members:'War members', war_heroes:'War heroes', war_settings:'War settings', site_settings:'Site settings',
+  cj_teams:'CJ teams', war_teams:'War teams', war_heroes:'War heroes', war_settings:'War settings', site_settings:'Site settings',
   rally_timer_presets:'Rally presets',
-  bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players'
+  bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players', svs_prep_records:'SvS Prep Records'
 };
+// Saving a team replaces all its member rows, so those belong to the log line of the team.
+var AUDIT_MEMBERS = {war_team_members:'war_teams', cj_team_members:'cj_teams'};
+var AUDIT_TEAMS = ['war_teams','war_team_members','cj_teams','cj_team_members'];
 var LOGS_PAGE = 100;
 var AUDIT_SKIP = ['updated_at','updated_by','created_at','created_by','id','pin_changed'];
 
 async function logsLoad(append){
-  var q=sb.from('audit_log').select('*').order('id',{ascending:false});
-  if(LOGS_FILTER.table) q=q.eq('table_name',LOGS_FILTER.table);
-  if(LOGS_FILTER.op) q=q.eq('op',LOGS_FILTER.op);
-  var actor=LOGS_FILTER.actor.replace(/[%,()*\\]/g,'').trim();
-  if(actor) q=q.ilike('actor','%'+actor+'%');
-  var from=append?LOGS.length:0;
-  var r=await q.range(from,from+LOGS_PAGE-1);
-  if(r.error){ toast('Error: '+r.error.message); if(!append) LOGS=[]; LOGS_MORE=false; }
-  else{ var rows=r.data||[]; LOGS=append?LOGS.concat(rows):rows; LOGS_MORE=rows.length===LOGS_PAGE; }
+  var f=LOGS_FILTER, had=append?logsGroup(LOGS).length:0;
+  var actor=f.actor.replace(/[%,()*\\]/g,'').trim();
+  if(!append) LOGS=[];
+  // One team save can fill many rows: read on until there is a screenful of lines.
+  for(var i=0;i<5;i++){
+    var q=sb.from('audit_log').select('*').order('id',{ascending:false});
+    if(f.table){
+      var sub=Object.keys(AUDIT_MEMBERS).filter(function(m){ return AUDIT_MEMBERS[m]===f.table; });
+      q=q.in('table_name',[f.table].concat(sub));
+    }
+    // Whether a team was added, edited or deleted shows only from all its rows together (see logsGroup)
+    if(f.op) q=q.or('op.eq.'+f.op+',table_name.in.('+AUDIT_TEAMS.join(',')+')');
+    if(actor) q=q.ilike('actor','%'+actor+'%');
+    var r=await q.range(LOGS.length,LOGS.length+LOGS_PAGE-1);
+    if(r.error){ toast('Error: '+r.error.message); LOGS_MORE=false; break; }
+    var rows=r.data||[]; LOGS=LOGS.concat(rows); LOGS_MORE=rows.length===LOGS_PAGE;
+    if(!LOGS_MORE||logsGroup(LOGS).length-had>=30) break;
+  }
   LOGS_LOADED=true;
+}
+// Rows (newest first) -> lines: one per team save, and one for the same action on many rows at once
+// (a Bear Trap import, heroes deleted together). A line is {table,op,rows,team}, newest row first.
+function auditRow(e){ return e.new_row||e.old_row||{}; }
+function logsGroup(rows){
+  var out=[];
+  rows.forEach(function(e){
+    var table=AUDIT_MEMBERS[e.table_name]||e.table_name, isTeam=AUDIT_TEAMS.indexOf(table)>=0, member=table!==e.table_name;
+    var team=!isTeam?null:member?auditRow(e).team_id:auditRow(e).id, g=out[out.length-1], last=g&&g.rows[g.rows.length-1];
+    var same=g&&g.table===table&&last.actor===e.actor&&Math.abs(new Date(last.at)-new Date(e.at))<=10000&&
+      // A save writes the team, deletes the old members, adds the new ones. So going back in time, the team row
+      // (unless the team was deleted) or an added member after a deleted one is where another save ends.
+      (isTeam?g.team===team&&(!g.head||(member&&g.head.op==='DELETE'))&&!(member&&e.op==='INSERT'&&last.op==='DELETE'):g.op===e.op);
+    if(!same){ g={table:table,op:isTeam?'UPDATE':e.op,rows:[],team:team,head:null}; out.push(g); }
+    g.rows.push(e);
+    if(isTeam&&!member){ g.head=e; g.op=e.op; }
+  });
+  // The oldest line may be cut in half by the page end; it comes complete with "Load more"
+  if(LOGS_MORE&&out.length>1&&out[out.length-1].team) out.pop();
+  return LOGS_FILTER.op?out.filter(function(g){ return g.op===LOGS_FILTER.op; }):out;
 }
 async function errLogsLoad(){
   var r=await sb.from('client_errors').select('*').order('id',{ascending:false}).limit(300);
@@ -6138,43 +6170,97 @@ function auditVal(v,max){
   if(s.length>max) s=s.slice(0,max)+'…';
   return escHtml(s);
 }
-function auditSubject(e){
-  var r=e.new_row||e.old_row||{};
-  var name=r.name||r.player_name||r.title||r.alliance||e.row_key||'';
-  return (AUDIT_TABLE_LABEL[e.table_name]||e.table_name)+(name?' · '+name:'');
+function auditName(e){
+  var r=auditRow(e), t=e.table_name;
+  if(t==='admin_roles') return r.player_name+' ('+((ROLE_INFO[r.role]||{}).label||r.role)+')';
+  if(t==='alliance_reps') return r.player_name+' ('+r.alliance+')';
+  if(t==='war_teams'||t==='cj_teams') return r.team_name+' ('+r.alliance+')';
+  if(t==='bear_trap_config') return (r.alliance?r.alliance+' ':'')+'BT'+r.bt;
+  if(t==='svs_prep_records') return r.prep_date+(r.opponent_state?' vs '+r.opponent_state:'');
+  if(t==='sh_state'||t==='sh_weeks'||t==='sh_swaps') return 'season '+r.season+', phase '+r.phase;
+  return String(r.name||r.player_name||r.title||r.alliance||'');
+}
+// Who joined, left or changed in a team save. Rows are read oldest first: a save deletes all members
+// and writes them again, so only the first and the last state count.
+function auditMembers(g){
+  var was={}, now={};
+  g.rows.slice().reverse().forEach(function(e){
+    if(!AUDIT_MEMBERS[e.table_name]) return;
+    var r=auditRow(e), k='='+r.player_name;
+    if(e.op==='DELETE'){ if(now[k]) delete now[k]; else was[k]=r; } else now[k]=r;
+  });
+  var names=function(o,f){ return Object.keys(o).filter(f).sort(function(a,b){ return o[a].position-o[b].position; }).map(function(k){ return o[k].player_name; }); };
+  return {now:names(now,function(){ return true; }), added:names(now,function(k){ return !was[k]; }), gone:names(was,function(k){ return !now[k]; }),
+    changed:names(now,function(k){ return was[k]&&['hero1','hero2','hero3','position'].some(function(f){ return (was[k][f]||null)!==(now[k][f]||null); }); })};
+}
+function auditSubject(g){
+  var label=AUDIT_TABLE_LABEL[g.table]||g.table, names;
+  if(g.team){
+    var head=g.head||LOGS.find(function(e){ return e.table_name===g.table&&auditRow(e).id===g.team; });
+    var team=(g.table==='war_teams'?WAR_TEAMS:CJ_TEAMS).find(function(t){ return t.id===g.team; });
+    names=head?auditName(head):team?team.team_name+' ('+team.alliance+')':'a deleted team';
+  } else {
+    var list=g.rows.map(auditName).filter(function(n,i,a){ return n&&a.indexOf(n)===i; });
+    names=list.slice(0,3).join(', ')+(list.length>3?' +'+(list.length-3)+' more':'');
+  }
+  return label+(names?' · '+names:'');
 }
 function auditChanges(e){
   var o=e.old_row||{}, n=e.new_row||{};
   return Object.keys(n).filter(function(k){ return AUDIT_SKIP.indexOf(k)<0&&JSON.stringify(o[k])!==JSON.stringify(n[k]); });
 }
-function auditSummary(e){
-  var subj=escHtml(auditSubject(e));
-  if(e.op==='INSERT') return 'Added '+subj;
-  if(e.op==='DELETE') return 'Deleted '+subj;
-  var ch=auditChanges(e), parts=ch.slice(0,4).map(escHtml);
-  if(ch.length>4) parts.push('+'+(ch.length-4)+' more');
-  if(e.new_row&&e.new_row.pin_changed) parts.unshift('PIN');
-  return 'Edited '+subj+(parts.length?' <span style="color:var(--t3);">('+parts.join(', ')+')</span>':'');
+function auditField(k){ return k.replace(/_/g,' '); }
+function auditSummary(g){
+  var subj=escHtml(auditSubject(g)), parts=[];
+  if(g.op==='DELETE') return 'Deleted '+subj;
+  if(g.op==='UPDATE') (g.team?(g.head?[g.head]:[]):g.rows).forEach(function(e){
+    if(e.new_row&&e.new_row.pin_changed) parts.push('PIN');
+    parts=parts.concat(auditChanges(e).map(auditField));
+  });
+  parts=parts.filter(function(x,i,a){ return a.indexOf(x)===i; });
+  if(parts.length>4) parts=parts.slice(0,4).concat('+'+(parts.length-4)+' more');
+  if(g.team){
+    var m=auditMembers(g), some=function(l){ return l.slice(0,3).join(', ')+(l.length>3?' and '+(l.length-3)+' more':''); };
+    if(g.op==='INSERT'){ if(m.now.length) parts.push(m.now.length+' member'+(m.now.length===1?'':'s')); }
+    else {
+      if(m.added.length) parts.push('joined: '+some(m.added));
+      if(m.gone.length) parts.push('left: '+some(m.gone));
+      if(m.changed.length) parts.push('hero or order: '+some(m.changed));
+      if(!parts.length) parts.push('saved without changes');
+    }
+  }
+  return (g.op==='INSERT'?'Added ':'Edited ')+subj+(parts.length?' <span style="color:var(--t3);">('+parts.map(escHtml).join(' · ')+')</span>':'');
 }
 function logsField(k,html){
   return '<div style="padding:7px 0;border-bottom:1px solid rgba(134,167,197,.1);">'+
     '<div style="font-size:11.5px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">'+escHtml(k)+'</div>'+
     '<div style="font-size:12px;color:var(--t);word-break:break-word;white-space:pre-wrap;">'+html+'</div></div>';
 }
-function openAuditDetail(e){
-  var o=e.old_row||{}, n=e.new_row||{};
-  var opWord={INSERT:'Added',UPDATE:'Edited',DELETE:'Deleted'}[e.op]||e.op;
-  var body='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;">'+escHtml(e.actor||'?')+' · '+escHtml(opWord)+' · '+fmtStamp(e.at)+'</div>';
-  if(e.op==='UPDATE'){
-    var ch=auditChanges(e);
-    if(n.pin_changed) body+=logsField('pin','changed (value is never logged)');
-    body+=ch.map(function(k){ return logsField(k,auditVal(o[k],2000)+' <span style="color:var(--t3);">→</span> '+auditVal(n[k],2000)); }).join('');
-    if(!ch.length&&!n.pin_changed) body+='<div style="font-size:12px;color:var(--t3);">No visible field changes.</div>';
-  } else {
-    var src=e.op==='INSERT'?n:o;
-    body+=Object.keys(src).filter(function(k){ return k!=='pin_changed'; }).map(function(k){ return logsField(k,auditVal(src[k],2000)); }).join('');
-  }
-  openModal({title:escHtml(auditSubject(e)),bodyHtml:body,size:'lg'});
+function openAuditDetail(g){
+  var opWord={INSERT:'Added',UPDATE:'Edited',DELETE:'Deleted'};
+  var val=function(e,k,v){
+    if(/^hero[123]$/.test(k)&&v) return escHtml(WAR_HEROES.some(function(h){ return h.id===v; })?warHeroName(v):'a deleted hero');
+    if(e.table_name==='library_entries'&&k==='content'&&v) v=libText({content:v});
+    return auditVal(v,2000);
+  };
+  var fields=function(e){
+    var o=e.old_row||{}, n=e.new_row||{}, src=e.op==='DELETE'?o:n, h='';
+    if(e.op!=='UPDATE') return Object.keys(src).filter(function(k){ return k!=='pin_changed'&&k!=='id'; }).map(function(k){ return logsField(auditField(k),val(e,k,src[k])); }).join('');
+    if(n.pin_changed) h+=logsField('pin','changed (value is never logged)');
+    h+=auditChanges(e).map(function(k){ return logsField(auditField(k),val(e,k,o[k])+' <span style="color:var(--t3);">→</span> '+val(e,k,n[k])); }).join('');
+    return h||'<div style="font-size:12px;color:var(--t3);">No visible field changes.</div>';
+  };
+  var body='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;">'+escHtml(g.rows[0].actor||'?')+' · '+escHtml(opWord[g.op]||g.op)+' · '+fmtStamp(g.rows[0].at)+'</div>';
+  if(g.team){
+    var m=auditMembers(g);
+    if(g.head) body+=fields(g.head);
+    [['joined',m.added],['left',m.gone],['hero or order changed',m.changed],['members now',m.now]].forEach(function(x){
+      if(x[1].length&&(g.op==='UPDATE'||x[0]==='members now'||(g.op==='DELETE'&&x[0]==='left'))) body+=logsField(g.op==='DELETE'?'members':x[0],escHtml(x[1].join(', ')));
+    });
+  } else body+=g.rows.map(function(e){
+    return (g.rows.length>1?'<div style="font-size:13px;font-weight:800;color:var(--t);margin-top:14px;">'+escHtml(auditName(e))+'</div>':'')+fields(e);
+  }).join('');
+  openModal({title:escHtml(auditSubject(g)),bodyHtml:body,size:'lg'});
 }
 function openErrorDetail(g){
   var body='<div style="font-size:12px;color:var(--t2);margin-bottom:8px;word-break:break-word;">'+escHtml(g.msg)+'</div>'+
@@ -6210,6 +6296,7 @@ async function renderAdminLogs(ac){
     '</div>';
 
   if(!isErr){
+    var lines=logsGroup(LOGS);
     var tblOpts='<option value="">All areas</option>'+Object.keys(AUDIT_TABLE_LABEL).map(function(t){
       return '<option value="'+t+'"'+(LOGS_FILTER.table===t?' selected':'')+'>'+AUDIT_TABLE_LABEL[t]+'</option>';
     }).join('');
@@ -6224,14 +6311,15 @@ async function renderAdminLogs(ac){
         '<select class="sel" id="logsOp" aria-label="Action">'+opOpts+'</select>'+
       '</div>'+
       '<input class="inp" id="logsActor" placeholder="Search by player…" value="'+escHtml(LOGS_FILTER.actor)+'" style="margin-bottom:10px;" aria-label="Search by player">'+
-      (LOGS.length?LOGS.map(function(e,i){
+      (lines.length?lines.map(function(g,i){
+        var e=g.rows[0];
         return '<div class="card logs-row" role="button" tabindex="0" data-i="'+i+'" style="padding:10px 12px;margin-bottom:6px;cursor:pointer;">'+
           '<div style="display:flex;gap:8px;align-items:baseline;font-size:12px;">'+
             '<span style="font-weight:800;color:var(--t);">'+escHtml(e.actor||'?')+'</span>'+
-            '<span style="font-weight:800;color:'+(opCol[e.op]||'var(--t2)')+';">'+(opLbl[e.op]||escHtml(e.op))+'</span>'+
+            '<span style="font-weight:800;color:'+(opCol[g.op]||'var(--t2)')+';">'+(opLbl[g.op]||escHtml(g.op))+'</span>'+
             '<span style="flex:1;text-align:right;color:var(--t3);">'+fmtStamp(e.at)+'</span>'+
           '</div>'+
-          '<div style="font-size:12px;color:var(--t2);margin-top:4px;line-height:1.5;">'+auditSummary(e)+'</div>'+
+          '<div style="font-size:12px;color:var(--t2);margin-top:4px;line-height:1.5;">'+auditSummary(g)+'</div>'+
         '</div>';
       }).join('')+(LOGS_MORE?'<button class="btn btn-g" id="logsMore" style="width:100%;margin-top:4px;">Load more</button>':'')
       :'<div class="empty"><div class="empty-icon">'+icon('logs')+'</div><p>No changes match.</p></div>');
@@ -6277,7 +6365,7 @@ async function renderAdminLogs(ac){
     document.getElementById('logsOp').addEventListener('change',function(){ LOGS_FILTER.op=this.value; refilter(); });
     document.getElementById('logsActor').addEventListener('change',function(){ LOGS_FILTER.actor=this.value; refilter(); });
     ac.querySelectorAll('.logs-row').forEach(function(el){
-      onActivate(el,function(){ openAuditDetail(LOGS[+el.dataset.i]); });
+      onActivate(el,function(){ openAuditDetail(lines[+el.dataset.i]); });
     });
     var more=document.getElementById('logsMore');
     if(more) more.addEventListener('click',async function(){
@@ -6295,7 +6383,7 @@ function renderLogsGuideContent(rc){
   rc.innerHTML=
     guideSection('How it works')+
     guideStep(1,'<strong>Changes</strong> lists every add, edit and delete in the app: who did it, when, and what changed. The database writes it, so it cannot be skipped or edited from the app.')+
-    guideStep(2,'Filter by <strong>area</strong>, <strong>action</strong>, or type a player name and press Enter. Tap any row to see the full before and after values.')+
+    guideStep(2,'Filter by <strong>area</strong>, <strong>action</strong>, or type a player name and press Enter. Tap any row to see the full before and after values. A saved team is one row: it says who joined and who left.')+
     guideStep(3,'<strong>Errors</strong> lists app errors that happened on players\' phones, grouped by message. Tap one to see who hit it, on which device, and the technical details.')+
     guideStep(4,'Entries named <strong>system</strong> come from automatic jobs or the database editor, not a player.')+
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'Changes are kept for 180 days, errors for 30 days. PINs and device keys are never logged. Only Super Admins can see this tab.</div>';
