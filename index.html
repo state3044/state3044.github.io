@@ -10721,13 +10721,18 @@ function renderShBoard(el){
       (rw.sure?'':'<div class="sh-key">Rewards are expected, not confirmed yet.</div>')+'</div></div>';
   var c=document.getElementById('shCopy'); if(c) c.addEventListener('click',function(){ btCopy(shChatText()); });
 }
+// For the game chat: who has which building (Strongholds in twos, Forts in threes), then what each
+// alliance registers by hand and what it leaves to another one this week.
 function shChatText(){
-  var st=SH_STATE, w=shWeek(st.phase), prev=shPrev(st.phase);
-  return 'State 3044 · Strongholds & Forts\nSeason '+st.season+', phase '+st.phase+' of 8\n\n'+st.alliances.map(function(a){
+  var st=SH_STATE, w=shWeek(st.phase), prev=shPrev(st.phase), reg=[], drop=[];
+  function grid(list,per){ return list.map(function(s,i){ return (i%per?'   ':i?'\n':'')+s.slice(1)+'. '+(w.owners[s]?shAlName(w.owners[s]):'FREE'); }).join(''); }
+  st.alliances.forEach(function(a){
     var t=shTodo(prev,w.owners,a);
-    return '['+a+']\nRegister: '+(t.reg.length?t.reg.map(shName).join(', '):'nothing')+'\nAutomatic: '+(t.auto.length?t.auto.map(shName).join(', '):'none yet')+
-      (t.drop.length?'\nDo not defend: '+t.drop.map(function(s){ return shName(s)+' (goes to '+shAlName(w.owners[s])+')'; }).join(', '):'');
-  }).join('\n\n');
+    reg.push(a+': '+(t.reg.length?t.reg.map(shName).join(' + '):'nothing new'));
+    t.drop.forEach(function(s){ drop.push(a+' → '+shName(s)+' (goes to '+shAlName(w.owners[s])+')'); });
+  });
+  return 'Season '+st.season+' · Week '+st.phase+' of 8\n\n🏰 Strongholds\n'+grid(SH_S,2)+'\n\n🏯 Forts\n'+grid(SH_F,3)+
+    '\n\n📝 Register this week\n'+reg.join('\n')+(drop.length?'\n\n🚫 Don\'t defend\n'+drop.join('\n'):'');
 }
 
 function renderShBalance(el){
