@@ -126,7 +126,14 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .wp-r{min-height:50px;padding-top:5px;padding-bottom:5px;border:0;border-bottom:1px solid var(--b);background:none;color:var(--t);font-family:inherit;cursor:pointer;}.wp-r[aria-pressed=true]{background:rgba(127,166,201,.18);}.wp-r:disabled{opacity:.45;cursor:default;}
 .wp-x{width:20px;height:20px;border-radius:6px;border:2px solid var(--t3);display:grid;place-items:center;font-size:14px;color:#04101b;}.wp-r[aria-pressed=true] .wp-x{background:var(--gold);border-color:var(--gold);}
 .wp-n{text-align:left;font-size:14.5px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;}.wp-n small{display:block;font-size:11.5px;font-weight:600;color:var(--t2);}
-.wp-lv{font-size:14px;font-weight:800;line-height:1.15;color:var(--t3);font-variant-numeric:tabular-nums;}.wp-lv small{display:block;font-size:11.5px;font-weight:500;}.wp-lv.hi{color:#fff;}.wp-lv.hi small{color:var(--gold);}
+.wp-lv{font-size:14px;font-weight:800;line-height:1.15;color:var(--t3);font-variant-numeric:tabular-nums;}.wp-lv small{display:block;font-size:11.5px;font-weight:500;}.wp-lv.hi{color:#fff;}.wp-lv.hi small{color:var(--gold);}.wp-lv.hand{text-decoration:underline dashed 1px;text-underline-offset:3px;}
+.wp-lv.ask{justify-self:center;width:34px;min-height:34px;display:grid;place-items:center;border:1px dashed var(--b2);border-radius:9px;}
+/* The same table on a page: State Roster, SvS tab, Member data */
+.lv-h,.lv-r{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--lv,3),46px);align-items:center;gap:3px;width:100%;padding:0 12px;text-align:center;}
+.lv-h{position:sticky;top:calc(46px + var(--safe-t));z-index:20;margin-bottom:6px;background:var(--bg);border-bottom:1px solid var(--b2);}
+.lv-h button{min-height:44px;background:none;border:0;color:var(--t2);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}.lv-h button[aria-pressed=true]{color:var(--t);box-shadow:inset 0 -2px var(--gold);}
+.lv-r{min-height:56px;padding-top:7px;padding-bottom:7px;background:none;border:0;color:inherit;font-family:inherit;}button.lv-r{cursor:pointer;}.lv-r .md-main{text-align:left;}
+.lv-r .md-name{display:block;overflow-wrap:anywhere;line-height:1.3;}.lv-r .md-sub{display:block;margin-top:2px;}.lv-r .up{color:var(--green);}.lv-r .dn{color:var(--red-t);}
 .wp-typed{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:8px 16px;background:none;border:0;color:var(--gold);font-family:inherit;font-size:14px;font-weight:700;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
 .wp-foot{padding-top:10px;border-top:1px solid var(--b2);}.wp-sel{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;}.wp-sel:empty{display:none;}.wp-sel button{flex:none;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--b2);background:var(--surface2);color:var(--t);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;}
 .war-from{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.3px;}
@@ -135,12 +142,8 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .rs-sync{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--t2);}.rs-sync b{color:var(--t);}
 .rs-run>div{display:flex;align-items:center;gap:10px;min-height:32px;font-size:13px;color:var(--t2);}
 .rs-run .now{color:var(--gold);font-weight:700;}.rs-run .bad{color:var(--red-t);}.rs-run p{font-size:12px;color:var(--t3);margin:8px 0 0;}
-.lib-chips.rs-chips{margin-top:14px;}.rs-seg{margin:10px 0 0;}
+.lib-chips.rs-chips{margin-top:14px;}
 .rs-find{display:flex;gap:8px;margin:12px 0 4px;}.rs-find .inp{flex:1;min-width:0;}.rs-find .sel{width:auto;flex:0 0 128px;}
-.rs-row{width:100%;text-align:left;background:none;border:0;color:inherit;font-family:inherit;cursor:pointer;min-height:56px;}
-.rs-row .md-name{overflow-wrap:anywhere;}.rs-row .md-sub .on{color:var(--t);font-weight:700;}
-.rs-row .md-fc{text-align:right;}.rs-row .md-fc small{display:block;font-size:12px;font-weight:600;}
-.rs-row .up{color:var(--green);}.rs-row .dn{color:var(--red-t);}
 .rs-h{padding:8px 0;border-top:1px solid var(--b);font-size:12px;color:var(--t2);line-height:1.5;}.rs-h b,.rs-h span{display:block;}.rs-h b{color:var(--t);}
 .rs-src{font-size:12px;color:var(--t3);line-height:1.5;margin:14px 2px 0;}.rs-src a{color:var(--ac);}
 
@@ -420,13 +423,9 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .trp-row{display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin-top:6px;}
 .trp-lbl{font-size:13px;font-weight:700;color:var(--t2);}
 .trp-row .sel{padding:11px 8px;font-size:13px;}
-.md-row{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;}
-.md-row+.md-row{border-top:1px solid var(--b);}
 .md-main{flex:1;min-width:0;}
 .md-name{font-size:15px;font-weight:700;}
 .md-sub{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--t2);margin-top:3px;line-height:1.5;}
-.md-fc{font-size:13px;font-weight:800;color:var(--gold);white-space:nowrap;}
-.md-miss{font-size:12px;color:var(--t3);}
 
 /* Admin → Players: furnace & troop levels at a glance */
 .lv-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;border:1px solid;}
@@ -3337,7 +3336,7 @@ var WAR_LEAD=null;       // team form: {name, alliance} of the rally leader; all
 var WAR_FORM_AL='';      // team form: the alliance chosen last, to notice a change
 var WAR_SORT='inf';      // player picker: troop type it is sorted by
 var WAR_PICK=null;       // player picker while open: draws it again when the lists arrive
-var WAR_SVS={al:'',f:'',q:''};
+var WAR_SVS={al:'',f:'',q:'',sort:''}; // sort: '' power, else a troop type
 var WAR_HEROES  = []; // war_heroes
 var WAR_TEAMS   = []; // war_teams
 var WAR_MEMBERS = []; // war_team_members
@@ -5766,7 +5765,7 @@ function renderAdminAlliances(ac){
 }
 
 // ── MEMBER DATA TAB (furnace & troops, chief admins) ─────
-var MD_ROWS=null, MD_ALLY='', MD_ERR='';
+var MD_ROWS=null, MD_ALLY='', MD_ERR='', MD_SORT='fc'; // MD_SORT: fc or a troop type
 function fcRank(v){ var i=FC_LEVELS.indexOf(v); return i<0?-1:i; }
 function renderAdminMembers(ac){
   if(!isChief(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>'; return; }
@@ -5779,7 +5778,10 @@ function renderAdminMembers(ac){
     return;
   }
   var rows=MD_ROWS.filter(function(x){ return x.status!=='pending'&&(!MD_ALLY||x.alliance===MD_ALLY); })
-    .sort(function(a,b){ return fcRank(b.fc_level)-fcRank(a.fc_level)||String(a.name).localeCompare(b.name); });
+    .sort(function(a,b){ var v=function(x){ return MD_SORT==='fc'?fcRank(x.fc_level):TROOP_TIERS.indexOf(x[MD_SORT+'_tier'])*20+TROOP_FCS.indexOf(x[MD_SORT+'_fc']); };
+      return troopsComplete(b)-troopsComplete(a)||v(b)-v(a)||String(a.name).localeCompare(b.name); });
+  // The members' own words, shortened to fit a column
+  var brief=function(v){ return escHtml(String(v||'').replace(' or lower','−').replace('Below ','<')); };
   var done=rows.filter(troopsComplete).length;
   var allys=getAllAlliances();
   ac.innerHTML=
@@ -5790,14 +5792,14 @@ function renderAdminMembers(ac){
     '</div>'+
     (MD_ERR?'<div class="err">'+escHtml(MD_ERR)+'</div>':'')+
     '<div class="glabel">Members<span class="glabel-n">'+done+' of '+rows.length+' filled in</span></div>'+
+    lvHead(MD_SORT,'data-mds',[['fc','Furn','furnace level']].concat(TROOP_TYPES.map(function(t){ return [t[0],t[1].slice(0,3),t[1]]; })))+
     (rows.length?'<div class="group">'+rows.map(function(x){
       var has=troopsComplete(x);
-      return '<div class="md-row"><div class="md-main">'+
-        '<div class="md-name">'+escHtml(x.name)+(x.alliance?' '+allianceChip(x.alliance):'')+'</div>'+
-        (has?'<div class="md-sub">'+TROOP_TYPES.map(function(t){ return t[1].slice(0,3)+' '+escHtml(x[t[0]+'_tier'])+' · '+escHtml(x[t[0]+'_fc']); }).map(function(v){ return '<span>'+v+'</span>'; }).join('')+'</div>':
-          '<div class="md-miss">Not filled in yet</div>')+
-        '</div><div class="md-fc">'+(x.fc_level?escHtml(x.fc_level):'—')+'</div></div>';
+      return '<div class="rs-item"><div class="lv-r" style="--lv:4;"><span class="md-main"><span class="md-name">'+escHtml(x.name)+'</span><span class="md-sub">'+(x.alliance?allianceChip(x.alliance):'')+(has?'':' Not filled in yet')+'</span></span>'+
+        '<span class="wp-lv'+(fcRank(x.fc_level)>=8?' hi':'')+'">'+(x.fc_level?brief(x.fc_level):'–')+'</span>'+
+        TROOP_TYPES.map(function(t){ var v=x[t[0]+'_tier']; return v?'<span class="wp-lv'+(v==='T11'?' hi':'')+'">'+brief(v)+'<small>'+brief(x[t[0]+'_fc'])+'</small></span>':'<span class="wp-lv">–</span>'; }).join('')+'</div></div>';
     }).join('')+'</div>':'<div class="empty"><p>No members here yet.</p></div>');
+  ac.querySelectorAll('[data-mds]').forEach(function(b){ b.addEventListener('click',function(){ MD_SORT=b.dataset.v; render(); }); });
   document.getElementById('mdAlly').addEventListener('change',function(e){ MD_ALLY=e.target.value; render(); });
   document.getElementById('mdCsv').addEventListener('click',function(){
     var head=['Name','Player ID','Alliance','Furnace','Infantry tier','Infantry FC','Lancer tier','Lancer FC','Marksman tier','Marksman FC','Updated'];
@@ -5810,6 +5812,21 @@ function renderAdminMembers(ac){
     a.download='members-'+(MD_ALLY||'all')+'-'+new Date().toISOString().slice(0,10)+'.csv';
     document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
   });
+}
+
+// ── LEVEL COLUMNS ────────────────────────────────────────
+// One troop level as a table cell: T11 over FC9. Entered by hand (step14) = underlined; ask = a chief may fill it in.
+function lvHand(x,k){ var h=x.hand; return !!h&&(Array.isArray(h)?h.indexOf(k)>=0:!!h[k]); }
+function lvCell(x,k,ask){
+  var tier=x[k+'_tier'], fc=x[k+'_fc'], by=lvHand(x,k);
+  if(tier==null) return '<span class="wp-lv'+(ask?' ask':'')+'" data-t="'+k+'">–</span>';
+  return '<span class="wp-lv'+(tier>=11?' hi':'')+(by?' hand':'')+'" data-t="'+k+'"'+(by?' title="Entered by hand"':'')+'>T'+tier+'<small>'+(fc?'FC'+fc:'&nbsp;')+'</small></span>';
+}
+function lvCells(x,ask){ return TROOP_TYPES.map(function(t){ return lvCell(x,t[0],ask); }).join(''); }
+// Table head: tap a type to sort by it. attr: the data attribute its page listens to
+function lvHead(cur,attr,cols){
+  cols=cols||TROOP_TYPES.map(function(t){ return [t[0],t[1].slice(0,3),t[1]]; });
+  return '<div class="lv-h" style="--lv:'+cols.length+'"><span></span>'+cols.map(function(c){ return '<button type="button" aria-label="Sort by '+c[2]+'" aria-pressed="'+(cur===c[0])+'" '+attr+' data-v="'+c[0]+'">'+c[1]+'</button>'; }).join('')+'</div>';
 }
 
 // ── STATE ROSTER (step10) ────────────────────────────────
@@ -5932,19 +5949,18 @@ function renderAdminRoster(ac){
     (RS_ERR?'<div class="err">'+escHtml(RS_ERR)+'</div>':'')+
     (!all.length?'<div class="empty"><div class="empty-icon">'+icon('roster')+'</div><p>'+(isChief(SESSION.name)?'No players yet. Tap Update to read all members of your alliances.':'No players yet. An admin has to update the list first.')+'</p></div>':
     '<div class="lib-chips rs-chips">'+chip('al','','All',here)+als.map(function(a){ return chip('al',a,a,all.filter(function(x){ return !x.left_at&&x.alliance===a; }).length); }).join('')+(left?chip('al','-','Left',left):'')+'</div>'+
-    '<div class="seg rs-seg" role="group" aria-label="Troop type">'+TROOP_TYPES.map(function(t){ var on=RS_F.type===t[0]; return '<button type="button" class="nav-btn'+(on?' on':'')+'" aria-pressed="'+on+'" data-rs="type" data-v="'+t[0]+'">'+t[1]+'</button>'; }).join('')+'</div>'+
     '<div class="lib-chips rs-chips" id="rsLevels"></div>'+
     '<div class="lib-chips rs-chips" id="rsSvs"></div>'+
     '<div class="rs-find"><input class="inp" id="rsQ" type="search" placeholder="Search name or ID" aria-label="Search players" autocomplete="off" value="'+escHtml(RS_F.q)+'">'+
       '<select class="sel" id="rsSort" aria-label="Sort by">'+[['power','Power'],['troops','Troop level'],['name','Name']].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===RS_F.sort?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>'+
     '<div id="rsList"></div>')+
-    '<p class="rs-src">Data: <a href="https://whiteoutstats.com" target="_blank" rel="noopener">whiteoutstats.com</a>. Troop levels are the highest of each type in the player\'s Arena defense.</p>';
+    '<p class="rs-src">Data: <a href="https://whiteoutstats.com" target="_blank" rel="noopener">whiteoutstats.com</a>. Troop levels are the highest of each type in the player\'s Expedition Arena defense; – means that type is not in it.'+(isChief(SESSION.name)?' Tap – to enter a level yourself. An underlined level was entered by hand and stays until the game data has one.':' An underlined level was entered by hand.')+'</p>';
   function list(){
-    var t=RS_F.type, base=rsBase(), cnt={}, rows;
+    var t=RS_F.type, base=rsBase(), cnt={}, rows, chief=isChief(SESSION.name), typ=TROOP_TYPES.find(function(x){ return x[0]===t; })[1].slice(0,3);
     base.forEach(function(x){ var v=rsLv(x,t), k=v==null?'-':String(v); cnt[k]=(cnt[k]||0)+1; });
     if(RS_F.lv&&!cnt[RS_F.lv]) RS_F.lv='';
     var lv=document.getElementById('rsLevels'), sx=lv.scrollLeft;
-    lv.innerHTML=chip('lv','','All levels',base.length)+Object.keys(cnt).filter(function(k){ return k!=='-'; }).sort(function(a,b){ return b-a; }).map(function(k){ return chip('lv',k,rsLvTxt(+k),cnt[k]); }).join('')+(cnt['-']?chip('lv','-','No data',cnt['-']):'');
+    lv.innerHTML=chip('lv','','All levels',base.length)+Object.keys(cnt).filter(function(k){ return k!=='-'; }).sort(function(a,b){ return b-a; }).map(function(k){ return chip('lv',k,typ+' '+rsLvTxt(+k),cnt[k]); }).join('')+(cnt['-']?chip('lv','-','No '+typ+' data',cnt['-']):'');
     lv.scrollLeft=sx;
     // SvS answers: hidden until somebody is marked or marking is on
     var sv=document.getElementById('rsSvs'), show=RS_F.mark||base.some(function(x){ return x.svs; }); sv.hidden=!show; if(!show) RS_F.svs='';
@@ -5953,11 +5969,11 @@ function renderAdminRoster(ac){
     document.getElementById('rsList').innerHTML='<div class="glabel-row"><span class="glabel">Players<span class="glabel-n">'+rows.length+'</span></span><span class="rs-act">'+
         (isChief(SESSION.name)&&RS_F.al!=='-'?(RS_F.mark?'<button class="link-btn" id="rsClear">Clear answers</button>':'')+'<button class="link-btn" id="rsMark" aria-pressed="'+RS_F.mark+'">'+(RS_F.mark?'Done':'Mark SvS')+'</button>':'')+
         '<button class="link-btn" id="rsCsv">CSV</button></span></div>'+
+      lvHead(RS_F.sort==='troops'?t:'','data-rs="type"')+
       (rows.length?'<div class="group">'+rows.map(function(x){
         var d=x.prev_power?x.power-x.prev_power:0;
-        return '<div class="rs-item"><button type="button" class="md-row rs-row" data-pid="'+x.player_id+'"><div class="md-main"><div class="md-name">'+escHtml(x.name)+' '+allianceChip(x.alliance)+(RS_F.mark?'':' '+svsTag(x.svs))+'</div>'+
-          '<div class="md-sub">'+TROOP_TYPES.map(function(y){ var v=rsLv(x,y[0]); return '<span'+(y[0]===t?' class="on"':'')+'>'+y[1].slice(0,3)+' '+(v==null?'–':rsLvTxt(v))+'</span>'; }).join('')+'</div></div>'+
-          '<div class="md-fc">'+formatPower(x.power)+(Math.abs(d)>=1e5?'<small class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+formatPower(Math.abs(d))+'</small>':'')+'</div></button>'+(RS_F.mark&&!x.left_at?svsBtns(x):'')+'</div>';
+        return '<div class="rs-item"><button type="button" class="rs-row lv-r" data-pid="'+x.player_id+'"><span class="md-main"><span class="md-name">'+escHtml(x.name)+' '+allianceChip(x.alliance)+(RS_F.mark?'':' '+svsTag(x.svs))+'</span>'+
+          '<span class="md-sub">'+formatPower(x.power)+(Math.abs(d)>=1e5?' <b class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+formatPower(Math.abs(d))+'</b>':'')+'</span></span>'+lvCells(x,chief)+'</button>'+(RS_F.mark&&!x.left_at?svsBtns(x):'')+'</div>';
       }).join('')+'</div>':'<div class="empty"><p>Nobody matches.</p></div>');
     document.getElementById('rsCsv').addEventListener('click',function(){ rsCsv(rows); });
     var mk=document.getElementById('rsMark'), cl=document.getElementById('rsClear');
@@ -5974,23 +5990,47 @@ function renderAdminRoster(ac){
     if(sv){ svsSet(RS_DATA.rows.find(function(x){ return x.player_id===sv.dataset.id; }),sv.dataset.svs,function(){ if(rsShown()) list(); }); return; }
     if(sf){ RS_F.svs=sf.dataset.svf; list(); return; }
     var b=e.target.closest('[data-rs]'), p=e.target.closest('[data-pid]');
-    if(p){ rsDetail(RS_DATA.rows.find(function(x){ return x.player_id===p.dataset.pid; })); return; }
+    if(p){
+      var who=RS_DATA.rows.find(function(x){ return x.player_id===p.dataset.pid; }), gap=e.target.closest('.ask');
+      if(gap) rsSetLevel(who,gap.dataset.t,list); else rsDetail(who,list);
+      return;
+    }
     if(!b||!rsShown()) return;
     RS_F[b.dataset.rs]=b.dataset.v; if(b.dataset.rs==='lv') { list(); return; }
-    if(b.dataset.rs==='type') RS_F.lv='';
+    if(b.dataset.rs==='type'){ // the head: this type first, a second tap goes back to power
+      var again=RS_F.sort==='troops'&&b.getAttribute('aria-pressed')==='true'; RS_F.lv=''; RS_F.sort=again?'power':'troops'; document.getElementById('rsSort').value=RS_F.sort; list(); return;
+    }
     ac.querySelectorAll('[data-rs="'+b.dataset.rs+'"]').forEach(function(x){ var on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
     list();
   };
 }
 function rsLevels(x){ return TROOP_TYPES.map(function(t){ var v=rsLv(x,t[0]); return t[1]+' '+(v==null?'–':rsLvTxt(v)); }).join(' · '); }
-function rsDetail(x){
+// Enter a level the game data does not have (step14). The server refuses anything else.
+function rsSetLevel(x,k,done){
+  var name=TROOP_TYPES.find(function(t){ return t[0]===k; })[1], had=lvHand(x,k), num=function(a,b){ var o=[]; for(;a>=b;a--) o.push(a); return o; };
+  async function save(tier,fc,close){
+    var r=await sb.rpc('roster_set_level',{p_id:x.player_id,p_type:k,p_tier:tier,p_fc:fc});
+    if(r.error){ toast('Error: '+r.error.message); return; }
+    x[k+'_tier']=tier; x[k+'_fc']=tier==null?null:fc; x.hand=Object.assign({},x.hand); if(tier==null) delete x.hand[k]; else x.hand[k]={by:SESSION.name,at:new Date().toISOString()};
+    close(); toast(tier==null?'✅ Taken away':'✅ '+name+' level saved'); done();
+  }
+  var m=openModal({title:escHtml(x.name)+' · '+name,size:'sm',focus:'#rsTier',bodyHtml:
+    '<div class="trp-row" style="grid-template-columns:1fr 1fr;display:grid;gap:8px;"><select class="sel" id="rsTier" aria-label="'+name+' tier"><option value="">Tier</option>'+num(12,7).map(function(n){ return '<option value="'+n+'"'+(had&&x[k+'_tier']===n?' selected':'')+'>T'+n+'</option>'; }).join('')+'</select>'+
+      '<select class="sel" id="rsFc" aria-label="'+name+' fire crystal level"><option value="0">No FC</option>'+num(10,1).map(function(n){ return '<option value="'+n+'"'+(had&&x[k+'_fc']===n?' selected':'')+'>FC'+n+'</option>'; }).join('')+'</select></div>'+
+    '<p class="sh-note" style="margin-top:10px;">An update keeps it. Only when the game data brings a real '+name+' level does that one take over.</p>',
+    actions:(had?[{label:'Take away',kind:'ghost',onClick:function(close){ save(null,null,close); }}]:[]).concat([{label:'Save',onClick:function(close){
+      var t=+m.body.querySelector('#rsTier').value; if(!t){ toast('Choose the tier'); return; } save(t,+m.body.querySelector('#rsFc').value,close); }}])});
+}
+function rsDetail(x,done){
   var line=function(k,v){ return '<div class="cx-line"><span>'+k+'</span><b>'+v+'</b></div>'; };
   var m=openModal({title:escHtml(x.name),size:'md',bodyHtml:
     line('Player ID',x.player_id+' <button class="link-btn" id="rsCopy">Copy</button>')+
     line('Alliance',escHtml(x.alliance)+(x.alliance_rank?' '+escHtml(x.alliance_rank):'')+(x.left_at?' (left)':''))+line('Power',Number(x.power).toLocaleString('en-US'))+(x.furnace?line('Furnace',rsFurnace(x.furnace)):'')+
-    TROOP_TYPES.map(function(t){ return line(t[1],rsLvTxt(rsLv(x,t[0]))); }).join('')+
+    TROOP_TYPES.map(function(t){ var v=rsLv(x,t[0]), h=x.hand&&x.hand[t[0]];
+      return line(t[1],rsLvTxt(v)+(h?' <small class="cx-mut">by '+escHtml(h.by)+' '+fmtStamp(h.at)+'</small>':'')+(isChief(SESSION.name)&&(v==null||h)?' <button class="link-btn" data-lv="'+t[0]+'">'+(h?'Change':'Enter')+'</button>':'')); }).join('')+
     (x.troops_at?line('Troops checked',fmtStamp(x.troops_at)):'')+(x.svs?line('SvS battle',svsTag(x.svs)+' <small class="cx-mut">'+escHtml(x.svs_by||'')+' '+fmtStamp(x.svs_at)+'</small>'):'')+'<div class="glabel">Before</div><div id="rsHist"><p class="sh-note">Loading…</p></div>'});
   m.body.querySelector('#rsCopy').addEventListener('click',function(){ btCopy(x.player_id); });
+  m.body.querySelectorAll('[data-lv]').forEach(function(b){ b.addEventListener('click',function(){ m.close(); rsSetLevel(x,b.dataset.lv,done); }); });
   sb.rpc('roster_player_history',{p_id:x.player_id}).then(function(r){
     var h=m.body.querySelector('#rsHist'); if(!h) return;
     h.innerHTML=r.error?'<div class="err">'+escHtml(r.error.message)+'</div>':(r.data||[]).length?r.data.map(function(o){
@@ -6000,8 +6040,8 @@ function rsDetail(x){
 }
 function rsCsv(rows){
   var q=function(v){ v=v==null?'':String(v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
-  var lines=[['Name','Player ID','Alliance','Rank','Power','Furnace'].concat(TROOP_TYPES.map(function(t){ return t[1]; }),'SvS','Left','Updated').join(',')].concat(rows.map(function(x){
-    return [x.name,x.player_id,x.alliance,x.alliance_rank,x.power,rsFurnace(x.furnace)].concat(TROOP_TYPES.map(function(t){ var v=rsLv(x,t[0]); return v==null?'':rsLvTxt(v); }),x.svs,x.left_at?String(x.left_at).slice(0,10):'',String(x.updated_at).slice(0,10)).map(q).join(',');
+  var lines=[['Name','Player ID','Alliance','Rank','Power','Furnace'].concat(TROOP_TYPES.map(function(t){ return t[1]; }),'SvS','By hand','Left','Updated').join(',')].concat(rows.map(function(x){
+    return [x.name,x.player_id,x.alliance,x.alliance_rank,x.power,rsFurnace(x.furnace)].concat(TROOP_TYPES.map(function(t){ var v=rsLv(x,t[0]); return v==null?'':rsLvTxt(v); }),x.svs,TROOP_TYPES.filter(function(t){ return lvHand(x,t[0]); }).map(function(t){ return t[1]; }).join(' '),x.left_at?String(x.left_at).slice(0,10):'',String(x.updated_at).slice(0,10)).map(q).join(',');
   }));
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));
   a.download='roster-'+(RS_F.al&&RS_F.al!=='-'?RS_F.al:'all')+'-'+new Date().toISOString().slice(0,10)+'.csv';
@@ -10676,7 +10716,7 @@ function warPicker(o){
       var on=at(x.name,al)>=0, inn=here.indexOf(x.name)>=0, u=used[x.name];
       return '<button type="button" class="wp-r" data-p="'+escHtml(x.name)+'"'+(multi?' aria-pressed="'+on+'"':'')+(inn?' disabled':'')+'>'+(multi?'<span class="wp-x">'+(on?icon('check'):'')+'</span>':'')+
         '<span class="wp-n">'+escHtml(x.name)+((want||f==='all')&&x.svs?' '+svsTag(x.svs):'')+(inn?'<small>in this team</small>':u?'<small class="w">in '+escHtml(u)+'</small>':'')+'</span>'+
-        TROOP_TYPES.map(function(k){ var tier=x[k[0]+'_tier']; return tier==null?'<span class="wp-lv">–</span>':'<span class="wp-lv'+(tier>=11?' hi':'')+'">T'+tier+'<small>'+(x[k[0]+'_fc']?'FC'+x[k[0]+'_fc']:'&nbsp;')+'</small></span>'; }).join('')+'</button>';
+        lvCells(x)+'</button>';
     }).join('')||(want?'':'<div class="empty"><p>'+(al===own?'Nobody here.':'Nobody from '+escHtml(al)+' is marked as '+(f==='maybe'?'maybe':'coming')+' yet. You can type a name.')+'</p></div>'))+
       (want&&here.indexOf(q.trim())<0&&!pool.some(function(x){ return x.name===q.trim(); })?'<button type="button" class="wp-typed" id="wpTyped">'+icon('plus')+'<span>Use “'+escHtml(q.trim())+'” as typed</span></button>':'');
     if(!multi) return;
@@ -10723,10 +10763,11 @@ function renderWarSvs(el){
     (many?'<div class="lib-chips rs-chips">'+[''].concat(als).map(function(a){ var on=WAR_SVS.al===a; return '<button type="button" class="cx-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-wal="'+escHtml(a)+'">'+(a?escHtml(a):'All')+'<small>'+warPool(a).length+'</small></button>'; }).join('')+'</div>':'')+
     '<div class="lib-chips rs-chips" id="warSvf"></div><div class="rs-find"><input class="inp" id="warSvsQ" type="search" placeholder="Search name or ID" aria-label="Search players" autocomplete="off" value="'+escHtml(WAR_SVS.q)+'"></div><div id="warSvsList"></div>';
   function list(){
-    var q=rsFold(WAR_SVS.q.trim()), base=warPool(WAR_SVS.al).filter(function(x){ return !q||rsFold(x.name).indexOf(q)>=0||x.player_id.indexOf(q)>=0; }), rows=base.filter(function(x){ return svsMatch(x,WAR_SVS.f); });
+    var q=rsFold(WAR_SVS.q.trim()), base=warPool(WAR_SVS.al).filter(function(x){ return !q||rsFold(x.name).indexOf(q)>=0||x.player_id.indexOf(q)>=0; }), rows=base.filter(function(x){ return svsMatch(x,WAR_SVS.f); }), t=WAR_SVS.sort;
+    if(t) rows.sort(function(a,b){ return (rsLv(b,t)||0)-(rsLv(a,t)||0)||b.power-a.power; });
     var c=document.getElementById('warSvf'), sx=c.scrollLeft; c.innerHTML=svsChips(base,WAR_SVS.f); c.scrollLeft=sx;
-    document.getElementById('warSvsList').innerHTML='<div class="glabel-row"><span class="glabel">Players<span class="glabel-n">'+rows.length+'</span></span><button class="link-btn" id="warSvsClear">Clear answers</button></div>'+
-      (rows.length?'<div class="group">'+rows.map(function(x){ return '<div class="rs-item"><div class="md-row rs-row"><div class="md-main"><div class="md-name">'+escHtml(x.name)+(many?' '+allianceChip(x.alliance):'')+'</div><div class="md-sub"><span>'+warLevels(x)+'</span></div></div><div class="md-fc">'+formatPower(x.power)+'</div></div>'+svsBtns(x)+'</div>'; }).join('')+'</div>':'<div class="empty"><p>Nobody matches.</p></div>');
+    document.getElementById('warSvsList').innerHTML='<div class="glabel-row"><span class="glabel">Players<span class="glabel-n">'+rows.length+'</span></span><button class="link-btn" id="warSvsClear">Clear answers</button></div>'+lvHead(t,'data-wst')+
+      (rows.length?'<div class="group">'+rows.map(function(x){ return '<div class="rs-item"><div class="rs-row lv-r"><span class="md-main"><span class="md-name">'+escHtml(x.name)+(many?' '+allianceChip(x.alliance):'')+'</span><span class="md-sub">'+formatPower(x.power)+'</span></span>'+lvCells(x)+'</div>'+svsBtns(x)+'</div>'; }).join('')+'</div>':'<div class="empty"><p>Nobody matches.</p></div>');
     document.getElementById('warSvsClear').addEventListener('click',function(){
       var al=WAR_SVS.al||(many?'':als[0]||''); svsClear(al,warPool(al).filter(function(x){ return x.svs; }).length,warRosterLoad); });
   }
@@ -10734,9 +10775,10 @@ function renderWarSvs(el){
   document.getElementById('warSvsQ').addEventListener('input',function(e){ WAR_SVS.q=e.target.value; list(); });
   el.onclick=function(e){
     if(WAR_TAB!=='svs') return;
-    var b=e.target.closest('[data-svs]'), f=e.target.closest('[data-svf]'), a=e.target.closest('[data-wal]');
+    var b=e.target.closest('[data-svs]'), f=e.target.closest('[data-svf]'), a=e.target.closest('[data-wal]'), st=e.target.closest('[data-wst]');
     if(b) svsSet(WAR_ROSTER.find(function(x){ return x.player_id===b.dataset.id; }),b.dataset.svs,function(){ if(document.getElementById('warSvsList')) list(); });
     else if(f){ WAR_SVS.f=f.dataset.svf; list(); }
+    else if(st){ WAR_SVS.sort=WAR_SVS.sort===st.dataset.v?'':st.dataset.v; list(); }
     else if(a){ WAR_SVS.al=a.dataset.wal; renderWarSvs(el); }
   };
 }
