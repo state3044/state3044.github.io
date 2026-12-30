@@ -110,13 +110,26 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .svs-b button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
 .svs-b button.on{color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);}
 .rs-item+.rs-item{border-top:1px solid var(--b);}.rs-act{display:flex;gap:16px;}
-.war-pool{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:8px 12px;border-radius:10px;background:var(--surface2);font-size:12px;color:var(--t2);line-height:1.45;}
-.war-lv{font-size:11.5px;line-height:1.4;color:var(--t2);margin:0 0 8px;font-variant-numeric:tabular-nums;}.war-lv:empty{display:none;}.war-lv b{color:var(--t);font-weight:700;}#warLeaderLv{margin:6px 0 0;}
-.war-mem{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}.war-mem>*{min-width:0;}.war-mem .sel,.war-mem .inp{font-size:12px;}.war-mem .war-lv{flex:1 1 100%;margin:0;}
-.war-mem .war-al{flex:1;}.war-mem .war-p{flex:1 1 100%;}.war-mem .war-h{flex:1 1 40%;font-size:13px;}
-.mem-r #warLeaderAl{flex:0 0 104px!important;}
+.war-mem{display:grid;grid-template-columns:22px minmax(0,1fr) 44px;align-items:center;gap:8px;}.war-mem .war-h{grid-column:1/-1;font-size:13px;}
+.war-who{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:7px 12px;border-radius:12px;border:1px solid var(--b2);background:var(--input);color:var(--t);font-family:inherit;text-align:left;cursor:pointer;}
+.war-who>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14.5px;font-weight:700;line-height:1.3;}.war-who small{display:block;font-size:11.5px;font-weight:500;color:var(--t2);font-variant-numeric:tabular-nums;margin-top:1px;}.war-who small.w,.wp-n small.w{color:var(--orange);}
+.war-l{display:grid;grid-template-columns:repeat(3,minmax(0,58px));gap:4px;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--t);font-variant-numeric:tabular-nums;line-height:1.25;}.war-l i{display:block;font-style:normal;font-weight:500;color:var(--t3);}
+.war-who .ph{color:var(--t3);font-weight:500;}.war-who .i{color:var(--t3);flex-shrink:0;}
+/* Player picker: a table of its own, the phone's own list cannot show columns */
+.modal-panel.wp{display:flex;flex-direction:column;height:88vh;overflow:hidden;padding-left:0;padding-right:0;padding-bottom:calc(12px + var(--safe-b));}
+.wp .modal-title,.wp-top,.wp-foot{padding-left:16px;padding-right:16px;}.wp .modal-body{flex:1;min-height:0;display:flex;flex-direction:column;line-height:1.35;}
+.wp-top{display:grid;gap:8px;}.wp-ch{display:flex;gap:6px;overflow-x:auto;}.wp-ch button{flex:1 0 64px;min-height:44px;padding:0 4px;border-radius:11px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.wp-ch button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#04101b;}.wp-note{font-size:12px;color:var(--t2);}
+.wp-h,.wp-r{display:grid;grid-template-columns:22px minmax(0,1fr) repeat(3,48px);align-items:center;gap:4px;width:100%;padding:0 14px;text-align:center;}.wp.one .wp-h,.wp.one .wp-r{grid-template-columns:minmax(0,1fr) repeat(3,48px);}
+.wp-h{border-bottom:1px solid var(--b2);}.wp-h button{min-height:42px;background:none;border:0;color:var(--t2);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}.wp-h button[aria-pressed=true]{color:var(--t);box-shadow:inset 0 -2px var(--gold);}
+.wp-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.wp-r{min-height:50px;padding-top:5px;padding-bottom:5px;border:0;border-bottom:1px solid var(--b);background:none;color:var(--t);font-family:inherit;cursor:pointer;}.wp-r[aria-pressed=true]{background:rgba(127,166,201,.18);}.wp-r:disabled{opacity:.45;cursor:default;}
+.wp-x{width:20px;height:20px;border-radius:6px;border:2px solid var(--t3);display:grid;place-items:center;font-size:14px;color:#04101b;}.wp-r[aria-pressed=true] .wp-x{background:var(--gold);border-color:var(--gold);}
+.wp-n{text-align:left;font-size:14.5px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;}.wp-n small{display:block;font-size:11.5px;font-weight:600;color:var(--t2);}
+.wp-lv{font-size:14px;font-weight:800;line-height:1.15;color:var(--t3);font-variant-numeric:tabular-nums;}.wp-lv small{display:block;font-size:11.5px;font-weight:500;}.wp-lv.hi{color:#fff;}.wp-lv.hi small{color:var(--gold);}
+.wp-typed{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:8px 16px;background:none;border:0;color:var(--gold);font-family:inherit;font-size:14px;font-weight:700;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
+.wp-foot{padding-top:10px;border-top:1px solid var(--b2);}.wp-sel{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;}.wp-sel:empty{display:none;}.wp-sel button{flex:none;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--b2);background:var(--surface2);color:var(--t);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;}
 .war-from{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.3px;}
-.war-pool[hidden]{display:none;}.war-pool .link-btn{flex-shrink:0;min-height:40px;}
 
 /* ADMIN → STATE ROSTER */
 .rs-sync{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--t2);}.rs-sync b{color:var(--t);}
@@ -3320,8 +3333,10 @@ var WAR_ROSTER=null;     // war_roster(): the players a War Team Admin may put i
 var WAR_GUESTS=[];       // war_picks(): players of the other alliances who said yes or maybe (no power)
 var WAR_TAKEN={};        // war_picks(): {player: 'PHX: Rally 1'} for teams this admin does not manage
 var WAR_AWAY=[];         // war_picks(): players of other alliances in my teams who now say no
-var WAR_LEAD_AL=null;    // team form: alliance the leader comes from, null = the team's own
-var WAR_SHOW_ALL=false;  // team form: also players who did not say yes or maybe
+var WAR_LEAD=null;       // team form: {name, alliance} of the rally leader; alliance null = the team's own
+var WAR_FORM_AL='';      // team form: the alliance chosen last, to notice a change
+var WAR_SORT='inf';      // player picker: troop type it is sorted by
+var WAR_PICK=null;       // player picker while open: draws it again when the lists arrive
 var WAR_SVS={al:'',f:'',q:''};
 var WAR_HEROES  = []; // war_heroes
 var WAR_TEAMS   = []; // war_teams
@@ -3652,7 +3667,7 @@ function openModal(opts){
       ae.appendChild(b);
     });
   }
-  setTimeout(function(){ var f=panel.querySelector('input:not([type=hidden]),textarea,button.btn,.modal-close'); if(f) f.focus(); },0);
+  setTimeout(function(){ var f=panel.querySelector(opts.focus||'input:not([type=hidden]),textarea,button.btn,.modal-close'); if(f) f.focus(); },0);
   return {close:close,panel:panel,body:bodyEl};
 }
 
@@ -4316,7 +4331,7 @@ function homeModules(){
     hasAlliance&&{id:'goCj',mod:'crazyjoe',group:'Events',key:'crazyjoe',color:MOD_COLORS.crazyjoe.text,title:'Crazy Joe',short:'Crazy Joe',sub:'Team assignments for the event',
       go:open('crazyjoe',function(){ CJ_TAB='board'; CJ_VIEW_ALLIANCE=null; })},
     {id:'goWar',mod:'warteam',group:'Events',key:'warteam',color:MOD_COLORS.warteam.text,title:'War Team Builder',short:'War Teams',sub:'Rally leader & squad formations',
-      go:open('warteam',function(){ WAR_ROSTER=null; WAR_SHOW_ALL=false; WAR_TAB='board'; WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_LEAD_AL=null; WAR_EDIT_HERO=undefined; WAR_HERO_PICK=null; })},
+      go:open('warteam',function(){ WAR_ROSTER=null; WAR_TAB='board'; WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_LEAD=null; WAR_EDIT_HERO=undefined; WAR_HERO_PICK=null; })},
     {id:'goRally',mod:'rallytimer',group:'Events',key:'rallytimer',color:MOD_COLORS.rallytimer.text,title:'Rally Timer',short:'Rally Timer',locked:!isRallyUser(SESSION.name),sub:'March sync calculator',
       go:open('rallytimer')},
     hasAlliance&&{id:'goBear',mod:'beartrap',group:'Events',key:'beartrap',color:MOD_COLORS.beartrap.text,title:'Bear Trap',short:'Bear Trap',sub:'Hunt waves for BT1 & BT2',
@@ -6775,7 +6790,7 @@ function renderWarTeamGuideContent(rc){
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
   if(isWarAdmin(SESSION.name)){
     html+=guideSection('As a War Team Admin, you can:','var(--green)');
-    html+=guideStep('•','Create, edit, and delete the teams of your own alliance in the <strong>Admin</strong> tab. The lists show who is coming to SvS, with Infantry, Lancer and Marksman levels; <strong>Show everyone</strong> opens the whole alliance, and any other name can be typed. To take somebody from <strong>another alliance</strong>, change the alliance above the player: you see who is coming from there.');
+    html+=guideStep('•','Create, edit, and delete the teams of your own alliance in the <strong>Admin</strong> tab. <strong>Add players</strong> opens the player list: tap several, then add them at once. Tap Inf, Lan or Mar to sort by that level. It shows who is coming; <strong>Everyone</strong> opens your whole alliance. For somebody from <strong>another alliance</strong>, tap that alliance at the top. A name that is not on the list can be typed in the search box.');
     html+=guideStep('•','Mark in the <strong>SvS</strong> tab who can fight: Yes, Maybe or No. After the battle, <strong>Clear answers</strong> starts over.');
     html+=guideStep('•','Use <strong>Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
     html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). All alliances share it. Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
@@ -10329,62 +10344,41 @@ var WAR_MEMBER_ROW_COLORS=[
 ];
 
 function renderWarMemberRows(){
-  var wrap=document.getElementById('warMemberRows'), al=warFormAl();
+  var wrap=document.getElementById('warMemberRows');
   if(!wrap) return;
-  wrap.innerHTML = WAR_EDIT_MEMBERS.map(function(m,idx){
-    var prefix='warMem_'+idx;
-    var from=m.alliance||al, isManual=m.player_name&&!warListed(m.player_name,from);
+  wrap.innerHTML=WAR_EDIT_MEMBERS.map(function(m,idx){
     var c=WAR_MEMBER_ROW_COLORS[idx%WAR_MEMBER_ROW_COLORS.length];
     return '<div class="card war-mem" style="margin-bottom:8px;padding:10px;border-left:3px solid '+c.hex+';" data-mem-idx="'+idx+'">'+
-      '<span style="font-size:12px;font-weight:800;color:'+c.hex+';background:rgba('+c.rgb+',.18);width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;">'+(idx+1)+'</span>'+
-      '<select class="sel war-al" id="'+prefix+'Al" aria-label="Alliance of squad member '+(idx+1)+'">'+warAlOpts(al,m.alliance)+'</select>'+
-      '<button class="btn btn-d btn-sm warRemoveMember" data-idx="'+idx+'" aria-label="Remove squad member '+(idx+1)+'" style="flex-shrink:0;">'+icon('x')+'</button>'+
-      '<select class="sel war-p" id="'+prefix+'Sel" aria-label="Player">'+warPlayerOpts(m.player_name,from,'Pick a player')+'</select>'+
-      '<div class="war-lv" id="'+prefix+'Lv">'+warLvLine(m.player_name,from)+'</div>'+
-      '<input class="inp war-h" id="'+prefix+'Man" placeholder="or type name" aria-label="Player name" value="'+(isManual?escHtml(m.player_name):'')+'" autocomplete="off">'+
-      renderMemberHeroFields(prefix, m)+
+      '<span style="font-size:12px;font-weight:800;color:'+c.hex+';background:rgba('+c.rgb+',.18);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;">'+(idx+1)+'</span>'+
+      '<button type="button" class="war-who" data-idx="'+idx+'">'+warWho({name:m.player_name,alliance:m.alliance})+'</button>'+
+      '<button type="button" class="btn btn-d btn-sm warRemoveMember" data-idx="'+idx+'" aria-label="Remove '+escHtml(m.player_name)+'">'+icon('x')+'</button>'+
+      renderMemberHeroFields('warMem_'+idx, m)+
     '</div>';
   }).join('');
-
-  WAR_EDIT_MEMBERS.forEach(function(m,idx){
-    var prefix='warMem_'+idx;
-    var selEl=document.getElementById(prefix+'Sel');
-    var manEl=document.getElementById(prefix+'Man');
-    var alEl=document.getElementById(prefix+'Al'), from=function(){ return alEl.value||warFormAl(); };
-    var lv=function(){ document.getElementById(prefix+'Lv').innerHTML=warLvLine(manEl.value.trim()||selEl.value,from()); };
-    // Another alliance: its own list, the picked player goes, a typed name stays
-    alEl.addEventListener('change',function(){ selEl.innerHTML=warPlayerOpts('',from(),'Pick a player'); lv(); });
-    if(selEl) selEl.addEventListener('change',function(){ if(this.value&&manEl) manEl.value=''; lv(); });
-    if(manEl) manEl.addEventListener('input',function(){ if(this.value.trim()&&selEl) selEl.value=''; lv(); });
+  wrap.querySelectorAll('.war-who').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var m=WAR_EDIT_MEMBERS[+btn.dataset.idx];
+      warPicker({title:'Change player',cur:m.player_name,done:function(p){ warKeepRows(); m.player_name=p[0].name; m.alliance=p[0].alliance; renderWarMemberRows(); }});
+    });
   });
-
   wrap.querySelectorAll('.warRemoveMember').forEach(function(btn){
     btn.addEventListener('click',function(){
-      warKeepRows(); WAR_EDIT_MEMBERS.splice(parseInt(btn.dataset.idx),1);
+      warKeepRows(); WAR_EDIT_MEMBERS.splice(+btn.dataset.idx,1);
       renderWarMemberRows();
     });
   });
 }
-
 // A team of an alliance that is no longer on the state's list keeps it.
 function setWarAlliance(al){
   var f=document.getElementById('warFormAlliance'); al=al||'';
   if(al&&f.options&&![].some.call(f.options,function(o){ return o.value===al; })) f.add(new Option(al,al));
-  f.value=al;
+  f.value=al; WAR_FORM_AL=al;
 }
 
-// The leader is picked from the roster or typed; a name that is not on the
-// roster goes into the text box, so editing or duplicating a team keeps it.
 function setWarLeader(name,al){
-  name=name||''; WAR_LEAD_AL=al&&al!==warFormAl()?al:null;
-  var from=warLeadFrom(), onRoster=!!name&&warListed(name,from), sel=document.getElementById('warLeaderSel');
-  document.getElementById('warLeaderAl').innerHTML=warAlOpts(warFormAl(),WAR_LEAD_AL);
-  sel.innerHTML=warPlayerOpts(name,from,'Pick a player');
-  sel.value=onRoster?name:'';
-  document.getElementById('warLeaderMan').value=onRoster?'':name;
-  warLeaderLv();
+  WAR_LEAD=name?{name:name,alliance:al&&al!==warFormAl()?al:null}:null;
+  document.getElementById('warLeaderBtn').innerHTML=warWho(WAR_LEAD,'Pick the rally leader');
 }
-function warLeadFrom(){ return WAR_LEAD_AL||warFormAl(); }
 
 function loadWarTeamIntoForm(team){
   WAR_EDIT_TEAM=team;
@@ -10435,7 +10429,7 @@ function duplicateWarTeam(teamId){
 
 function renderWarAdmin(el, isAdm){
   // The form starts empty, so an edit that was left by changing tabs must not be saved over by a new team
-  if(WAR_EDIT_TEAM){ WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; } WAR_LEAD_AL=null;
+  if(WAR_EDIT_TEAM){ WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; } WAR_LEAD=null; WAR_FORM_AL='';
   var teamListHtml = WAR_TEAMS.length===0
     ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">'+icon('warteam')+'</div><p>No teams yet. Create your first team below.</p></div>'
     : WAR_TEAMS.map(function(team){
@@ -10474,14 +10468,8 @@ function renderWarAdmin(el, isAdm){
         (isSuperAdmin(SESSION.name)?allianceFieldHtml('warFormAlliance','','Alliance tag','Choose an alliance')
           :'<select class="sel" id="warFormAlliance"><option>'+escHtml(btMyAlliance())+'</option></select>')+
       '</div>'+
-      '<div class="war-pool" id="warPoolBar" hidden></div>'+
-      '<div class="field"><label class="lbl">Rally Leader</label>'+
-        '<div class="mem-r" style="margin-bottom:0;">'+
-          '<select class="sel" id="warLeaderAl" aria-label="Alliance of the leader" style="flex:0 0 104px;"></select>'+
-          '<select class="sel" id="warLeaderSel" aria-label="Rally leader" style="flex:1;"></select>'+
-          '<input class="inp" id="warLeaderMan" placeholder="or type name" aria-label="Rally leader name" style="flex:1;" autocomplete="off">'+
-        '</div>'+
-        '<div class="war-lv" id="warLeaderLv"></div>'+
+      '<div class="field"><span class="lbl">Rally Leader</span>'+
+        '<button type="button" class="war-who" id="warLeaderBtn"></button>'+
       '</div>'+
       '<div class="field"><label class="lbl">Team Type</label>'+
         '<select class="sel" id="warTypeSel">'+
@@ -10493,7 +10481,7 @@ function renderWarAdmin(el, isAdm){
       '<div class="field">'+
         '<label class="lbl">Squad <span style="font-size:12px;color:var(--t3);font-weight:500;">(first hero only, everyone follows the ratio above)</span></label>'+
         '<div id="warMemberRows"></div>'+
-        '<button class="btn btn-g btn-sm" id="warAddMemberBtn" style="margin-top:6px;">'+ico('plus')+'Add Squad Member</button>'+
+        '<button class="btn btn-g btn-sm" id="warAddMemberBtn" style="margin-top:6px;">'+ico('plus')+'Add players</button>'+
       '</div>'+
       '<div style="display:flex;gap:8px;margin-top:10px;">'+
         '<button class="btn btn-p" id="warSaveTeam" style="flex:1;">Save Team</button>'+
@@ -10504,10 +10492,9 @@ function renderWarAdmin(el, isAdm){
 
   bindFormationFields('warTeam');
   document.getElementById('warTypeSel').addEventListener('change', updateFormationTypeStyle);
-  var leadSel=document.getElementById('warLeaderSel'), leadMan=document.getElementById('warLeaderMan');
-  leadSel.addEventListener('change',function(){ if(this.value) leadMan.value=''; warLeaderLv(); });
-  leadMan.addEventListener('input',function(){ if(this.value.trim()) leadSel.value=''; warLeaderLv(); });
-  document.getElementById('warLeaderAl').addEventListener('change',function(){ WAR_LEAD_AL=this.value||null; leadSel.innerHTML=warPlayerOpts('',warLeadFrom(),'Pick a player'); warLeaderLv(); });
+  document.getElementById('warLeaderBtn').addEventListener('click',function(){
+    warPicker({title:'Rally leader',cur:WAR_LEAD&&WAR_LEAD.name,done:function(p){ setWarLeader(p[0].name,p[0].alliance); }});
+  });
   document.getElementById('warFormAlliance').addEventListener('change',warFormPlayers);
   warFormPlayers();
 
@@ -10543,20 +10530,22 @@ function renderWarAdmin(el, isAdm){
   });
 
   document.getElementById('warCancelEdit').addEventListener('click',function(){
-    WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_LEAD_AL=null;
+    WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_LEAD=null;
     renderWarAdmin(el, isAdm);
   });
 
   document.getElementById('warAddMemberBtn').addEventListener('click',function(){
-    warKeepRows(); WAR_EDIT_MEMBERS.push({player_name:'',alliance:null,hero1:null,hero2:null,hero3:null});
-    renderWarMemberRows();
+    warPicker({title:'Add players',multi:true,done:function(list){
+      warKeepRows(); list.forEach(function(p){ WAR_EDIT_MEMBERS.push({player_name:p.name,alliance:p.alliance,hero1:null,hero2:null,hero3:null}); });
+      renderWarMemberRows();
+    }});
   });
 
   document.getElementById('warSaveTeam').addEventListener('click',async function(){
     var saveBtn=this;
     var teamName=document.getElementById('warTeamName').value.trim();
     var alliance=document.getElementById('warFormAlliance').value.trim().toUpperCase();
-    var leaderName=document.getElementById('warLeaderMan').value.trim()||document.getElementById('warLeaderSel').value;
+    var leaderName=WAR_LEAD?WAR_LEAD.name:'';
     var formationType=document.getElementById('warTypeSel').value;
     var errEl=document.getElementById('warFormErr');
     errEl.textContent='';
@@ -10566,25 +10555,14 @@ function renderWarAdmin(el, isAdm){
     if(!leaderName){ errEl.textContent='Rally leader is required.'; return; }
     if(formationSum('warTeam')!==100){ errEl.textContent='Formation percentages must sum to 100%.'; return; }
 
-    var members=[];
-    var memberRowEls=el.querySelectorAll('#warMemberRows [data-mem-idx]');
-    for(var i=0;i<memberRowEls.length;i++){
-      var idx=memberRowEls[i].dataset.memIdx;
-      var prefix='warMem_'+idx;
-      var nameSel=document.getElementById(prefix+'Sel');
-      var nameMan=document.getElementById(prefix+'Man');
-      var name=(nameMan&&nameMan.value.trim())||(nameSel&&nameSel.value)||'';
-      if(!name){ errEl.textContent='Squad member #'+(i+1)+' needs a player.'; return; }
-      var h=readMemberHeroes(prefix);
-      h.player_name=name; h.position=i+1; h.alliance=document.getElementById(prefix+'Al').value||null;
-      members.push(h);
-    }
+    warKeepRows();
+    var members=WAR_EDIT_MEMBERS.map(function(m,i){ return {player_name:m.player_name,alliance:m.alliance||null,position:i+1,hero1:m.hero1||null,hero2:null,hero3:null}; });
 
     saveBtn.disabled=true; saveBtn.textContent='Saving...';
     try{
       var f=readFormation('warTeam');
       var teamRow={
-        team_name:teamName, alliance:alliance, leader_name:leaderName, leader_alliance:WAR_LEAD_AL&&WAR_LEAD_AL!==alliance?WAR_LEAD_AL:null, formation_type:formationType,
+        team_name:teamName, alliance:alliance, leader_name:leaderName, leader_alliance:WAR_LEAD.alliance, formation_type:formationType,
         hero1:f.hero1, hero2:f.hero2, hero3:f.hero3,
         infantry_pct:f.infantry_pct, lancer_pct:f.lancer_pct, marksman_pct:f.marksman_pct
       };
@@ -10614,7 +10592,7 @@ function renderWarAdmin(el, isAdm){
         WAR_MEMBERS=WAR_MEMBERS.concat(mIns.data);
       }
 
-      WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_LEAD_AL=null;
+      WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_LEAD=null;
       toast('✅ Team saved!');
       renderWarAdmin(el, isAdm);
     } catch(e){
@@ -10647,54 +10625,95 @@ function warUsed(){
   WAR_TEAMS.forEach(function(t){ if(t.id!==cur){ var n=(t.alliance===al?'':t.alliance+': ')+t.team_name; used[t.leader_name]=n; WAR_MEMBERS.forEach(function(m){ if(m.team_id===t.id) used[m.player_name]=n; }); } });
   return used;
 }
-// The closed picker cuts long lines on a phone, so the levels of who is picked stand below it in full
-function warLvLine(name,al){
-  if(!name&&al!==warFormAl()&&!warFormPool(al).length) return 'Nobody from '+escHtml(al)+' is marked as coming yet. You can type a name.';
-  var x=name&&warFind(name,al), u=x&&warUsed()[x.name];
-  return x?warLevels(x)+(u?' · <b>already in '+escHtml(u)+'</b>':''):'';
+// The same as three small columns, so the rows of a squad line up
+function warLvCols(x){
+  if(TROOP_TYPES.every(function(t){ return rsLv(x,t[0])==null; })) return '<small>no troop data</small>';
+  return '<span class="war-l">'+TROOP_TYPES.map(function(t){ var v=rsLv(x,t[0]); return '<span><i>'+t[1].slice(0,3)+'</i> '+(v==null?'–':rsLvTxt(v))+'</span>'; }).join('')+'</span>';
 }
-function warLeaderLv(){ document.getElementById('warLeaderLv').innerHTML=warLvLine(document.getElementById('warLeaderMan').value.trim()||document.getElementById('warLeaderSel').value,warLeadFrom()); }
+// Who is picked, on the button of the form: name, alliance if it is another one, levels, other team
+function warWho(p,ph){
+  if(!p||!p.name) return '<span class="ph">'+(ph||'Pick a player')+'</span>'+icon('chevR');
+  var al=p.alliance||warFormAl(), x=warFind(p.name,al), u=warUsed()[p.name];
+  return '<span>'+escHtml(p.name)+warFrom(p.alliance)+warOut(p.name,al)+(x?warLvCols(x):'')+(u?'<small class="w">already in '+escHtml(u)+'</small>':'')+'</span>'+icon('chevR');
+}
 function warPool(al){ return (WAR_ROSTER||[]).filter(function(x){ return !al||x.alliance===al; }); }
 // The team form: everybody of the team's own alliance, from the others only who said yes or maybe
-function warFormPool(al){ return al===warFormAl()?warPool(al):warPool(al).concat(WAR_GUESTS.filter(function(x){ return x.alliance===al; })).filter(function(x){ return x.svs==='yes'||x.svs==='maybe'; }); }
-// Alliance picker of a row: the team's own first (empty value), then the others with how many are coming
-function warAlOpts(own,sel){
-  var list=getAllAlliances().filter(function(a){ return a!==own; }); if(sel&&list.indexOf(sel)<0&&sel!==own) list.push(sel);
-  return '<option value="">'+escHtml(own||'Alliance')+'</option>'+(own?list.map(function(a){ return '<option value="'+escHtml(a)+'"'+(a===sel?' selected':'')+'>'+escHtml(a)+' · '+warFormPool(a).length+'</option>'; }).join(''):'');
-}
+function warFormPool(al){ if(WAR_ROSTER===null) return []; return al===warFormAl()?(WAR_ROSTER&&WAR_ROSTER.length?warPool(al):ALL_PLAYERS.filter(function(p){ return p.alliance===al&&p.status!=='pending'; })):warPool(al).concat(WAR_GUESTS.filter(function(x){ return x.alliance===al; })).filter(function(x){ return x.svs==='yes'||x.svs==='maybe'; }); }
 function warFrom(al){ return al?' <span class="war-from" style="color:'+(ALLIANCE_COLORS[al]||'var(--t2)')+';">['+escHtml(al)+']</span>':''; }
 function warAnswered(al){ return warPool(al).some(function(x){ return x.svs==='yes'||x.svs==='maybe'; }); }
-// Options for one picker: who said yes, then maybe; everybody when asked for or when nobody is marked yet.
-function warPlayerOpts(sel,al,first){
-  var head='<option value="">'+first+'</option>';
-  if(!(WAR_ROSTER&&WAR_ROSTER.length)) return head+ALL_PLAYERS.map(function(p){ return '<option value="'+escHtml(p.name)+'"'+(p.name===sel?' selected':'')+'>'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>'; }).join('');
-  var own=al===warFormAl(), pool=warFormPool(al), all=own&&(WAR_SHOW_ALL||!warAnswered(al)), used=warUsed();
-  return head+[['Coming','yes'],['Maybe','maybe'],['No answer',''],['Not coming','no']].map(function(g){
-    var rows=pool.filter(function(x){ return (x.svs||'')===g[1]&&(all||g[1]==='yes'||g[1]==='maybe'||x.name===sel); });
-    return rows.length?'<optgroup label="'+g[0]+'">'+rows.map(function(x){
-      return '<option value="'+escHtml(x.name)+'"'+(x.name===sel?' selected':'')+'>'+escHtml(x.name)+' · '+warLevels(x)+(used[x.name]?' · in '+escHtml(used[x.name]):'')+'</option>'; }).join('')+'</optgroup>':'';
-  }).join('');
+// Player picker. o: {title, multi, cur, done([{name, alliance}])}; alliance null = the team's own.
+function warPicker(o){
+  var own=warFormAl(), multi=!!o.multi, picks=[], q='', al=own;
+  if(!own){ toast('Choose the alliance of the team first'); return; }
+  var tabs=[own].concat(getAllAlliances().filter(function(a){ return a!==own; }));
+  var here=[WAR_LEAD&&WAR_LEAD.name].concat(WAR_EDIT_MEMBERS.map(function(m){ return m.player_name; })).filter(function(n){ return n&&n!==o.cur; });
+  var n=function(a,v){ return warFormPool(a).filter(function(x){ return x.svs===v; }).length; };
+  var start=function(){ return n(al,'yes')?'yes':n(al,'maybe')?'maybe':al===own?'all':'yes'; }, f=start();
+  var m=openModal({title:o.title,focus:'.modal-close',onClose:function(){ WAR_PICK=null; },bodyHtml:
+    '<div class="wp-top"><div class="wp-ch" id="wpAl" role="group" aria-label="Alliance"></div><div class="wp-ch" id="wpF" role="group" aria-label="SvS answer"></div>'+
+      '<input class="inp" id="wpQ" type="search" placeholder="Search or type a name" aria-label="Search or type a name" autocomplete="off"><div class="wp-note" id="wpNote"></div></div>'+
+    '<div class="wp-h" id="wpH"></div><div class="wp-list" id="wpList"></div>'+
+    (multi?'<div class="wp-foot"><div class="wp-sel" id="wpSel"></div><button type="button" class="btn btn-p" id="wpAdd"></button></div>':'')});
+  m.panel.classList.add('wp'); if(!multi) m.panel.classList.add('one');
+  var el=function(id){ return m.body.querySelector('#'+id); };
+  var at=function(name,a){ return picks.findIndex(function(p){ return p.name===name&&(p.alliance||own)===a; }); };
+  function chip(on,k,v,t){ return '<button type="button" aria-pressed="'+on+'" data-'+k+'="'+escHtml(v)+'">'+t+'</button>'; }
+  function take(name){
+    if(!multi){ m.close(); o.done([{name:name,alliance:al===own?null:al}]); return; }
+    var i=at(name,al); if(i>=0) picks.splice(i,1); else picks.push({name:name,alliance:al===own?null:al});
+  }
+  function draw(){
+    var pool=warFormPool(al), used=warUsed(), t=WAR_SORT, want=rsFold(q.trim()), lvl=function(x,k){ return rsLv(x,k)||0; };
+    if(f==='all'&&al!==own) f=start();
+    el('wpAl').innerHTML=tabs.map(function(a){ return chip(a===al,'al',a,escHtml(a)); }).join('');
+    el('wpF').innerHTML=[['yes','Coming '+n(al,'yes')],['maybe','Maybe '+n(al,'maybe')]].concat(al===own?[['all','Everyone '+pool.length]]:[]).map(function(x){ return chip(f===x[0],'f',x[0],x[1]); }).join('');
+    // A search looks at everybody who may be picked, whatever the filter
+    var rows=pool.filter(function(x){ return want?rsFold(x.name).indexOf(want)>=0||(x.player_id||'').indexOf(want)>=0:f==='all'||x.svs===f; }).sort(function(a,b){
+      return lvl(b,t)-lvl(a,t)||TROOP_TYPES.reduce(function(s,k){ return s+lvl(b,k[0])-lvl(a,k[0]); },0)||a.name.localeCompare(b.name); });
+    el('wpNote').textContent=WAR_ROSTER===null?'':al===own&&!warAnswered(al)?'Nobody is marked for SvS yet. Mark them in the SvS tab.':'';
+    el('wpH').innerHTML=(multi?'<span></span>':'')+'<span></span>'+TROOP_TYPES.map(function(k){ return '<button type="button" aria-label="Sort by '+k[1]+'" aria-pressed="'+(t===k[0])+'" data-s="'+k[0]+'">'+k[1].slice(0,3)+'</button>'; }).join('');
+    el('wpList').innerHTML=(WAR_ROSTER===null?'<div class="empty"><p>Loading…</p></div>':rows.map(function(x){
+      var on=at(x.name,al)>=0, inn=here.indexOf(x.name)>=0, u=used[x.name];
+      return '<button type="button" class="wp-r" data-p="'+escHtml(x.name)+'"'+(multi?' aria-pressed="'+on+'"':'')+(inn?' disabled':'')+'>'+(multi?'<span class="wp-x">'+(on?icon('check'):'')+'</span>':'')+
+        '<span class="wp-n">'+escHtml(x.name)+((want||f==='all')&&x.svs?' '+svsTag(x.svs):'')+(inn?'<small>in this team</small>':u?'<small class="w">in '+escHtml(u)+'</small>':'')+'</span>'+
+        TROOP_TYPES.map(function(k){ var tier=x[k[0]+'_tier']; return tier==null?'<span class="wp-lv">–</span>':'<span class="wp-lv'+(tier>=11?' hi':'')+'">T'+tier+'<small>'+(x[k[0]+'_fc']?'FC'+x[k[0]+'_fc']:'&nbsp;')+'</small></span>'; }).join('')+'</button>';
+    }).join('')||(want?'':'<div class="empty"><p>'+(al===own?'Nobody here.':'Nobody from '+escHtml(al)+' is marked as '+(f==='maybe'?'maybe':'coming')+' yet. You can type a name.')+'</p></div>'))+
+      (want&&here.indexOf(q.trim())<0&&!pool.some(function(x){ return x.name===q.trim(); })?'<button type="button" class="wp-typed" id="wpTyped">'+icon('plus')+'<span>Use “'+escHtml(q.trim())+'” as typed</span></button>':'');
+    if(!multi) return;
+    el('wpSel').innerHTML=picks.map(function(p,i){ return '<button type="button" data-out="'+i+'" aria-label="Take '+escHtml(p.name)+' off">'+escHtml(p.name)+warFrom(p.alliance)+' ✕</button>'; }).join('');
+    el('wpAdd').disabled=!picks.length; el('wpAdd').textContent=picks.length?'Add '+picks.length+' player'+(picks.length===1?'':'s'):'Tap players to pick';
+  }
+  m.body.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var d=b.dataset, top=el('wpList').scrollTop, keep=false;
+    if(b.id==='wpAdd'){ m.close(); o.done(picks); return; }
+    if(d.al!=null){ al=d.al; f=start(); }
+    else if(d.f){ f=d.f; q=el('wpQ').value=''; }
+    else if(d.s) WAR_SORT=d.s;
+    else if(d.out){ picks.splice(+d.out,1); keep=true; }
+    else if(b.id==='wpTyped'){ take(q.trim()); if(!multi) return; q=el('wpQ').value=''; }
+    else if(d.p!=null){ take(d.p); if(!multi) return; keep=true; }
+    draw(); el('wpList').scrollTop=keep?top:0;
+  });
+  el('wpQ').addEventListener('input',function(){ q=this.value; draw(); el('wpList').scrollTop=0; });
+  WAR_PICK=draw; draw();
 }
-function warListed(name,al){ return WAR_ROSTER&&WAR_ROSTER.length?warFormPool(al).some(function(x){ return x.name===name; }):ALL_PLAYERS.some(function(p){ return p.name===name; }); }
 function warFormAl(){ var f=document.getElementById('warFormAlliance'); return f?f.value.trim():''; }
-// What is on screen goes into WAR_EDIT_MEMBERS before the rows are drawn again
+// The heroes on screen go into WAR_EDIT_MEMBERS before the rows are drawn again
 function warKeepRows(){
   document.querySelectorAll('#warMemberRows [data-mem-idx]').forEach(function(row){
-    var i=+row.dataset.memIdx, m=WAR_EDIT_MEMBERS[i], man=document.getElementById('warMem_'+i+'Man'), sel=document.getElementById('warMem_'+i+'Sel');
-    if(m) Object.assign(m,readMemberHeroes('warMem_'+i),{player_name:man.value.trim()||sel.value||'',alliance:document.getElementById('warMem_'+i+'Al').value||null});
+    var i=+row.dataset.memIdx, m=WAR_EDIT_MEMBERS[i]; if(m) Object.assign(m,readMemberHeroes('warMem_'+i));
   });
 }
-// New options for leader and squad, what was picked or typed stays
+// The form again after new lists or another team alliance; who was picked stays
 function warFormPlayers(){
-  var sel=document.getElementById('warLeaderSel'); if(!sel) return;
-  var al=warFormAl(), lead=document.getElementById('warLeaderMan').value.trim()||sel.value;
-  setWarLeader(lead,WAR_LEAD_AL);
-  warKeepRows(); WAR_EDIT_MEMBERS.forEach(function(m){ if(m.alliance===al) m.alliance=null; }); renderWarMemberRows();
-  var bar=document.getElementById('warPoolBar'), n=function(v){ return warPool(al).filter(function(x){ return x.svs===v; }).length; };
-  bar.innerHTML=!(WAR_ROSTER&&WAR_ROSTER.length)?'':!warAnswered(al)?'<span>Nobody is marked for SvS yet, so everybody is listed. Mark them in the SvS tab.</span>'
-    :'<span>'+(WAR_SHOW_ALL?'Everybody is listed.':'Listed: '+n('yes')+' coming, '+n('maybe')+' maybe.')+'</span><button type="button" class="link-btn" id="warShowAll" aria-pressed="'+WAR_SHOW_ALL+'">'+(WAR_SHOW_ALL?'Only who is coming':'Show everyone')+'</button>';
-  bar.hidden=!bar.innerHTML;
-  var b=document.getElementById('warShowAll'); if(b) b.addEventListener('click',function(){ WAR_SHOW_ALL=!WAR_SHOW_ALL; warFormPlayers(); });
+  if(!document.getElementById('warLeaderBtn')) return;
+  var al=warFormAl(), old=WAR_FORM_AL, move=function(a){ return (a||old)===al?null:a||old||null; };
+  warKeepRows();
+  if(al!==old&&old){ WAR_EDIT_MEMBERS.forEach(function(m){ m.alliance=move(m.alliance); }); if(WAR_LEAD) WAR_LEAD.alliance=move(WAR_LEAD.alliance); }
+  WAR_FORM_AL=al;
+  setWarLeader(WAR_LEAD&&WAR_LEAD.name,WAR_LEAD&&WAR_LEAD.alliance); renderWarMemberRows();
+  if(WAR_PICK) WAR_PICK();
 }
 function renderWarSvs(el){
   if(WAR_ROSTER===null){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; return; }
