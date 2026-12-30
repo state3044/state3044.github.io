@@ -111,6 +111,7 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .svs-b button.on{color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);}
 .rs-item+.rs-item{border-top:1px solid var(--b);}.rs-act{display:flex;gap:16px;}
 .war-pool{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:8px 12px;border-radius:10px;background:var(--surface2);font-size:12px;color:var(--t2);line-height:1.45;}
+.war-lv{font-size:11.5px;line-height:1.4;color:var(--t2);margin:0 0 8px;font-variant-numeric:tabular-nums;}.war-lv:empty{display:none;}.war-lv b{color:var(--t);font-weight:700;}#warLeaderLv{margin:6px 0 0;}
 .war-pool[hidden]{display:none;}.war-pool .link-btn{flex-shrink:0;min-height:40px;}
 
 /* ADMIN → STATE ROSTER */
@@ -4562,7 +4563,7 @@ function renderProfileComplete(app){
           '<input class="inp" id="profIdInp" placeholder="Your numeric player ID" autocomplete="off">'+
         '</div>'+
         '<div class="field"><label class="lbl">Alliance</label>'+
-          allianceFieldHtml('profAllianceInp',myPlayer&&myPlayer.alliance||'','Your alliance tag')+
+          (myPlayer&&myPlayer.alliance?'<input class="inp" id="profAllianceInp" value="'+escHtml(myPlayer.alliance)+'" disabled style="opacity:.5;">':allianceFieldHtml('profAllianceInp','','Your alliance tag'))+
         '</div>'+
         (PROF_ERR2?'<div class="err">'+PROF_ERR2+'</div>':'')+
         '<button class="btn btn-p" id="profSaveId">Save & Continue →</button>'+
@@ -4600,8 +4601,9 @@ function profRow(id,ic,color,label,value,body){
 function renderProfile(app){
   var myPlayer=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; });
   var mineReq=ID_REQUESTS.filter(function(r){ return r.player_name===SESSION.name; });
-  var nameReq=mineReq.find(function(r){ return r.request_type==='name'; }), idReq=mineReq.find(function(r){ return r.request_type!=='name'; });
+  var reqOf=function(k){ return mineReq.find(function(r){ return (r.request_type||'id')===k; }); }, nameReq=reqOf('name'), idReq=reqOf('id'), alReq=reqOf('alliance');
   var sup=isSuperAdmin(SESSION.name), al=myPlayer&&myPlayer.alliance, pid=myPlayer&&myPlayer.player_id, lv=troopsComplete(MY_TROOPS);
+  var alAsk=!!al&&!isChief(SESSION.name); // the server enforces the same (players_guard, step12)
   function wait(r){ return '<span class="fold-wait">'+ico('hour')+'Waiting for approval: '+escHtml(r.new_id)+'</span>'; }
   var miss=function(t){ return '<span class="fold-wait">'+t+'</span>'; };
   // Rows the profile still needs open by themselves
@@ -4620,8 +4622,10 @@ function renderProfile(app){
           sup?'<label class="lbl" for="ownIdInp">Player ID</label><div class="fold-f"><input class="inp" id="ownIdInp" inputmode="numeric" value="'+escHtml(pid||'')+'" autocomplete="off"><button class="btn btn-g btn-sm" id="saveOwnId">Save</button></div><p>As a Super Admin you change your own ID directly.</p>':
           idReq?'<p>An admin will check the new ID.</p>':
             '<label class="lbl" for="newIdInp">New Player ID</label><div class="fold-f"><input class="inp" id="newIdInp" inputmode="numeric" autocomplete="off"><button class="btn btn-g btn-sm" id="reqIdChange">Send request</button></div><p>An admin approves ID changes.</p>')+
-        profRow('al','alliances',ALLIANCE_COLORS[al]||'#93a7dd','Alliance',al?escHtml(al):miss('Not set'),
-          '<div class="fold-f">'+allianceFieldHtml('allianceInp',al||'','Alliance tag')+'<button class="btn btn-g btn-sm" id="saveAlliance">Save</button></div>')+
+        profRow('al','alliances',ALLIANCE_COLORS[al]||'#93a7dd','Alliance',alReq&&al?escHtml(al)+' '+wait(alReq):al?escHtml(al):miss('Not set'),
+          alReq&&al?'<p>An admin will check the new alliance. You stay in '+escHtml(al)+' on the site until then.</p>':
+          '<div class="fold-f">'+allianceFieldHtml('allianceInp',al||'','Alliance tag')+'<button class="btn btn-g btn-sm" id="saveAlliance">'+(alAsk?'Send request':'Save')+'</button></div>'+
+            (alAsk?'<p>An admin approves alliance changes.</p>':''))+
         profRow('lv','troopdata','#c48f6a','Furnace & troops',lv?'Furnace '+escHtml(MY_TROOPS.fc_level)+(MY_TROOPS.troops_updated_at?', updated '+fmtDay(MY_TROOPS.troops_updated_at):''):miss('Not filled in yet'),
           troopsFormHtml('mt',Object.assign({},MY_TROOPS||{},PROF_TROOPS))+
           '<button class="btn btn-g" id="saveTroops">Save levels</button><p>Only you and the state admins see these.</p>')+
@@ -4675,6 +4679,12 @@ function renderProfile(app){
   var saveAlBtn=document.getElementById('saveAlliance');
   if(saveAlBtn) saveAlBtn.addEventListener('click',async function(){
     var pal=document.getElementById('allianceInp').value.trim();
+    if(alAsk){
+      if(!pal||pal===al){ toast('Choose your new alliance'); return; }
+      var q=await sb.from('id_change_requests').insert([{player_name:SESSION.name,old_id:al,new_id:pal,status:'pending',request_type:'alliance'}]).select().single();
+      if(q.error){ toast('Error: '+q.error.message); return; }
+      ID_REQUESTS.push(q.data); PROF_OPEN.al=false; toast('✅ Request sent! Awaiting admin approval.'); render(); return;
+    }
     var r=await sb.from('players').update({alliance:pal}).eq('name',SESSION.name);
     if(r.error){ toast('Error: '+r.error.message); return; }
     if(myPlayer) myPlayer.alliance=pal;
@@ -4707,7 +4717,7 @@ function renderProfile(app){
     var r=await sb.from('players').update({player_id:v}).eq('name',SESSION.name);
     if(r.error){ toast('Error: '+r.error.message); return; }
     if(myPlayer) myPlayer.player_id=v;
-    var mine=ID_REQUESTS.filter(function(x){ return x.player_name===SESSION.name&&x.request_type!=='name'; });
+    var mine=ID_REQUESTS.filter(function(x){ return x.player_name===SESSION.name&&(x.request_type||'id')==='id'; });
     for(var i=0;i<mine.length;i++) await sb.from('id_change_requests').update({status:'approved',reviewed_by:SESSION.name,reviewed_at:new Date().toISOString()}).eq('id',mine[i].id);
     ID_REQUESTS=ID_REQUESTS.filter(function(x){ return mine.indexOf(x)<0; });
     PROF_OPEN.id=false; toast('✅ Player ID saved'); render();
@@ -6010,9 +6020,10 @@ function renderAdminPlayers(ac){
       'approve-player','reject-player','data-name="'+escHtml(p.name)+'"');
   }));
   var idReqHtml=queue('Change requests','refresh',ID_REQUESTS.filter(function(r){ return r.status==='pending'; }).map(function(q){
-    var isName=q.request_type==='name';
-    return qCard(q.player_name,'<div class="pl-s">'+(isName?'New name':'New ID')+': '+escHtml(q.old_id||'none')+' → <b>'+escHtml(q.new_id)+'</b></div>',
-      'approve-id-req','reject-id-req','data-id="'+escHtml(q.id)+'" data-player="'+escHtml(q.player_name)+'" data-newid="'+escHtml(q.new_id)+'" data-type="'+(isName?'name':'id')+'"');
+    var kind=q.request_type||'id', own=kind==='alliance'?getRoles(q.player_name).filter(function(r){ return ['war_admin','cj_admin','bear_admin'].indexOf(r)>=0; }):[];
+    return qCard(q.player_name,'<div class="pl-s">'+({name:'New name',alliance:'New alliance'}[kind]||'New ID')+': '+escHtml(q.old_id||'none')+' → <b>'+escHtml(q.new_id)+'</b></div>'+
+      (own.length?'<div class="pl-s" style="color:var(--gold);">Will manage '+escHtml(q.new_id)+' as '+own.map(function(r){ return ROLE_INFO[r].label; }).join(', ')+'. Take the role away in Roles if you do not want that.</div>':''),
+      'approve-id-req','reject-id-req','data-id="'+escHtml(q.id)+'" data-player="'+escHtml(q.player_name)+'" data-newid="'+escHtml(q.new_id)+'" data-type="'+escHtml(kind)+'"');
   }));
 
   // Group approved players by alliance
@@ -6145,6 +6156,12 @@ function renderAdminPlayers(ac){
         CJ_MEMBERS.forEach(function(m){ if(m.player_name===player) m.player_name=newId; });
         if(SESSION.name===player){ SESSION.name=newId; localStorage.setItem('wos-session',JSON.stringify(SESSION)); }
         toast('✅ Name changed: '+player+' → '+newId);
+      } else if(reqType==='alliance'){
+        var r7=await sb.from('players').update({alliance:newId}).eq('name',player);
+        if(r7.error){ toast('Error: '+r7.error.message); return; }
+        var p3=ALL_PLAYERS.find(function(x){ return x.name===player; });
+        if(p3) p3.alliance=newId;
+        toast('✅ '+player+' is now in '+newId);
       } else {
         var r5=await sb.from('players').update({player_id:newId}).eq('name',player);
         if(r5.error){ toast('Error: '+r5.error.message); return; }
@@ -6160,7 +6177,7 @@ function renderAdminPlayers(ac){
   });
   ac.querySelectorAll('.reject-id-req').forEach(function(btn){
     btn.addEventListener('click',async function(){
-      if(!await confirmDanger('Reject this ID change request?',{title:'Reject request',confirmLabel:'Reject'})) return;
+      if(!await confirmDanger('Reject this change request?',{title:'Reject request',confirmLabel:'Reject'})) return;
       var r=await sb.from('id_change_requests').update({status:'rejected',reviewed_by:SESSION.name,reviewed_at:new Date().toISOString()}).eq('id',btn.dataset.id);
       if(r.error){ toast('Error: '+r.error.message); return; }
       ID_REQUESTS=ID_REQUESTS.filter(function(r){ return r.id!==btn.dataset.id; });
@@ -6382,7 +6399,7 @@ function renderAdminStats(ac){
 var AUDIT_TABLE_LABEL = {
   sh_state:'Strongholds season', sh_weeks:'Strongholds weeks', sh_swaps:'Strongholds swaps',
   players:'Players', admin_roles:'Roles', alliance_reps:'Alliance reps', alliance_colors:'Alliance colours',
-  transfer_periods:'Transfer periods', transfer_invites:'Transfer invites', id_change_requests:'Name/ID requests',
+  transfer_periods:'Transfer periods', transfer_invites:'Transfer invites', id_change_requests:'Name, ID & alliance requests',
   rules_topics:'Rules', library_entries:'Library',
   cj_teams:'CJ teams', war_teams:'War teams', war_heroes:'War heroes', war_settings:'War settings', site_settings:'Site settings',
   rally_timer_presets:'Rally presets',
@@ -6750,7 +6767,7 @@ function renderWarTeamGuideContent(rc){
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
   if(isWarAdmin(SESSION.name)){
     html+=guideSection('As a War Team Admin, you can:','var(--green)');
-    html+=guideStep('•','Create, edit, and delete the teams of your own alliance in the <strong>Admin</strong> tab. The lists show who is coming to SvS, with troops and power; <strong>Show everyone</strong> opens the whole alliance, and any other name can be typed.');
+    html+=guideStep('•','Create, edit, and delete the teams of your own alliance in the <strong>Admin</strong> tab. The lists show who is coming to SvS, with Infantry, Lancer and Marksman levels; <strong>Show everyone</strong> opens the whole alliance, and any other name can be typed.');
     html+=guideStep('•','Mark in the <strong>SvS</strong> tab who can fight: Yes, Maybe or No. After the battle, <strong>Clear answers</strong> starts over.');
     html+=guideStep('•','Use <strong>Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
     html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). All alliances share it. Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
@@ -10317,6 +10334,7 @@ function renderWarMemberRows(){
         '<input class="inp" id="'+prefix+'Man" placeholder="or type name" value="'+(isManual?escHtml(m.player_name):'')+'" style="flex:1;font-size:12px;" autocomplete="off">'+
         '<button class="btn btn-d btn-sm warRemoveMember" data-idx="'+idx+'" style="flex-shrink:0;">'+icon('x')+'</button>'+
       '</div>'+
+      '<div class="war-lv" id="'+prefix+'Lv">'+warLvLine(m.player_name)+'</div>'+
       renderMemberHeroFields(prefix, m)+
     '</div>';
   }).join('');
@@ -10325,8 +10343,9 @@ function renderWarMemberRows(){
     var prefix='warMem_'+idx;
     var selEl=document.getElementById(prefix+'Sel');
     var manEl=document.getElementById(prefix+'Man');
-    if(selEl) selEl.addEventListener('change',function(){ if(this.value&&manEl) manEl.value=''; });
-    if(manEl) manEl.addEventListener('input',function(){ if(this.value.trim()&&selEl) selEl.value=''; });
+    var lv=function(){ document.getElementById(prefix+'Lv').innerHTML=warLvLine(manEl.value.trim()||selEl.value); };
+    if(selEl) selEl.addEventListener('change',function(){ if(this.value&&manEl) manEl.value=''; lv(); });
+    if(manEl) manEl.addEventListener('input',function(){ if(this.value.trim()&&selEl) selEl.value=''; lv(); });
   });
 
   wrap.querySelectorAll('.warRemoveMember').forEach(function(btn){
@@ -10352,6 +10371,7 @@ function setWarLeader(name){
   sel.innerHTML=warPlayerOpts(name,warFormAl(),'Pick a player');
   sel.value=onRoster?name:'';
   document.getElementById('warLeaderMan').value=onRoster?'':name;
+  warLeaderLv();
 }
 
 function loadWarTeamIntoForm(team){
@@ -10448,6 +10468,7 @@ function renderWarAdmin(el, isAdm){
           '</select>'+
           '<input class="inp" id="warLeaderMan" placeholder="or type name" aria-label="Rally leader name" style="flex:1;" autocomplete="off">'+
         '</div>'+
+        '<div class="war-lv" id="warLeaderLv"></div>'+
       '</div>'+
       '<div class="field"><label class="lbl">Team Type</label>'+
         '<select class="sel" id="warTypeSel">'+
@@ -10471,8 +10492,8 @@ function renderWarAdmin(el, isAdm){
   bindFormationFields('warTeam');
   document.getElementById('warTypeSel').addEventListener('change', updateFormationTypeStyle);
   var leadSel=document.getElementById('warLeaderSel'), leadMan=document.getElementById('warLeaderMan');
-  leadSel.addEventListener('change',function(){ if(this.value) leadMan.value=''; });
-  leadMan.addEventListener('input',function(){ if(this.value.trim()) leadSel.value=''; });
+  leadSel.addEventListener('change',function(){ if(this.value) leadMan.value=''; warLeaderLv(); });
+  leadMan.addEventListener('input',function(){ if(this.value.trim()) leadSel.value=''; warLeaderLv(); });
   document.getElementById('warFormAlliance').addEventListener('change',warFormPlayers);
   warFormPlayers();
 
@@ -10600,23 +10621,34 @@ async function warRosterLoad(){
 }
 function warFind(name,al){ return (WAR_ROSTER||[]).find(function(x){ return x.name===name&&(!al||x.alliance===al); }); }
 function warOut(name,al){ var x=warFind(name,al); return x&&x.svs==='no'?' <span class="svs-t" style="--c:var(--red-t);">not coming</span>':''; }
-// Strongest troop type in short: Inf T11 FC10
-function warBest(x){
-  var b=null; TROOP_TYPES.forEach(function(t){ var v=rsLv(x,t[0]); if(v!=null&&(!b||v>b.v)) b={v:v,n:t[1].slice(0,3)}; });
-  return b?b.n+' '+rsLvTxt(b.v):'no troop data';
+// All three troop types in short: Inf T11 FC10 · Lan T10 FC9 · Mar T11 FC9
+function warLevels(x){
+  if(TROOP_TYPES.every(function(t){ return rsLv(x,t[0])==null; })) return 'no troop data';
+  return TROOP_TYPES.map(function(t){ var v=rsLv(x,t[0]); return t[1].slice(0,3)+' '+(v==null?'–':rsLvTxt(v)); }).join(' · ');
 }
+// Names already in another team: {player: team}
+function warUsed(){
+  var used={}, cur=WAR_EDIT_TEAM&&WAR_EDIT_TEAM.id;
+  WAR_TEAMS.forEach(function(t){ if(t.id!==cur){ used[t.leader_name]=t.team_name; WAR_MEMBERS.forEach(function(m){ if(m.team_id===t.id) used[m.player_name]=t.team_name; }); } });
+  return used;
+}
+// The closed picker cuts long lines on a phone, so the levels of who is picked stand below it in full
+function warLvLine(name){
+  var x=name&&warFind(name,warFormAl()), u=x&&warUsed()[x.name];
+  return x?warLevels(x)+(u?' · <b>already in '+escHtml(u)+'</b>':''):'';
+}
+function warLeaderLv(){ document.getElementById('warLeaderLv').innerHTML=warLvLine(document.getElementById('warLeaderMan').value.trim()||document.getElementById('warLeaderSel').value); }
 function warPool(al){ return (WAR_ROSTER||[]).filter(function(x){ return !al||x.alliance===al; }); }
 function warAnswered(al){ return warPool(al).some(function(x){ return x.svs==='yes'||x.svs==='maybe'; }); }
 // Options for one picker: who said yes, then maybe; everybody when asked for or when nobody is marked yet.
 function warPlayerOpts(sel,al,first){
   var head='<option value="">'+first+'</option>';
   if(!(WAR_ROSTER&&WAR_ROSTER.length)) return head+ALL_PLAYERS.map(function(p){ return '<option value="'+escHtml(p.name)+'"'+(p.name===sel?' selected':'')+'>'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>'; }).join('');
-  var pool=warPool(al), all=WAR_SHOW_ALL||!warAnswered(al), used={}, cur=WAR_EDIT_TEAM&&WAR_EDIT_TEAM.id;
-  WAR_TEAMS.forEach(function(t){ if(t.id!==cur){ used[t.leader_name]=t.team_name; WAR_MEMBERS.forEach(function(m){ if(m.team_id===t.id) used[m.player_name]=t.team_name; }); } });
+  var pool=warPool(al), all=WAR_SHOW_ALL||!warAnswered(al), used=warUsed();
   return head+[['Coming','yes'],['Maybe','maybe'],['No answer',''],['Not coming','no']].map(function(g){
     var rows=pool.filter(function(x){ return (x.svs||'')===g[1]&&(all||g[1]==='yes'||g[1]==='maybe'||x.name===sel); });
     return rows.length?'<optgroup label="'+g[0]+'">'+rows.map(function(x){
-      return '<option value="'+escHtml(x.name)+'"'+(x.name===sel?' selected':'')+'>'+escHtml(x.name)+' · '+warBest(x)+' · '+formatPower(x.power)+(used[x.name]?' · in '+escHtml(used[x.name]):'')+'</option>'; }).join('')+'</optgroup>':'';
+      return '<option value="'+escHtml(x.name)+'"'+(x.name===sel?' selected':'')+'>'+escHtml(x.name)+' · '+warLevels(x)+(used[x.name]?' · in '+escHtml(used[x.name]):'')+'</option>'; }).join('')+'</optgroup>':'';
   }).join('');
 }
 function warListed(name,al){ return WAR_ROSTER&&WAR_ROSTER.length?!!warFind(name,al):ALL_PLAYERS.some(function(p){ return p.name===name; }); }
@@ -10651,7 +10683,7 @@ function renderWarSvs(el){
     var q=rsFold(WAR_SVS.q.trim()), base=warPool(WAR_SVS.al).filter(function(x){ return !q||rsFold(x.name).indexOf(q)>=0||x.player_id.indexOf(q)>=0; }), rows=base.filter(function(x){ return svsMatch(x,WAR_SVS.f); });
     var c=document.getElementById('warSvf'), sx=c.scrollLeft; c.innerHTML=svsChips(base,WAR_SVS.f); c.scrollLeft=sx;
     document.getElementById('warSvsList').innerHTML='<div class="glabel-row"><span class="glabel">Players<span class="glabel-n">'+rows.length+'</span></span><button class="link-btn" id="warSvsClear">Clear answers</button></div>'+
-      (rows.length?'<div class="group">'+rows.map(function(x){ return '<div class="rs-item"><div class="md-row rs-row"><div class="md-main"><div class="md-name">'+escHtml(x.name)+(many?' '+allianceChip(x.alliance):'')+'</div><div class="md-sub"><span>'+warBest(x)+'</span></div></div><div class="md-fc">'+formatPower(x.power)+'</div></div>'+svsBtns(x)+'</div>'; }).join('')+'</div>':'<div class="empty"><p>Nobody matches.</p></div>');
+      (rows.length?'<div class="group">'+rows.map(function(x){ return '<div class="rs-item"><div class="md-row rs-row"><div class="md-main"><div class="md-name">'+escHtml(x.name)+(many?' '+allianceChip(x.alliance):'')+'</div><div class="md-sub"><span>'+warLevels(x)+'</span></div></div><div class="md-fc">'+formatPower(x.power)+'</div></div>'+svsBtns(x)+'</div>'; }).join('')+'</div>':'<div class="empty"><p>Nobody matches.</p></div>');
     document.getElementById('warSvsClear').addEventListener('click',function(){
       var al=WAR_SVS.al||(many?'':als[0]||''); svsClear(al,warPool(al).filter(function(x){ return x.svs; }).length,warRosterLoad); });
   }
@@ -11378,7 +11410,7 @@ function pushCardHtml(){
     '<div style="font-size:15px;font-weight:800;">Phone notifications</div>'+
     '<div style="font-size:12px;color:var(--t2);margin-top:3px;line-height:1.45;">'+
       (iosHint?'On iPhone, first add this site to the Home Screen (Share → Add to Home Screen) and open it from there.':
-        'A ping on this phone for each new signup and each name or ID change request.')+'</div></div>'+
+        'A ping on this phone for each new signup and each name, ID or alliance change request.')+'</div></div>'+
     (iosHint?'':'<button class="btn btn-g btn-sm" id="pushToggle" style="width:auto;flex-shrink:0;" disabled>…</button>')+'</div>';
 }
 function wirePushCard(){
