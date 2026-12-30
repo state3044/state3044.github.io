@@ -5831,7 +5831,9 @@ function lvHead(cur,attr,cols){
 
 // ── STATE ROSTER (step10) ────────────────────────────────
 // Every player of the state's alliances, whatever the level. The edge function roster-sync reads one
-// alliance at a time from whiteoutstats.com, which allows one full alliance a minute.
+// alliance at a time from its source, which allows one full alliance a minute. Where the list comes from is
+// shown to the owner only (rsSource, user request 30 Dec 2026).
+function rsSource(msg){ return isOwnerName(SESSION&&SESSION.name)?msg:String(msg).replace(/whiteoutstats\.com|Whiteout Stats/gi,'data source').replace(/^data source/,'The data source'); }
 var RS_DATA=null, RS_ERR='';   // {rows,sync} from roster_list()
 var RS_F={al:'',type:'inf',lv:'',svs:'',mark:false,q:'',sort:'power'}; // al: '' all, '-' left; lv: '' all, '-' no data, else tier*100+fc
 var RS_RUN=null;               // {list,i,wait,done,err} while an update runs, also when another screen is open
@@ -5920,7 +5922,7 @@ async function rsUpdate(){
       if(d&&d.wait) await pause(d.wait+1);
     } while(d&&d.wait&&++tries<4&&SESSION);
     if(d&&d.ok) { run.done[a]=d.skipped?'already up to date':d.members+' players'+(d.joined?', '+d.joined+' new':'')+(d.left?', '+d.left+' left':''); next=d.next_in||0; }
-    else { run.err[a]=d&&d.error||'Too busy, try again later'; next=run.err[a]==='No connection'?0:5; }
+    else { run.err[a]=rsSource(d&&d.error||'Too busy, try again later'); next=run.err[a]==='No connection'?0:5; }
     rsPaint();
   }
   var bad=Object.keys(run.err); RS_RUN=null;
@@ -5954,7 +5956,7 @@ function renderAdminRoster(ac){
     '<div class="rs-find"><input class="inp" id="rsQ" type="search" placeholder="Search name or ID" aria-label="Search players" autocomplete="off" value="'+escHtml(RS_F.q)+'">'+
       '<select class="sel" id="rsSort" aria-label="Sort by">'+[['power','Power'],['troops','Troop level'],['name','Name']].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===RS_F.sort?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>'+
     '<div id="rsList"></div>')+
-    '<p class="rs-src">Data: <a href="https://whiteoutstats.com" target="_blank" rel="noopener">whiteoutstats.com</a>. Troop levels are the highest of each type in the player\'s Expedition Arena defense; – means that type is not in it.'+(isChief(SESSION.name)?' Tap – to enter a level yourself. An underlined level was entered by hand and stays until the game data has one.':' An underlined level was entered by hand.')+'</p>';
+    '<p class="rs-src">'+(isOwnerName(SESSION.name)?'Data: <a href="https://whiteoutstats.com" target="_blank" rel="noopener">whiteoutstats.com</a> (only you see this line). ':'')+'Troop levels are the highest of each type in the player\'s Expedition Arena defense; – means that type is not in it.'+(isChief(SESSION.name)?' Tap – to enter a level yourself. An underlined level was entered by hand and stays until the game data has one.':' An underlined level was entered by hand.')+'</p>';
   function list(){
     var t=RS_F.type, base=rsBase(), cnt={}, rows, chief=isChief(SESSION.name), typ=TROOP_TYPES.find(function(x){ return x[0]===t; })[1].slice(0,3);
     base.forEach(function(x){ var v=rsLv(x,t), k=v==null?'-':String(v); cnt[k]=(cnt[k]||0)+1; });
