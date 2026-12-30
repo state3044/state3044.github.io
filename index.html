@@ -132,7 +132,10 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .lv-h,.lv-r{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--lv,3),46px);align-items:center;gap:3px;width:100%;padding:0 12px;text-align:center;}
 .lv-h{position:sticky;top:calc(46px + var(--safe-t));z-index:20;margin-bottom:6px;background:var(--bg);border-bottom:1px solid var(--b2);}
 .lv-h button{min-height:44px;background:none;border:0;color:var(--t2);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}.lv-h button[aria-pressed=true]{color:var(--t);box-shadow:inset 0 -2px var(--gold);}
-.lv-r{min-height:56px;padding-top:7px;padding-bottom:7px;background:none;border:0;color:inherit;font-family:inherit;}button.lv-r{cursor:pointer;}.lv-r .md-main{text-align:left;}
+.lv-r{min-height:56px;padding-top:7px;padding-bottom:7px;background:none;border:0;color:inherit;font-family:inherit;}button.lv-r{cursor:pointer;}
+/* Long lists: the browser skips rows that are off the screen, opening 247 players took most of a second */
+.rs-item{content-visibility:auto;contain-intrinsic-size:auto 57px;}.rs-item:has(>.svs-b){contain-intrinsic-size:auto 109px;}.wp-r{content-visibility:auto;contain-intrinsic-size:auto 50px;}
+.lv-r .md-main{text-align:left;}
 .lv-r .md-name{display:block;overflow-wrap:anywhere;line-height:1.3;}.lv-r .md-sub{display:block;margin-top:2px;}.lv-r .up{color:var(--green);}.lv-r .dn{color:var(--red-t);}
 .wp-typed{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:8px 16px;background:none;border:0;color:var(--gold);font-family:inherit;font-size:14px;font-weight:700;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
 .wp-foot{padding-top:10px;border-top:1px solid var(--b2);}.wp-sel{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;}.wp-sel:empty{display:none;}.wp-sel button{flex:none;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--b2);background:var(--surface2);color:var(--t);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;}
@@ -429,6 +432,7 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 
 /* Admin → Players: furnace & troop levels at a glance */
 .lv-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;border:1px solid;}
+.lv-tag.wait{visibility:hidden;}
 .lv-tag.ok{color:#a6cf9c;border-color:rgba(122,156,114,.4);background:rgba(122,156,114,.12);}
 .lv-tag.miss{color:#e0a37a;border-color:rgba(193,122,69,.45);background:rgba(193,122,69,.12);}
 
@@ -5850,6 +5854,7 @@ function svsBtns(x){
   return '<div class="svs-b" role="group" aria-label="SvS answer of '+escHtml(x.name)+'">'+SVS_ANS.map(function(a){ var on=x.svs===a[0];
     return '<button type="button" class="'+(on?'on':'')+'" style="--c:'+a[2]+';" aria-pressed="'+on+'" data-svs="'+a[0]+'" data-id="'+x.player_id+'">'+a[1]+'</button>'; }).join('')+'</div>';
 }
+function svsMay(al){ return isChief(SESSION.name)||(isWarAdmin(SESSION.name)&&!!al&&al===btMyAlliance()); } // mirrors can_mark_svs()
 function svsMatch(x,f){ return !f||(f==='-'?!x.svs:x.svs===f); }
 function svsChips(rows,cur){
   return [['','All answers']].concat(SVS_ANS,[['-','No answer']]).map(function(a){ var on=cur===a[0];
@@ -5857,9 +5862,14 @@ function svsChips(rows,cur){
 }
 // Marks at once and takes it back when the server says no. The same answer again removes the mark.
 async function svsSet(x,v,paint){
-  var old=x.svs||null; x.svs=old===v?null:v; paint();
+  var old=x.svs||null; x.svs=old===v?null:v; paint(x);
   var r=await sb.rpc('roster_set_svs',{p_ids:[x.player_id],p_value:x.svs||''});
-  if(r.error){ x.svs=old; paint(); toast('Error: '+r.error.message); }
+  if(r.error){ x.svs=old; paint(x); toast('Error: '+r.error.message); }
+}
+// After a mark: only the buttons of that player and the counts. With an answer filter on, the player may leave the list.
+function svsPaint(x,filter,list,counts){
+  var b=document.querySelector('.svs-b [data-id="'+x.player_id+'"]');
+  if(filter||!b) list(); else { b.parentNode.outerHTML=svsBtns(x); counts(); }
 }
 async function svsClear(al,n,done){
   if(!n){ toast('No answers to clear'); return; }
@@ -5957,30 +5967,34 @@ function renderAdminRoster(ac){
       '<select class="sel" id="rsSort" aria-label="Sort by">'+[['power','Power'],['troops','Troop level'],['name','Name']].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===RS_F.sort?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>'+
     '<div id="rsList"></div>')+
     '<p class="rs-src">'+(isOwnerName(SESSION.name)?'Data: <a href="https://whiteoutstats.com" target="_blank" rel="noopener">whiteoutstats.com</a> (only you see this line). ':'')+'Troop levels are the highest of each type in the player\'s Expedition Arena defense; – means that type is not in it.'+(isChief(SESSION.name)?' Tap – to enter a level yourself. An underlined level was entered by hand and stays until the game data has one.':' An underlined level was entered by hand.')+'</p>';
+  function marking(x){ return RS_F.mark&&!x.left_at&&svsMay(x.alliance); }
+  // SvS answers: hidden until somebody is marked or marking is on
+  function answers(base){
+    var sv=document.getElementById('rsSvs'), show=(RS_F.mark&&RS_F.al!=='-')||base.some(function(x){ return x.svs; }), sx=sv.scrollLeft; sv.hidden=!show; if(!show) RS_F.svs='';
+    sv.innerHTML=show?svsChips(base,RS_F.svs):''; sv.scrollLeft=sx;
+  }
   function list(){
-    var t=RS_F.type, base=rsBase(), cnt={}, rows, chief=isChief(SESSION.name), typ=TROOP_TYPES.find(function(x){ return x[0]===t; })[1].slice(0,3);
+    var t=RS_F.type, base=rsBase(), cnt={}, rows, chief=isChief(SESSION.name), typ=TROOP_TYPES.find(function(x){ return x[0]===t; })[1].slice(0,3), canMark=RS_F.al==='-'?false:RS_F.al?svsMay(RS_F.al):chief||svsMay(btMyAlliance());
     base.forEach(function(x){ var v=rsLv(x,t), k=v==null?'-':String(v); cnt[k]=(cnt[k]||0)+1; });
     if(RS_F.lv&&!cnt[RS_F.lv]) RS_F.lv='';
     var lv=document.getElementById('rsLevels'), sx=lv.scrollLeft;
     lv.innerHTML=chip('lv','','All levels',base.length)+Object.keys(cnt).filter(function(k){ return k!=='-'; }).sort(function(a,b){ return b-a; }).map(function(k){ return chip('lv',k,typ+' '+rsLvTxt(+k),cnt[k]); }).join('')+(cnt['-']?chip('lv','-','No '+typ+' data',cnt['-']):'');
     lv.scrollLeft=sx;
-    // SvS answers: hidden until somebody is marked or marking is on
-    var sv=document.getElementById('rsSvs'), show=RS_F.mark||base.some(function(x){ return x.svs; }); sv.hidden=!show; if(!show) RS_F.svs='';
-    sx=sv.scrollLeft; sv.innerHTML=show?svsChips(base,RS_F.svs):''; sv.scrollLeft=sx;
+    answers(base);
     rows=rsRows();
     document.getElementById('rsList').innerHTML='<div class="glabel-row"><span class="glabel">Players<span class="glabel-n">'+rows.length+'</span></span><span class="rs-act">'+
-        (isChief(SESSION.name)&&RS_F.al!=='-'?(RS_F.mark?'<button class="link-btn" id="rsClear">Clear answers</button>':'')+'<button class="link-btn" id="rsMark" aria-pressed="'+RS_F.mark+'">'+(RS_F.mark?'Done':'Mark SvS')+'</button>':'')+
+        (canMark?(RS_F.mark?'<button class="link-btn" id="rsClear">Clear answers</button>':'')+'<button class="link-btn" id="rsMark" aria-pressed="'+RS_F.mark+'">'+(RS_F.mark?'Done':'Mark SvS')+'</button>':'')+
         '<button class="link-btn" id="rsCsv">CSV</button></span></div>'+
       lvHead(RS_F.sort==='troops'?t:'','data-rs="type"')+
       (rows.length?'<div class="group">'+rows.map(function(x){
         var d=x.prev_power?x.power-x.prev_power:0;
-        return '<div class="rs-item"><button type="button" class="rs-row lv-r" data-pid="'+x.player_id+'"><span class="md-main"><span class="md-name">'+escHtml(x.name)+' '+allianceChip(x.alliance)+(RS_F.mark?'':' '+svsTag(x.svs))+'</span>'+
-          '<span class="md-sub">'+formatPower(x.power)+(Math.abs(d)>=1e5?' <b class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+formatPower(Math.abs(d))+'</b>':'')+'</span></span>'+lvCells(x,chief)+'</button>'+(RS_F.mark&&!x.left_at?svsBtns(x):'')+'</div>';
+        return '<div class="rs-item"><button type="button" class="rs-row lv-r" data-pid="'+x.player_id+'"><span class="md-main"><span class="md-name">'+escHtml(x.name)+' '+allianceChip(x.alliance)+(marking(x)?'':' '+svsTag(x.svs))+'</span>'+
+          '<span class="md-sub">'+formatPower(x.power)+(Math.abs(d)>=1e5?' <b class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+formatPower(Math.abs(d))+'</b>':'')+'</span></span>'+lvCells(x,chief)+'</button>'+(marking(x)?svsBtns(x):'')+'</div>';
       }).join('')+'</div>':'<div class="empty"><p>Nobody matches.</p></div>');
     document.getElementById('rsCsv').addEventListener('click',function(){ rsCsv(rows); });
     var mk=document.getElementById('rsMark'), cl=document.getElementById('rsClear');
     if(mk) mk.addEventListener('click',function(){ RS_F.mark=!RS_F.mark; list(); });
-    if(cl) cl.addEventListener('click',function(){ svsClear(RS_F.al,all.filter(function(x){ return x.svs&&(!RS_F.al||x.alliance===RS_F.al); }).length,rsLoad); });
+    if(cl) cl.addEventListener('click',function(){ var a=RS_F.al||(chief?'':btMyAlliance()); svsClear(a,all.filter(function(x){ return x.svs&&(!a||x.alliance===a); }).length,rsLoad); });
   }
   var ub=document.getElementById('rsUpdate'); if(ub) ub.addEventListener('click',rsUpdate);
   if(!all.length) return;
@@ -5989,7 +6003,7 @@ function renderAdminRoster(ac){
   document.getElementById('rsSort').addEventListener('change',function(e){ RS_F.sort=e.target.value; list(); });
   ac.onclick=function(e){
     var sv=e.target.closest('[data-svs]'), sf=e.target.closest('[data-svf]');
-    if(sv){ svsSet(RS_DATA.rows.find(function(x){ return x.player_id===sv.dataset.id; }),sv.dataset.svs,function(){ if(rsShown()) list(); }); return; }
+    if(sv){ svsSet(RS_DATA.rows.find(function(x){ return x.player_id===sv.dataset.id; }),sv.dataset.svs,function(x){ if(rsShown()) svsPaint(x,RS_F.svs,list,function(){ answers(rsBase()); }); }); return; }
     if(sf){ RS_F.svs=sf.dataset.svf; list(); return; }
     var b=e.target.closest('[data-rs]'), p=e.target.closest('[data-pid]');
     if(p){
@@ -6051,6 +6065,17 @@ function rsCsv(rows){
 }
 
 // ── PLAYERS TAB ──────────────────────────────────────────
+function plLevels(name){ var x=(MD_ROWS||[]).find(function(r){ return r.name===name; }); return troopsComplete(x)?x.fc_level:''; }
+// An empty tag keeps the place until the levels are there
+function plLevelsTag(name){
+  var fc=MD_ROWS===null?'':plLevels(name);
+  return '<span class="lv-tag '+(MD_ROWS===null?'wait':fc?'ok':'miss')+'" data-lvof="'+escHtml(name)+'">'+(MD_ROWS===null?'FC8':fc?escHtml(fc):'levels missing')+'</span>';
+}
+function plMissTxt(){ return 'Levels missing'+(MD_ROWS===null?'':' '+ALL_PLAYERS.filter(function(p){ return p.status!=='pending'&&!plLevels(p.name); }).length); }
+function plFillLevels(){
+  document.querySelectorAll('[data-lvof]').forEach(function(t){ var n=t.dataset.lvof, row=t.closest('.pl-row'); if(row) row.dataset.miss=plLevels(n)?0:1; t.outerHTML=plLevelsTag(n); });
+  var b=document.querySelector('.pl-bar [data-f="miss"]'); if(b){ b.disabled=false; b.textContent=plMissTxt(); }
+}
 function renderAdminPlayers(ac){
   if(!isChief(SESSION.name)){
     ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>';
@@ -6063,14 +6088,8 @@ function renderAdminPlayers(ac){
     window._mdLoading=true;
     sb.rpc('member_troops').then(function(r){
       window._mdLoading=false; MD_ROWS=r.error?[]:(r.data||[]);
-      if(MODULE==='adminpanel'&&ADMIN_TAB==='players') render();
+      if(MODULE==='adminpanel'&&ADMIN_TAB==='players') plFillLevels();
     });
-  }
-  function levels(name){ var x=(MD_ROWS||[]).find(function(r){ return r.name===name; }); return troopsComplete(x)?x.fc_level:''; }
-  function levelsTag(name){
-    if(MD_ROWS===null) return '';
-    var fc=levels(name);
-    return fc?'<span class="lv-tag ok">'+escHtml(fc)+'</span>':'<span class="lv-tag miss">levels missing</span>';
   }
   function queue(title,ic,cards){
     return cards.length?'<div class="glabel q-lbl">'+ico(ic)+title+'<span class="glabel-n">'+cards.length+'</span></div><div class="group q-grp">'+cards.join('')+'</div>':'';
@@ -6081,7 +6100,7 @@ function renderAdminPlayers(ac){
       '<button class="btn btn-d btn-sm '+no+'" '+data+'>'+ico('x')+'Reject</button></div></div>';
   }
   var pendingHtml=queue('Waiting for approval','hour',pending.map(function(p){
-    return qCard(p.name,'<div class="pl-s">'+(p.player_id?'ID '+escHtml(p.player_id):'No ID')+' · '+escHtml(p.alliance||'No alliance')+' '+levelsTag(p.name)+'</div>',
+    return qCard(p.name,'<div class="pl-s">'+(p.player_id?'ID '+escHtml(p.player_id):'No ID')+' · '+escHtml(p.alliance||'No alliance')+' '+plLevelsTag(p.name)+'</div>',
       'approve-player','reject-player','data-name="'+escHtml(p.name)+'"');
   }));
   var idReqHtml=queue('Change requests','refresh',ID_REQUESTS.filter(function(r){ return r.status==='pending'; }).map(function(q){
@@ -6115,10 +6134,10 @@ function renderAdminPlayers(ac){
     var dup=p.player_id&&ids[p.player_id]>1;
     // Owner, other chiefs and holders of roles you cannot give: no account actions.
     var can=canManagePlayer(SESSION.name,p.name), n=escHtml(p.name);
-    return '<div class="pl-row'+(can?'':' fixed')+'" data-miss="'+(MD_ROWS!==null&&!levels(p.name)?1:0)+'" data-q="'+escHtml((p.name+' '+(p.player_id||'')+' '+(p.alliance||'')).toLowerCase())+'">'+
+    return '<div class="pl-row'+(can?'':' fixed')+'" data-miss="'+(MD_ROWS!==null&&!plLevels(p.name)?1:0)+'" data-q="'+escHtml((p.name+' '+(p.player_id||'')+' '+(p.alliance||'')).toLowerCase())+'">'+
       (can?'<label class="pl-pick"><input type="checkbox" class="bulk-sel-cb" data-player="'+n+'" aria-label="Select '+n+'"'+(SEL.has(p.name)?' checked':'')+'></label>':'<span class="pl-pick"></span>')+
       '<div class="pl-m"><div class="pl-n">'+n+'</div>'+
-        '<div class="pl-s">'+(p.player_id?escHtml(p.player_id):'<span class="pl-bad">No ID</span>')+(dup?'<span class="pl-bad">Same ID twice</span>':'')+levelsTag(p.name)+tags+'</div></div>'+
+        '<div class="pl-s">'+(p.player_id?escHtml(p.player_id):'<span class="pl-bad">No ID</span>')+(dup?'<span class="pl-bad">Same ID twice</span>':'')+plLevelsTag(p.name)+tags+'</div></div>'+
       (can?'<button class="icon-btn pl-more" data-player="'+n+'" aria-label="Actions for '+n+'">'+icon('dots')+'</button>':'<span class="pl-lock" title="Protected">'+icon('lock')+'</span>')+
     '</div>';
   }
@@ -6134,7 +6153,7 @@ function renderAdminPlayers(ac){
   ac.innerHTML=(queues?'<div class="ap-queues">'+queues+'</div>':'')+'<div class="ap-main">'+
     '<input class="inp" id="playerSearch" type="search" placeholder="Search name, ID or alliance" aria-label="Search players" autocomplete="off">'+
     '<div class="pl-bar"><button class="cx-chip on" data-f="all">All '+approved.length+'</button>'+
-      (MD_ROWS!==null?'<button class="cx-chip" data-f="miss">Levels missing '+approved.filter(function(p){ return !levels(p.name); }).length+'</button>':'')+
+      '<button class="cx-chip" data-f="miss"'+(MD_ROWS===null?' disabled':'')+'>'+plMissTxt()+'</button>'+
       '<button class="link-btn" id="bulkMode">Select</button></div>'+
     '<div id="bulkActionBar"><span id="bulkSelCount"></span>'+
       '<button class="btn btn-sm btn-g" id="bulkClearBtn">Cancel</button>'+
@@ -10721,7 +10740,9 @@ function warPicker(o){
         lvCells(x)+'</button>';
     }).join('')||(want?'':'<div class="empty"><p>'+(al===own?'Nobody here.':'Nobody from '+escHtml(al)+' is marked as '+(f==='maybe'?'maybe':'coming')+' yet. You can type a name.')+'</p></div>'))+
       (want&&here.indexOf(q.trim())<0&&!pool.some(function(x){ return x.name===q.trim(); })?'<button type="button" class="wp-typed" id="wpTyped">'+icon('plus')+'<span>Use “'+escHtml(q.trim())+'” as typed</span></button>':'');
-    if(!multi) return;
+    if(multi) foot();
+  }
+  function foot(){
     el('wpSel').innerHTML=picks.map(function(p,i){ return '<button type="button" data-out="'+i+'" aria-label="Take '+escHtml(p.name)+' off">'+escHtml(p.name)+warFrom(p.alliance)+' ✕</button>'; }).join('');
     el('wpAdd').disabled=!picks.length; el('wpAdd').textContent=picks.length?'Add '+picks.length+' player'+(picks.length===1?'':'s'):'Tap players to pick';
   }
@@ -10734,7 +10755,10 @@ function warPicker(o){
     else if(d.s) WAR_SORT=d.s;
     else if(d.out){ picks.splice(+d.out,1); keep=true; }
     else if(b.id==='wpTyped'){ take(q.trim()); if(!multi) return; q=el('wpQ').value=''; }
-    else if(d.p!=null){ take(d.p); if(!multi) return; keep=true; }
+    else if(d.p!=null){ // one row and the foot, the list stays as it is
+      take(d.p); if(!multi) return;
+      var on=at(d.p,al)>=0; b.setAttribute('aria-pressed',on); b.querySelector('.wp-x').innerHTML=on?icon('check'):''; foot(); return;
+    }
     draw(); el('wpList').scrollTop=keep?top:0;
   });
   el('wpQ').addEventListener('input',function(){ q=this.value; draw(); el('wpList').scrollTop=0; });
@@ -10764,10 +10788,12 @@ function renderWarSvs(el){
   el.innerHTML='<p class="sh-note" style="margin-top:4px;">Ask in the game who can fight in the next SvS battle and mark the answers here. The team form then lists who is coming.</p>'+
     (many?'<div class="lib-chips rs-chips">'+[''].concat(als).map(function(a){ var on=WAR_SVS.al===a; return '<button type="button" class="cx-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-wal="'+escHtml(a)+'">'+(a?escHtml(a):'All')+'<small>'+warPool(a).length+'</small></button>'; }).join('')+'</div>':'')+
     '<div class="lib-chips rs-chips" id="warSvf"></div><div class="rs-find"><input class="inp" id="warSvsQ" type="search" placeholder="Search name or ID" aria-label="Search players" autocomplete="off" value="'+escHtml(WAR_SVS.q)+'"></div><div id="warSvsList"></div>';
+  function found(){ var q=rsFold(WAR_SVS.q.trim()); return warPool(WAR_SVS.al).filter(function(x){ return !q||rsFold(x.name).indexOf(q)>=0||x.player_id.indexOf(q)>=0; }); }
+  function chips(base){ var c=document.getElementById('warSvf'), sx=c.scrollLeft; c.innerHTML=svsChips(base,WAR_SVS.f); c.scrollLeft=sx; }
   function list(){
-    var q=rsFold(WAR_SVS.q.trim()), base=warPool(WAR_SVS.al).filter(function(x){ return !q||rsFold(x.name).indexOf(q)>=0||x.player_id.indexOf(q)>=0; }), rows=base.filter(function(x){ return svsMatch(x,WAR_SVS.f); }), t=WAR_SVS.sort;
+    var base=found(), rows=base.filter(function(x){ return svsMatch(x,WAR_SVS.f); }), t=WAR_SVS.sort;
     if(t) rows.sort(function(a,b){ return (rsLv(b,t)||0)-(rsLv(a,t)||0)||b.power-a.power; });
-    var c=document.getElementById('warSvf'), sx=c.scrollLeft; c.innerHTML=svsChips(base,WAR_SVS.f); c.scrollLeft=sx;
+    chips(base);
     document.getElementById('warSvsList').innerHTML='<div class="glabel-row"><span class="glabel">Players<span class="glabel-n">'+rows.length+'</span></span><button class="link-btn" id="warSvsClear">Clear answers</button></div>'+lvHead(t,'data-wst')+
       (rows.length?'<div class="group">'+rows.map(function(x){ return '<div class="rs-item"><div class="rs-row lv-r"><span class="md-main"><span class="md-name">'+escHtml(x.name)+(many?' '+allianceChip(x.alliance):'')+'</span><span class="md-sub">'+formatPower(x.power)+'</span></span>'+lvCells(x)+'</div>'+svsBtns(x)+'</div>'; }).join('')+'</div>':'<div class="empty"><p>Nobody matches.</p></div>');
     document.getElementById('warSvsClear').addEventListener('click',function(){
@@ -10778,7 +10804,7 @@ function renderWarSvs(el){
   el.onclick=function(e){
     if(WAR_TAB!=='svs') return;
     var b=e.target.closest('[data-svs]'), f=e.target.closest('[data-svf]'), a=e.target.closest('[data-wal]'), st=e.target.closest('[data-wst]');
-    if(b) svsSet(WAR_ROSTER.find(function(x){ return x.player_id===b.dataset.id; }),b.dataset.svs,function(){ if(document.getElementById('warSvsList')) list(); });
+    if(b) svsSet(WAR_ROSTER.find(function(x){ return x.player_id===b.dataset.id; }),b.dataset.svs,function(x){ if(document.getElementById('warSvsList')) svsPaint(x,WAR_SVS.f,list,function(){ chips(found()); }); });
     else if(f){ WAR_SVS.f=f.dataset.svf; list(); }
     else if(st){ WAR_SVS.sort=WAR_SVS.sort===st.dataset.v?'':st.dataset.v; list(); }
     else if(a){ WAR_SVS.al=a.dataset.wal; renderWarSvs(el); }
