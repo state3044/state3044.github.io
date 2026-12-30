@@ -1,4 +1,4 @@
-const CACHE = 'state3044-v92';
+const CACHE = 'state3044-v93';
 
 const CORE = [
   '/',
@@ -6,7 +6,7 @@ const CORE = [
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  ...['strongholds', 'crazyjoe', 'warteam', 'rallytimer', 'beartrap', 'svslog', 'transfer', 'rules', 'library', 'calculators'].map(k => '/icons/m/' + k + '.webp'),
+  ...['strongholds', 'crazyjoe', 'warteam', 'rallytimer', 'beartrap', 'svslog', 'roster', 'transfer', 'rules', 'library', 'calculators'].map(k => '/icons/m/' + k + '.webp'),
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Marcellus+SC&display=swap'
 ];

@@ -3201,7 +3201,7 @@ var ROLE_INFO = {
   rally_admin:      { label:'Rally Timer Admin',guideKey:'rallytimer', desc:'You can use the Rally Timer and save or delete the shared presets.' },
   bear_admin:       { label:'Bear Trap Admin', guideKey:'beartrap', desc:'You make the BT1 and BT2 wave lists of your own alliance and copy the announcement. Other alliances stay hidden from you.' },
   svslog_viewer:    { label:'SvS Prep Records Access', guideKey:'svslog', desc:'You can open SvS Prep Records and see the top alliances and players of past SvS preparations. View only.' },
-  roster_viewer:    { label:'Roster Viewer',   guideKey:null,       desc:'You can open the State roster in Admin: power and troop levels of every player.' },
+  roster_viewer:    { label:'Roster Viewer',   guideKey:null,       desc:'You can open the State Roster on the Home screen: power and troop levels of every player. View only.' },
   svslog_admin:     { label:'SvS Prep Records Admin', guideKey:'svslog', desc:'You can add, edit and delete SvS Prep Records and their screenshots.' },
   stronghold_admin: { label:'Stronghold Admin', guideKey:'strongholds', desc:'You set up the Strongholds & Forts season, enter the weekly rewards and results, and choose the alliance representatives.' },
   moderator:       { label:'Moderator',       guideKey:null,       desc:'You have moderator status.' }
@@ -3428,6 +3428,7 @@ var MOD_COLORS = {
   rallytimer:{grad:'linear-gradient(90deg,#6b7a8f,#9fc7eb)', icon:'linear-gradient(135deg,rgba(107,122,143,.3),rgba(159,199,235,.2))', text:'#d8c48a'},
   beartrap:  {grad:'linear-gradient(90deg,#4f7489,#7fb0c9)', icon:'linear-gradient(135deg,rgba(79,116,137,.3),rgba(127,176,201,.2))', text:'#7fb0c9'},
   calculators:{grad:'linear-gradient(90deg,#8a7a52,#c9a45a)', icon:'linear-gradient(135deg,rgba(138,122,82,.3),rgba(201,164,90,.2))', text:'#c9a45a'},
+  roster:    {grad:'linear-gradient(90deg,#7fa6c9,#9fc7eb)', icon:'linear-gradient(135deg,rgba(127,166,201,.3),rgba(159,199,235,.2))', text:'#9fc7eb'},
   svslog:    {grad:'linear-gradient(90deg,#6f7d48,#a9b877)', icon:'linear-gradient(135deg,rgba(111,125,72,.3),rgba(169,184,119,.2))', text:'#a9b877'},
 };
 
@@ -3491,7 +3492,7 @@ function iconTile(name,color,cls){
 
 // Modules drawn as 3D metal (icons/m/, source in HQ state-next/ikonlar-3d). Large spots only:
 // Home and module titles. Small spots and Admin keep the line icons.
-var METAL=['strongholds','crazyjoe','warteam','rallytimer','beartrap','svslog','transfer','rules','library','calculators'];
+var METAL=['strongholds','crazyjoe','warteam','rallytimer','beartrap','svslog','roster','transfer','rules','library','calculators'];
 function metalIcon(key,color,cls){
   if(METAL.indexOf(key)<0) return iconTile(key,color,cls);
   return '<span class="'+(cls||'row-ic')+' metal" style="--c:'+color+';"><img src="icons/m/'+key+'.webp" alt="" width="288" height="288" decoding="sync" draggable="false"></span>';
@@ -3905,7 +3906,7 @@ var _lastView=null;
 // Phones discard a backgrounded PWA and reload it on return. Remember the
 // current screen so init() can put the user back where they were.
 var VIEW_KEY='s3044-view', VIEW_MAX_AGE=12*3600*1000;
-var VIEW_MODULES=['strongholds','transfer','crazyjoe','warteam','rallytimer','beartrap','svslog','rules','library','calculators','adminpanel'];
+var VIEW_MODULES=['strongholds','transfer','crazyjoe','warteam','rallytimer','beartrap','svslog','roster','rules','library','calculators','adminpanel'];
 function saveViewState(y){
   if(!SESSION||SESSION.pending||SESSION.needsProfile) return;
   try{
@@ -4095,6 +4096,7 @@ function renderView(){
   if(MODULE==='rallytimer') renderRallyTimerApp(app);
   if(MODULE==='beartrap')  renderBearTrapApp(app);
   if(MODULE==='svslog')    renderSvsLogApp(app);
+  if(MODULE==='roster')    renderRosterApp(app);
   if(MODULE==='rules')     renderRulesApp(app);
   if(MODULE==='library')   renderLibraryApp(app);
   if(MODULE==='calculators') renderCalculatorsApp(app);
@@ -4172,6 +4174,7 @@ async function dismissRoleNotif(id){
 
 // Home card visibility, at a glance:
 //   Transfer / State Rules / Library — always shown
+//   State Roster     — always shown, with a lock for who may not open it
 //   Crazy Joe        — only if super admin or player has an alliance
 //   Admin Panel      — only if super admin or player has any admin_roles row
 function renderHome(app){
@@ -4194,9 +4197,9 @@ function renderHome(app){
   var mods=homeModules();
   function rows(group){
     return mods.filter(function(m){ return m.group===group; }).map(function(m){
-      return '<button class="row" id="'+m.id+'">'+metalIcon(m.key,m.color)+
+      return '<button class="row" id="'+m.id+'"'+(m.locked?' aria-label="'+m.title+', assigned members only"':'')+'>'+metalIcon(m.key,m.color)+
         '<span class="row-text"><span class="row-title">'+m.title+'</span><span class="row-sub">'+m.sub+'</span></span>'+
-        '<span class="row-chev">'+icon('chevR')+'</span></button>';
+        (m.locked?'<span class="mod-lock">'+icon('lock')+'</span>':'<span class="row-chev">'+icon('chevR')+'</span>')+'</button>';
     }).join('');
   }
 
@@ -4311,6 +4314,8 @@ function homeModules(){
       go:open('beartrap',function(){ BT_LOADED=false; })},
     {id:'goSvsLog',mod:'svslog',group:'Events',key:'svslog',color:MOD_COLORS.svslog.text,title:'SvS Prep Records',short:'Prep Records',locked:!isSvsLogViewer(SESSION.name),sub:'Top alliances & players by month',
       go:open('svslog',function(){ SPR_LOADED=false; SPR_SEL=null; SPR_Q=''; })},
+    {id:'goRoster',mod:'roster',group:'State',key:'roster',color:MOD_COLORS.roster.text,title:'State Roster',short:'State Roster',locked:!isRosterViewer(SESSION.name),sub:'Power & troops of every player',
+      go:open('roster',function(){ if(!RS_RUN) RS_DATA=null; })},
     {id:'goTransfer',mod:'transfer',group:'State',key:'transfer',color:MOD_COLORS.transfer.text,title:'Transfer Management',short:'Transfers',sub:'Invite tracking & player management',
       go:open('transfer',function(){ TR_TAB='list'; })},
     {id:'goRules',mod:'rules',group:'State',key:'rules',color:MOD_COLORS.rules.text,title:'State Rules',short:'State Rules',sub:'State rules & regulations',
@@ -5576,7 +5581,7 @@ function renderAdminPanel(app){
   if(isChf)                tabs.push({id:'alliances',group:'People',label:'Alliances',sub:'The state\'s alliances & colours',color:'#9fc7eb',val:ALLIANCE_LIST.length});
   if(isChf||isTrMgr)       tabs.push({id:'transfer',group:'Modules',label:'Transfer',sub:'Transfer periods',color:MOD_COLORS.transfer.text});
   if(isChf)                tabs.push({id:'members',group:'People',label:'Member data',sub:'Furnace & troop levels',color:'#9fc7eb'});
-  if(isRosterViewer(SESSION.name)) tabs.push({id:'roster',group:'People',label:'State roster',sub:'Power & troops of every player',color:'#9fc7eb'});
+  if(isRosterViewer(SESSION.name)) tabs.push({id:'roster',group:'People',label:'State Roster',sub:'Power & troops of every player',color:'#9fc7eb'});
   if(isChf)                tabs.push({id:'stats',group:'System',label:'Stats',sub:'Players by alliance',color:'#a3b3c2'});
   if(isSuper)              tabs.push({id:'logs',group:'System',label:'Logs',sub:'Every change & app error',color:'#a3b3c2'});
   var ICON_FOR={players:'players',roles:'roles',alliances:'alliances',members:'troopdata',roster:'roster',transfer:'transfer',stats:'stats',logs:'logs'};
@@ -5812,7 +5817,7 @@ async function svsClear(al,n,done){
   toast('✅ Answers cleared'); done();
 }
 function rsFurnace(n){ return !n?'':n>=35?'FC'+Math.floor((n-30)/5):'Lv '+n; }
-function rsShown(){ return MODULE==='adminpanel'&&ADMIN_TAB==='roster'; }
+function rsShown(){ return MODULE==='roster'||(MODULE==='adminpanel'&&ADMIN_TAB==='roster'); }
 async function rsLoad(){
   var r=await sb.rpc('roster_list');
   RS_ERR=r.error?r.error.message:''; RS_DATA=r.data||{rows:[],sync:[]};
@@ -5870,8 +5875,17 @@ async function rsUpdate(){
   }
   var bad=Object.keys(run.err); RS_RUN=null;
   if(!SESSION) return;
-  toast(bad.length?'⚠️ '+bad.map(function(a){ return a+': '+run.err[a]; }).join(' · '):'✅ State roster updated');
+  toast(bad.length?'⚠️ '+bad.map(function(a){ return a+': '+run.err[a]; }).join(' · '):'✅ State Roster updated');
   await rsLoad();
+}
+// The same screen opens from Home and from Admin
+function renderRosterApp(app){
+  if(!isRosterViewer(SESSION.name)){ renderNoAccess(app,'roster','','State Roster','Roster Viewer'); return; }
+  app.innerHTML=buildModuleHeader('roster','','State Roster','Power & troops of every player')+
+    '<div class="content" id="rosterContent"></div>'+
+    '<div class="footer">© 2026 State 3044 · All rights reserved · Designed by Otto</div>';
+  document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
+  renderAdminRoster(document.getElementById('rosterContent'));
 }
 function renderAdminRoster(ac){
   if(!isRosterViewer(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>'; return; }
@@ -6227,7 +6241,7 @@ var ROLE_LIST=[
   {role:'rally_admin',      icon:'rallytimer', color:'#7fa6c9', short:'Rally Timer · Admin (shared presets)'},
   {role:'bear_admin',       icon:'beartrap',   color:'#7fb0c9', short:'Edits own alliance\'s Bear Trap waves'},
   {role:'svslog_viewer',    icon:'svslog',     color:'#a9b877', short:'SvS Prep Records · Access (view)'},
-  {role:'roster_viewer',    icon:'roster',     color:'#9fc7eb', short:'State roster · power & troop levels (view)'},
+  {role:'roster_viewer',    icon:'roster',     color:'#9fc7eb', short:'State Roster · power & troop levels (view)'},
   {role:'svslog_admin',     icon:'svslog',     color:'#a9b877', short:'SvS Prep Records · Admin (edit)'},
   {role:'library_admin',    icon:'library',    color:'#c4a876', short:'Views & edits the Library'}
 ];
@@ -6372,7 +6386,7 @@ var AUDIT_TABLE_LABEL = {
   rules_topics:'Rules', library_entries:'Library',
   cj_teams:'CJ teams', war_teams:'War teams', war_heroes:'War heroes', war_settings:'War settings', site_settings:'Site settings',
   rally_timer_presets:'Rally presets',
-  bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players', svs_prep_records:'SvS Prep Records', sign_ins:'Sign-ins', roster:'State roster'
+  bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players', svs_prep_records:'SvS Prep Records', sign_ins:'Sign-ins', roster:'State Roster'
 };
 var AUDIT_ICON = {players:'players', admin_roles:'roles', alliance_reps:'roles', alliance_colors:'alliances', id_change_requests:'players',
   transfer_periods:'transfer', transfer_invites:'transfer', rules_topics:'rules', library_entries:'library', cj_teams:'crazyjoe',
@@ -10628,7 +10642,7 @@ function warFormPlayers(){
 }
 function renderWarSvs(el){
   if(WAR_ROSTER===null){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; return; }
-  if(!WAR_ROSTER.length){ el.innerHTML='<div class="empty"><div class="empty-icon">'+icon('roster')+'</div><p>No players yet. '+(isChief(SESSION.name)?'Read them in Admin → State roster → Update the list.':'An admin has to update the State roster first.')+'</p></div>'; return; }
+  if(!WAR_ROSTER.length){ el.innerHTML='<div class="empty"><div class="empty-icon">'+icon('roster')+'</div><p>No players yet. '+(isChief(SESSION.name)?'Open State Roster on the Home screen and tap Update the list.':'An admin has to update the State Roster first.')+'</p></div>'; return; }
   var als=getAllAlliances().filter(function(a){ return warPool(a).length; }), many=als.length>1; if(!many) WAR_SVS.al='';
   el.innerHTML='<p class="sh-note" style="margin-top:4px;">Ask in the game who can fight in the next SvS battle and mark the answers here. The team form then lists who is coming.</p>'+
     (many?'<div class="lib-chips rs-chips">'+[''].concat(als).map(function(a){ var on=WAR_SVS.al===a; return '<button type="button" class="cx-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-wal="'+escHtml(a)+'">'+(a?escHtml(a):'All')+'<small>'+warPool(a).length+'</small></button>'; }).join('')+'</div>':'')+
