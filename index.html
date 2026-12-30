@@ -104,6 +104,20 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
   .mem-r{flex-wrap:wrap;}.mem-r .sel{flex-basis:110px!important;}.mem-r .inp{order:3;flex-basis:100%!important;}
 }
 
+/* ADMIN → STATE ROSTER */
+.rs-sync{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--t2);}.rs-sync b{color:var(--t);}
+.rs-run>div{display:flex;align-items:center;gap:10px;min-height:32px;font-size:13px;color:var(--t2);}
+.rs-run .now{color:var(--gold);font-weight:700;}.rs-run .bad{color:var(--red-t);}.rs-run p{font-size:12px;color:var(--t3);margin:8px 0 0;}
+.lib-chips.rs-chips{margin-top:14px;}.rs-seg{margin:10px 0 0;}
+.rs-find{display:flex;gap:8px;margin:12px 0 4px;}.rs-find .inp{flex:1;min-width:0;}.rs-find .sel{width:auto;flex:0 0 128px;}
+.rs-row{width:100%;text-align:left;background:none;border:0;color:inherit;font-family:inherit;cursor:pointer;min-height:56px;}
+.rs-row+.rs-row{border-top:1px solid var(--b);}
+.rs-row .md-name{overflow-wrap:anywhere;}.rs-row .md-sub .on{color:var(--t);font-weight:700;}
+.rs-row .md-fc{text-align:right;}.rs-row .md-fc small{display:block;font-size:12px;font-weight:600;}
+.rs-row .up{color:var(--green);}.rs-row .dn{color:var(--red-t);}
+.rs-h{padding:8px 0;border-top:1px solid var(--b);font-size:12px;color:var(--t2);line-height:1.5;}.rs-h b,.rs-h span{display:block;}.rs-h b{color:var(--t);}
+.rs-src{font-size:12px;color:var(--t3);line-height:1.5;margin:14px 2px 0;}.rs-src a{color:var(--ac);}
+
 /* ADMIN → LOGS */
 .card.logs-row{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;cursor:pointer;}
 .logs-t{flex:1;min-width:0;}
@@ -3179,6 +3193,7 @@ var ROLE_INFO = {
   rally_admin:      { label:'Rally Timer Admin',guideKey:'rallytimer', desc:'You can use the Rally Timer and save or delete the shared presets.' },
   bear_admin:       { label:'Bear Trap Admin', guideKey:'beartrap', desc:'You make the BT1 and BT2 wave lists of your own alliance and copy the announcement. Other alliances stay hidden from you.' },
   svslog_viewer:    { label:'SvS Prep Records Access', guideKey:'svslog', desc:'You can open SvS Prep Records and see the top alliances and players of past SvS preparations. View only.' },
+  roster_viewer:    { label:'Roster Viewer',   guideKey:null,       desc:'You can open the State roster in Admin: power and troop levels of every player.' },
   svslog_admin:     { label:'SvS Prep Records Admin', guideKey:'svslog', desc:'You can add, edit and delete SvS Prep Records and their screenshots.' },
   stronghold_admin: { label:'Stronghold Admin', guideKey:'strongholds', desc:'You set up the Strongholds & Forts season, enter the weekly rewards and results, and choose the alliance representatives.' },
   moderator:       { label:'Moderator',       guideKey:null,       desc:'You have moderator status.' }
@@ -3236,6 +3251,7 @@ function isCjAdmin(name){ return isSuperAdmin(name)||hasRole(name,'cj_admin'); }
 function isLibraryAdmin(name){ return isSuperAdmin(name)||hasRole(name,'library_admin'); }
 function isWarAdmin(name){ return isSuperAdmin(name)||hasRole(name,'war_admin'); }
 function isRallyUser(name){ return isRallyAdmin(name)||hasRole(name,'rally_user'); }
+function isRosterViewer(name){ return isChief(name)||hasRole(name,'roster_viewer'); }
 function isSvsLogAdmin(name){ return isSuperAdmin(name)||hasRole(name,'svslog_admin'); }
 function isRallyAdmin(name){ return isSuperAdmin(name)||hasRole(name,'rally_admin'); }
 function isBearAdmin(name){ return isSuperAdmin(name)||hasRole(name,'bear_admin'); }
@@ -3420,6 +3436,7 @@ var ICONS = {
   library:'<path d="M2 4h6a4 4 0 014 4v13a3 3 0 00-3-3H2z"/><path d="M22 4h-6a4 4 0 00-4 4v13a3 3 0 013-3h7z"/>',
   adminpanel:'<path d="M2 10l10-7 10 7z"/><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/>',
   logs:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  roster:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/>',
   players:'<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>',
   roles:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
   stats:'<path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-4"/>',
@@ -5548,9 +5565,10 @@ function renderAdminPanel(app){
   if(isChf)                tabs.push({id:'alliances',group:'People',label:'Alliances',sub:'The state\'s alliances & colours',color:'#9fc7eb',val:ALLIANCE_LIST.length});
   if(isChf||isTrMgr)       tabs.push({id:'transfer',group:'Modules',label:'Transfer',sub:'Transfer periods',color:MOD_COLORS.transfer.text});
   if(isChf)                tabs.push({id:'members',group:'People',label:'Member data',sub:'Furnace & troop levels',color:'#9fc7eb'});
+  if(isRosterViewer(SESSION.name)) tabs.push({id:'roster',group:'People',label:'State roster',sub:'Power & troops of every player',color:'#9fc7eb'});
   if(isChf)                tabs.push({id:'stats',group:'System',label:'Stats',sub:'Players by alliance',color:'#a3b3c2'});
   if(isSuper)              tabs.push({id:'logs',group:'System',label:'Logs',sub:'Every change & app error',color:'#a3b3c2'});
-  var ICON_FOR={players:'players',roles:'roles',alliances:'alliances',members:'troopdata',transfer:'transfer',stats:'stats',logs:'logs'};
+  var ICON_FOR={players:'players',roles:'roles',alliances:'alliances',members:'troopdata',roster:'roster',transfer:'transfer',stats:'stats',logs:'logs'};
 
   // No section chosen (or one this user can't open) shows the list itself.
   var cur=tabs.find(function(t){ return t.id===ADMIN_TAB; });
@@ -5584,7 +5602,7 @@ function renderAdminPanel(app){
     if(isChf){ ac.insertAdjacentHTML('afterbegin',pushCardHtml()); ac.insertAdjacentHTML('beforeend',pubCardHtml()); }
     wirePushCard(); wirePubCard();
     ac.querySelectorAll('.row[data-tab]').forEach(function(b){
-      b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; if(ADMIN_TAB==='members'||ADMIN_TAB==='players') MD_ROWS=null; if(ADMIN_TAB==='logs') LOGS_LOADED=ERR_LOADED=false; render(); window.scrollTo(0,0); });
+      b.addEventListener('click',function(){ ADMIN_TAB=b.dataset.tab; if(ADMIN_TAB==='members'||ADMIN_TAB==='players') MD_ROWS=null; if(ADMIN_TAB==='logs') LOGS_LOADED=ERR_LOADED=false; if(ADMIN_TAB==='roster'&&!RS_RUN) RS_DATA=null; render(); window.scrollTo(0,0); });
     });
     return;
   }
@@ -5593,6 +5611,7 @@ function renderAdminPanel(app){
 
   if(ADMIN_TAB==='alliances') renderAdminAlliances(ac);
   if(ADMIN_TAB==='members')  renderAdminMembers(ac);
+  if(ADMIN_TAB==='roster')   renderAdminRoster(ac);
   if(ADMIN_TAB==='transfer') renderTransferAdmin(ac);
   if(ADMIN_TAB==='stats')    renderAdminStats(ac);
   if(ADMIN_TAB==='logs')     renderAdminLogs(ac);
@@ -5742,6 +5761,155 @@ function renderAdminMembers(ac){
     a.download='members-'+(MD_ALLY||'all')+'-'+new Date().toISOString().slice(0,10)+'.csv';
     document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
   });
+}
+
+// ── STATE ROSTER (step10) ────────────────────────────────
+// Every player of the state's alliances, whatever the level. The edge function roster-sync reads one
+// alliance at a time from whiteoutstats.com, which allows one full alliance a minute.
+var RS_DATA=null, RS_ERR='';   // {rows,sync} from roster_list()
+var RS_F={al:'',type:'inf',lv:'',q:'',sort:'power'}; // al: '' all, '-' left; lv: '' all, '-' no data, else tier*100+fc
+var RS_RUN=null;               // {list,i,wait,done,err} while an update runs, also when another screen is open
+function rsLv(x,t){ return x[t+'_tier']==null?null:x[t+'_tier']*100+(x[t+'_fc']||0); }
+function rsLvTxt(v){ return v==null?'No troop data':'T'+Math.floor(v/100)+(v%100?' FC'+v%100:''); }
+function rsAgo(ts){
+  var m=Math.max(0,Math.round((Date.now()-new Date(ts))/6e4));
+  return m<1?'just now':m<60?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';
+}
+function rsFurnace(n){ return !n?'':n>=35?'FC'+Math.floor((n-30)/5):'Lv '+n; }
+function rsShown(){ return MODULE==='adminpanel'&&ADMIN_TAB==='roster'; }
+async function rsLoad(){
+  var r=await sb.rpc('roster_list');
+  RS_ERR=r.error?r.error.message:''; RS_DATA=r.data||{rows:[],sync:[]};
+  if(rsShown()) render();
+}
+// Plain letters find fancy names too: otto finds Ottō, murat finds circled letters
+function rsFold(s){ return String(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase(); }
+// The players the alliance and search filters leave, before the level filter
+function rsBase(){
+  var q=rsFold(RS_F.q.trim());
+  return RS_DATA.rows.filter(function(x){
+    return (RS_F.al==='-'?!!x.left_at:!x.left_at&&(!RS_F.al||x.alliance===RS_F.al))&&(!q||rsFold(x.name).indexOf(q)>=0||x.player_id.indexOf(q)>=0);
+  });
+}
+function rsRows(){
+  var t=RS_F.type, rows=rsBase().filter(function(x){ var v=rsLv(x,t); return !RS_F.lv||(RS_F.lv==='-'?v==null:String(v)===RS_F.lv); });
+  return rows.sort(RS_F.sort==='name'?function(a,b){ return a.name.localeCompare(b.name); }
+    :RS_F.sort==='troops'?function(a,b){ return (rsLv(b,t)||0)-(rsLv(a,t)||0)||b.power-a.power; }:function(a,b){ return b.power-a.power; });
+}
+function rsStatusHtml(){
+  var run=RS_RUN;
+  if(run) return '<div class="rs-run">'+run.list.map(function(a,i){
+      var st=run.err&&run.err[a]?'<span class="bad">'+escHtml(run.err[a])+'</span>':run.done[a]?'<span>'+escHtml(run.done[a])+'</span>'
+        :i===run.i?'<span class="now">'+(run.wait>0?'starts in '+run.wait+' s':'reading…')+'</span>':'<span>waiting</span>';
+      return '<div>'+allianceChip(a)+st+'</div>'; }).join('')+
+    '<p>About a minute per alliance. You can use other pages meanwhile, just keep the site open.</p></div>';
+  var s=RS_DATA&&RS_DATA.sync||[];
+  return '<div class="rs-sync">'+(s.length?s.map(function(x){ return '<span>'+escHtml(x.alliance)+' <b>'+x.members+'</b> · '+rsAgo(x.synced_at)+'</span>'; }).join(''):'<span>Nothing read yet.</span>')+'</div>';
+}
+function rsPaint(){ var b=rsShown()&&document.getElementById('rsStatus'); if(b) b.innerHTML=rsStatusHtml(); }
+async function rsUpdate(){
+  if(RS_RUN) return;
+  var list=getAllAlliances(); if(!list.length){ toast('Add the alliances in Admin → Alliances first'); return; }
+  var run=RS_RUN={list:list,i:0,wait:0,done:{},err:{}}, token=SESSION.token;
+  render();
+  async function pause(sec){ for(run.wait=sec;run.wait>0&&SESSION;run.wait--){ rsPaint(); await new Promise(function(ok){ setTimeout(ok,1000); }); } run.wait=0; rsPaint(); }
+  var next=0;
+  for(run.i=0;run.i<list.length&&SESSION&&SESSION.token===token;run.i++){
+    var a=list[run.i], tries=0, d;
+    if(next) await pause(next);
+    next=0;
+    do{
+      d=null;
+      try{
+        var resp=await fetch(SUPABASE_URL+'/functions/v1/roster-sync',{method:'POST',
+          headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'x-session-token':token},body:JSON.stringify({alliance:a})});
+        d=await resp.json();
+      }catch(e){ d={error:'No connection'}; }
+      if(d&&d.wait&&d.wait>300){ d={error:'Daily limit reached, try again tomorrow'}; }
+      if(d&&d.wait) await pause(d.wait+1);
+    } while(d&&d.wait&&++tries<4&&SESSION);
+    if(d&&d.ok) { run.done[a]=d.skipped?'already up to date':d.members+' players'+(d.joined?', '+d.joined+' new':'')+(d.left?', '+d.left+' left':''); next=d.next_in||0; }
+    else { run.err[a]=d&&d.error||'Too busy, try again later'; next=run.err[a]==='No connection'?0:5; }
+    rsPaint();
+  }
+  var bad=Object.keys(run.err); RS_RUN=null;
+  if(!SESSION) return;
+  toast(bad.length?'⚠️ '+bad.map(function(a){ return a+': '+run.err[a]; }).join(' · '):'✅ State roster updated');
+  await rsLoad();
+}
+function renderAdminRoster(ac){
+  if(!isRosterViewer(SESSION.name)){ ac.innerHTML='<div class="empty"><div class="empty-icon">'+icon('lock')+'</div><p>Access denied.</p></div>'; return; }
+  if(RS_DATA===null){ ac.innerHTML='<div class="empty"><p>Loading…</p></div>'; rsLoad(); return; }
+  var all=RS_DATA.rows, left=all.filter(function(x){ return x.left_at; }).length, here=all.length-left;
+  var als=getAllAlliances().filter(function(a){ return all.some(function(x){ return !x.left_at&&x.alliance===a; }); });
+  var chip=function(kind,v,label,n){ var on=RS_F[kind]===v; return '<button type="button" class="cx-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-rs="'+kind+'" data-v="'+escHtml(v)+'">'+escHtml(label)+(n==null?'':'<small>'+n+'</small>')+'</button>'; };
+  ac.innerHTML=
+    '<div class="panel" style="margin-top:4px;"><div id="rsStatus" aria-live="polite">'+rsStatusHtml()+'</div>'+
+      (isChief(SESSION.name)?'<button class="btn btn-p" id="rsUpdate" style="margin-top:12px;"'+(RS_RUN?' disabled':'')+'>'+(RS_RUN?'Updating…':'Update the list')+'</button>':'')+'</div>'+
+    (RS_ERR?'<div class="err">'+escHtml(RS_ERR)+'</div>':'')+
+    (!all.length?'<div class="empty"><div class="empty-icon">'+icon('roster')+'</div><p>'+(isChief(SESSION.name)?'No players yet. Tap Update to read all members of your alliances.':'No players yet. An admin has to update the list first.')+'</p></div>':
+    '<div class="lib-chips rs-chips">'+chip('al','','All',here)+als.map(function(a){ return chip('al',a,a,all.filter(function(x){ return !x.left_at&&x.alliance===a; }).length); }).join('')+(left?chip('al','-','Left',left):'')+'</div>'+
+    '<div class="seg rs-seg" role="group" aria-label="Troop type">'+TROOP_TYPES.map(function(t){ var on=RS_F.type===t[0]; return '<button type="button" class="nav-btn'+(on?' on':'')+'" aria-pressed="'+on+'" data-rs="type" data-v="'+t[0]+'">'+t[1]+'</button>'; }).join('')+'</div>'+
+    '<div class="lib-chips rs-chips" id="rsLevels"></div>'+
+    '<div class="rs-find"><input class="inp" id="rsQ" type="search" placeholder="Search name or ID" aria-label="Search players" autocomplete="off" value="'+escHtml(RS_F.q)+'">'+
+      '<select class="sel" id="rsSort" aria-label="Sort by">'+[['power','Power'],['troops','Troop level'],['name','Name']].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===RS_F.sort?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>'+
+    '<div id="rsList"></div>')+
+    '<p class="rs-src">Data: <a href="https://whiteoutstats.com" target="_blank" rel="noopener">whiteoutstats.com</a>. Troop levels are the highest of each type in the player\'s Arena defense.</p>';
+  function list(){
+    var t=RS_F.type, base=rsBase(), cnt={}, rows;
+    base.forEach(function(x){ var v=rsLv(x,t), k=v==null?'-':String(v); cnt[k]=(cnt[k]||0)+1; });
+    if(RS_F.lv&&!cnt[RS_F.lv]) RS_F.lv='';
+    var lv=document.getElementById('rsLevels'), sx=lv.scrollLeft;
+    lv.innerHTML=chip('lv','','All levels',base.length)+Object.keys(cnt).filter(function(k){ return k!=='-'; }).sort(function(a,b){ return b-a; }).map(function(k){ return chip('lv',k,rsLvTxt(+k),cnt[k]); }).join('')+(cnt['-']?chip('lv','-','No data',cnt['-']):'');
+    lv.scrollLeft=sx; rows=rsRows();
+    document.getElementById('rsList').innerHTML='<div class="glabel-row"><span class="glabel">Players<span class="glabel-n">'+rows.length+'</span></span><button class="link-btn" id="rsCsv">Download CSV</button></div>'+
+      (rows.length?'<div class="group">'+rows.map(function(x){
+        var d=x.prev_power?x.power-x.prev_power:0;
+        return '<button type="button" class="md-row rs-row" data-pid="'+x.player_id+'"><div class="md-main"><div class="md-name">'+escHtml(x.name)+' '+allianceChip(x.alliance)+'</div>'+
+          '<div class="md-sub">'+TROOP_TYPES.map(function(y){ var v=rsLv(x,y[0]); return '<span'+(y[0]===t?' class="on"':'')+'>'+y[1].slice(0,3)+' '+(v==null?'–':rsLvTxt(v))+'</span>'; }).join('')+'</div></div>'+
+          '<div class="md-fc">'+formatPower(x.power)+(Math.abs(d)>=1e5?'<small class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+formatPower(Math.abs(d))+'</small>':'')+'</div></button>';
+      }).join('')+'</div>':'<div class="empty"><p>Nobody matches.</p></div>');
+    document.getElementById('rsCsv').addEventListener('click',function(){ rsCsv(rows); });
+  }
+  var ub=document.getElementById('rsUpdate'); if(ub) ub.addEventListener('click',rsUpdate);
+  if(!all.length) return;
+  list();
+  document.getElementById('rsQ').addEventListener('input',function(e){ RS_F.q=e.target.value; list(); });
+  document.getElementById('rsSort').addEventListener('change',function(e){ RS_F.sort=e.target.value; list(); });
+  ac.onclick=function(e){
+    var b=e.target.closest('[data-rs]'), p=e.target.closest('[data-pid]');
+    if(p){ rsDetail(RS_DATA.rows.find(function(x){ return x.player_id===p.dataset.pid; })); return; }
+    if(!b||!rsShown()) return;
+    RS_F[b.dataset.rs]=b.dataset.v; if(b.dataset.rs==='lv') { list(); return; }
+    if(b.dataset.rs==='type') RS_F.lv='';
+    ac.querySelectorAll('[data-rs="'+b.dataset.rs+'"]').forEach(function(x){ var on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
+    list();
+  };
+}
+function rsLevels(x){ return TROOP_TYPES.map(function(t){ var v=rsLv(x,t[0]); return t[1]+' '+(v==null?'–':rsLvTxt(v)); }).join(' · '); }
+function rsDetail(x){
+  var line=function(k,v){ return '<div class="cx-line"><span>'+k+'</span><b>'+v+'</b></div>'; };
+  var m=openModal({title:escHtml(x.name),size:'md',bodyHtml:
+    line('Player ID',x.player_id+' <button class="link-btn" id="rsCopy">Copy</button>')+
+    line('Alliance',escHtml(x.alliance)+(x.alliance_rank?' '+escHtml(x.alliance_rank):'')+(x.left_at?' (left)':''))+line('Power',Number(x.power).toLocaleString('en-US'))+(x.furnace?line('Furnace',rsFurnace(x.furnace)):'')+
+    TROOP_TYPES.map(function(t){ return line(t[1],rsLvTxt(rsLv(x,t[0]))); }).join('')+
+    (x.troops_at?line('Troops checked',fmtStamp(x.troops_at)):'')+'<div class="glabel">Before</div><div id="rsHist"><p class="sh-note">Loading…</p></div>'});
+  m.body.querySelector('#rsCopy').addEventListener('click',function(){ btCopy(x.player_id); });
+  sb.rpc('roster_player_history',{p_id:x.player_id}).then(function(r){
+    var h=m.body.querySelector('#rsHist'); if(!h) return;
+    h.innerHTML=r.error?'<div class="err">'+escHtml(r.error.message)+'</div>':(r.data||[]).length?r.data.map(function(o){
+      return '<div class="rs-h"><b>'+fmtStamp(o.at)+'</b><span>'+formatPower(o.power)+' · '+escHtml(o.alliance)+(o.name!==x.name?' · '+escHtml(o.name):'')+'</span><span>'+rsLevels(o)+'</span></div>';
+    }).join(''):'<p class="sh-note">Nothing older yet. Every update keeps the previous values here.</p>';
+  });
+}
+function rsCsv(rows){
+  var q=function(v){ v=v==null?'':String(v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  var lines=[['Name','Player ID','Alliance','Rank','Power','Furnace'].concat(TROOP_TYPES.map(function(t){ return t[1]; }),'Left','Updated').join(',')].concat(rows.map(function(x){
+    return [x.name,x.player_id,x.alliance,x.alliance_rank,x.power,rsFurnace(x.furnace)].concat(TROOP_TYPES.map(function(t){ var v=rsLv(x,t[0]); return v==null?'':rsLvTxt(v); }),x.left_at?String(x.left_at).slice(0,10):'',String(x.updated_at).slice(0,10)).map(q).join(',');
+  }));
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));
+  a.download='roster-'+(RS_F.al&&RS_F.al!=='-'?RS_F.al:'all')+'-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
 }
 
 // ── PLAYERS TAB ──────────────────────────────────────────
@@ -6010,6 +6178,7 @@ var ROLE_LIST=[
   {role:'rally_admin',      icon:'rallytimer', color:'#7fa6c9', short:'Rally Timer · Admin (shared presets)'},
   {role:'bear_admin',       icon:'beartrap',   color:'#7fb0c9', short:'Edits own alliance\'s Bear Trap waves'},
   {role:'svslog_viewer',    icon:'svslog',     color:'#a9b877', short:'SvS Prep Records · Access (view)'},
+  {role:'roster_viewer',    icon:'roster',     color:'#9fc7eb', short:'State roster · power & troop levels (view)'},
   {role:'svslog_admin',     icon:'svslog',     color:'#a9b877', short:'SvS Prep Records · Admin (edit)'},
   {role:'library_admin',    icon:'library',    color:'#c4a876', short:'Views & edits the Library'}
 ];
@@ -6154,13 +6323,13 @@ var AUDIT_TABLE_LABEL = {
   rules_topics:'Rules', library_entries:'Library',
   cj_teams:'CJ teams', war_teams:'War teams', war_heroes:'War heroes', war_settings:'War settings', site_settings:'Site settings',
   rally_timer_presets:'Rally presets',
-  bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players', svs_prep_records:'SvS Prep Records', sign_ins:'Sign-ins'
+  bear_trap_config:'Bear Trap settings', bear_trap_players:'Bear Trap players', svs_prep_records:'SvS Prep Records', sign_ins:'Sign-ins', roster:'State roster'
 };
 var AUDIT_ICON = {players:'players', admin_roles:'roles', alliance_reps:'roles', alliance_colors:'alliances', id_change_requests:'players',
   transfer_periods:'transfer', transfer_invites:'transfer', rules_topics:'rules', library_entries:'library', cj_teams:'crazyjoe',
   war_teams:'warteam', war_heroes:'warteam', war_settings:'warteam', site_settings:'calculators', rally_timer_presets:'rallytimer',
   bear_trap_config:'beartrap', bear_trap_players:'beartrap', svs_prep_records:'svslog', sh_state:'strongholds', sh_weeks:'strongholds',
-  sh_swaps:'strongholds', sign_ins:'key'};
+  sh_swaps:'strongholds', sign_ins:'key', roster:'roster'};
 // Action: label in the filter, tag on the line, colour
 var AUDIT_OPS = {INSERT:['Added','ADDED','var(--green)'], UPDATE:['Edited','EDITED','var(--gold)'], DELETE:['Deleted','DELETED','var(--red-t)'],
   LOGIN:['Signed in','SIGNED IN','var(--steel)'], WRONG_PIN:['Wrong PIN','WRONG PIN','#e0a37a'], LOCKED:['Locked','LOCKED','var(--red-t)']};
