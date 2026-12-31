@@ -139,6 +139,10 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .js-top{display:grid;gap:8px;margin-bottom:8px;}.js-top .js-n button{flex:1 1 0;}.js-list{border-radius:14px;overflow:hidden;border:1px solid var(--b);}.js-list .wp-r:last-child{border-bottom:0;}
 .js-list .wp-r:disabled{opacity:.7;}
 .js-now{position:sticky;top:calc(46px + var(--safe-t));z-index:20;padding:9px 14px;font-size:13px;font-weight:600;color:var(--t2);background:var(--bg);border-bottom:1px solid var(--b2);}.js-now b{color:var(--t);}.modal-panel .js-now{top:0;background:#0b1a27;}
+/* War Team Builder: clearer edges, so that boxes next to and inside each other can be told apart (user, 1 Jan 2027) */
+#warContent,.modal-panel.wp{--b:rgba(150,186,220,.3);--b2:rgba(150,186,220,.48);}
+#warContent .card,#warContent .group{border:1.5px solid var(--b2);}#warContent>.card,#warContent .team-card>.group{border:2px solid rgba(159,199,235,.62);}#warContent>.card{margin-bottom:18px!important;}
+#warContent .btn-g{background:rgba(159,199,235,.12);}#warContent .btn-d{border-color:rgba(221,138,127,.55);}
 .war-sg{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:13px;border:1px solid var(--b);background:var(--surface2);}.war-sg button{flex:1;min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--t2);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
 .war-sg .atk[aria-pressed=true]{background:rgba(181,85,74,.28);color:var(--red-t);box-shadow:inset 0 0 0 1px var(--red-t);}.war-sg .def[aria-pressed=true]{background:rgba(163,179,194,.2);color:var(--steel);box-shadow:inset 0 0 0 1px var(--steel);}.war-sg .add{border:1px dashed var(--b2);color:var(--gold);}
 .war-mem .war-h.df{border-color:var(--gold);font-weight:700;}.war-same{grid-column:1/-1;font-size:12px;color:var(--t2);margin-top:-2px;}.ord-st.df{color:var(--t);font-weight:800;}
@@ -3602,7 +3606,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v101'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v102'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -6880,7 +6884,7 @@ function renderWarTeamGuideContent(rc){
     html+=guideStep('•','Enter the stars of the new joiner heroes in the <strong>Stars</strong> tab: choose the hero and the stars, then tap the players. Stars that come from the game cannot be changed. Which heroes are tracked is set in <strong>Heroes</strong> (edit a hero); every other joiner hero counts as 5★.');
     html+=guideStep('•','<strong>+ Add defense</strong> (or attack) in the team form gives the team a second formation with its own heroes and percentages. Players and order are shared. In the second one every player brings the same hero as in the first until you choose another.');
     html+=guideStep('•','You set the order of the squad: the arrows move a player one place, a tap on the number opens the list of places. The site never changes the order.');
-    html+=guideStep('•','Use <strong>Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
+    html+=guideStep('•','<strong>Edit</strong> changes a team. <strong>Duplicate</strong> (Admin tab, two pages with a plus) makes a new team from it and leaves the old one as it is.');
     html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). All alliances share it. Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
   }
   rc.innerHTML=html;
@@ -10313,7 +10317,7 @@ function renderWarBoard(el, isAdm){
       var heroes=[v.hero1,v.hero2,v.hero3].filter(Boolean).map(warHeroName).map(escHtml).join(' · ');
       html+=
         '<div class="team-card"><div class="team-hdr" style="align-items:center;"><span class="team-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+escHtml(team.team_name)+(two?'':warTypeBadgeHtml(team))+'</span>'+
-          (isAdm?'<button class="link-btn warDupBoard" data-id="'+team.id+'">Duplicate</button>':'')+
+          (isAdm?'<button class="link-btn warEditBoard" data-id="'+team.id+'" aria-label="Edit '+escHtml(team.team_name)+'">'+ico('edit')+'Edit</button>':'')+
           (two?'':'<button class="icon-btn warCopyTeam" data-id="'+team.id+'" aria-label="Copy '+escHtml(team.team_name)+'">'+icon('copy')+'</button>')+
         '</div>'+(two?warSeg(['Attack','Defense'],v.formation_type,'data-team="'+team.id+'" data-side'):'')+
         '<div class="group" style="margin-bottom:14px;">'+
@@ -10350,8 +10354,11 @@ function renderWarBoard(el, isAdm){
   });
 
   if(isAdm){
-    el.querySelectorAll('.warDupBoard').forEach(function(btn){
-      btn.addEventListener('click',function(){ duplicateWarTeam(btn.dataset.id); });
+    el.querySelectorAll('.warEditBoard').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var team=WAR_TEAMS.find(function(t){ return t.id===btn.dataset.id; }); if(!team) return;
+        WAR_TAB='admin'; WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; render(); loadWarTeamIntoForm(team);
+      });
     });
   }
 }
@@ -10574,8 +10581,15 @@ function loadWarTeamIntoForm(team){
 // Duplicate Team: source rows are already in memory (loaded via loadAll()),
 // so this is a pure client-side clone into the create-form — no Supabase
 // round-trip happens until the admin actually clicks Save on the
-// pre-filled, renamed "(Copy)" team. Forces a rename before persisting,
+// pre-filled, renamed "(2)" team. Forces a rename before persisting,
 // avoiding duplicate-named teams.
+// SDX-1 -> SDX-1 (2); a copy of SDX-1 (2) is SDX-1 (3), never "(Copy) (Copy)"
+function warCopyName(team){
+  var base=team.team_name.replace(/(\s*\((Copy|\d+)\))+$/i,'')||team.team_name, n=2;
+  var used=function(x){ return WAR_TEAMS.some(function(t){ return t.alliance===team.alliance&&t.team_name===x; }); };
+  while(used(base+' ('+n+')')) n++;
+  return base+' ('+n+')';
+}
 function duplicateWarTeam(teamId){
   var team=WAR_TEAMS.find(function(t){ return t.id===teamId; });
   if(!team) return;
@@ -10589,13 +10603,13 @@ function duplicateWarTeam(teamId){
   render(); // rebuild the module DOM with a fresh (empty) admin form
 
   document.getElementById('warFormTitle').textContent='Add New Team';
-  document.getElementById('warTeamName').value=team.team_name+' (Copy)';
+  document.getElementById('warTeamName').value=warCopyName(team);
   setWarAlliance(team.alliance);
   setWarLeader(team.leader_name,team.leader_alliance);
   warFormStart(team); warFormSides();
   renderWarMemberRows(); warFormPlayers();
   document.getElementById('warFormCard').scrollIntoView({behavior:'smooth',block:'start'});
-  toast('Duplicated — rename and Save to create the new team.');
+  toast('This will be a new team. To change the old one, use Edit.');
 }
 
 function renderWarAdmin(el, isAdm){
@@ -10614,11 +10628,11 @@ function renderWarAdmin(el, isAdm){
               '<div style="font-size:12px;color:var(--t3);">'+escHtml(team.alliance)+' · Leader: '+escHtml(team.leader_name)+warFrom(team.leader_alliance)+warOut(team.leader_name,team.leader_alliance||team.alliance)+'</div>'+
             '</div>'+
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+              '<button class="btn btn-p btn-sm warEditTeamBtn" data-id="'+team.id+'">'+ico('edit')+'Edit</button>'+
               '<button class="btn btn-g btn-sm warCopyTeam" data-id="'+team.id+'" aria-label="Copy '+(warHas2(team)?team.formation_type.toLowerCase():'the team')+'">'+icon('copy')+(warHas2(team)?icon(team.formation_type==='Attack'?'warteam':'shield'):'')+'</button>'+
               (warHas2(team)?'<button class="btn btn-g btn-sm warCopyTeam" data-id="'+team.id+'" data-alt="1" aria-label="Copy '+warOther(team.formation_type).toLowerCase()+'">'+icon('copy')+icon(team.formation_type==='Attack'?'shield':'warteam')+'</button>':'')+
-              '<button class="btn btn-g btn-sm warEditTeamBtn" data-id="'+team.id+'">'+icon('edit')+'</button>'+
-              '<button class="btn btn-g btn-sm warDupTeamBtn" data-id="'+team.id+'">'+icon('dup')+'</button>'+
-              '<button class="btn btn-d btn-sm warDelTeamBtn" data-id="'+team.id+'">'+icon('trash')+'</button>'+
+              '<button class="btn btn-g btn-sm warDupTeamBtn" data-id="'+team.id+'" aria-label="Duplicate as a new team">'+icon('dup')+'</button>'+
+              '<button class="btn btn-d btn-sm warDelTeamBtn" data-id="'+team.id+'" aria-label="Delete the team">'+icon('trash')+'</button>'+
             '</div>'+
           '</div>'+
           (members.length?
