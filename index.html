@@ -139,6 +139,9 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .js-top{display:grid;gap:8px;margin-bottom:8px;}.js-top .js-n button{flex:1 1 0;}.js-list{border-radius:14px;overflow:hidden;border:1px solid var(--b);}.js-list .wp-r:last-child{border-bottom:0;}
 .js-list .wp-r:disabled{opacity:.7;}
 .js-now{position:sticky;top:calc(46px + var(--safe-t));z-index:20;padding:9px 14px;font-size:13px;font-weight:600;color:var(--t2);background:var(--bg);border-bottom:1px solid var(--b2);}.js-now b{color:var(--t);}.modal-panel .js-now{top:0;background:#0b1a27;}
+.war-sg{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:13px;border:1px solid var(--b);background:var(--surface2);}.war-sg button{flex:1;min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--t2);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.war-sg .atk[aria-pressed=true]{background:rgba(181,85,74,.28);color:var(--red-t);box-shadow:inset 0 0 0 1px var(--red-t);}.war-sg .def[aria-pressed=true]{background:rgba(163,179,194,.2);color:var(--steel);box-shadow:inset 0 0 0 1px var(--steel);}.war-sg .add{border:1px dashed var(--b2);color:var(--gold);}
+.war-mem .war-h.df{border-color:var(--gold);font-weight:700;}.war-same{grid-column:1/-1;font-size:12px;color:var(--t2);margin-top:-2px;}.ord-st.df{color:var(--t);font-weight:800;}
 .war-mem.mv{background:rgba(127,166,201,.18);}.war-mem .war-pos{min-height:44px;padding:0 20px 0 10px;background-position:right 5px center;font-size:16px;font-weight:800;}.war-mem .war-h{padding-left:10px;padding-right:24px;background-position:right 7px center;text-overflow:ellipsis;}.war-mv{grid-column:1/-1;display:grid;grid-template-columns:52px minmax(0,1fr) 44px 44px;gap:6px;}.war-mv .btn:disabled{opacity:.3;}.war-mv .btn{min-height:44px;padding:0;display:grid;place-items:center;}
 /* The same table on a page: State Roster, SvS tab, Member data */
 .lv-h,.lv-r{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--lv,3),46px);align-items:center;gap:3px;width:100%;padding:0 12px;text-align:center;}
@@ -3350,6 +3353,8 @@ var WAR_TAKEN={};        // war_picks(): {player: 'PHX: Rally 1'} for teams this
 var WAR_AWAY=[];         // war_picks(): players of other alliances in my teams who now say no
 var WAR_LEAD=null;       // team form: {name, alliance} of the rally leader; alliance null = the team's own
 var WAR_FORM_AL='';      // team form: the alliance chosen last, to notice a change
+var WAR_F=null;          // team form: {type:'Attack' (the first formation), alt:true while the second is on screen, main:{hero1..,infantry_pct..}, second:{..} or null}
+var WAR_SIDE={};         // Teams: {team id: true} where the card shows the second formation
 var WAR_SORT='inf';      // player picker: troop type or joiner hero (id) it is sorted by
 var JS_F={al:'',h:'',v:5,f:'miss',q:''}; // Joiner stars page: alliance, hero, stars to give, miss | all, search
 var WAR_PICK=null;       // player picker while open: draws it again when the lists arrive
@@ -3597,7 +3602,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v100'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v101'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -6602,7 +6607,7 @@ function auditMembers(g){
   });
   var names=function(o,f){ return Object.keys(o).filter(f).sort(function(a,b){ return o[a].position-o[b].position; }).map(function(k){ return o[k].player_name; }); };
   return {now:names(now,function(){ return true; }), added:names(now,function(k){ return !was[k]; }), gone:names(was,function(k){ return !now[k]; }),
-    changed:names(now,function(k){ return was[k]&&['hero1','hero2','hero3','position'].some(function(f){ return (was[k][f]||null)!==(now[k][f]||null); }); })};
+    changed:names(now,function(k){ return was[k]&&['hero1','hero2','hero3','alt_hero','position'].some(function(f){ return (was[k][f]||null)!==(now[k][f]||null); }); })};
 }
 function auditSubject(g){
   var label=AUDIT_TABLE_LABEL[g.table]||g.table, names;
@@ -6620,7 +6625,7 @@ function auditChanges(e){
   var o=e.old_row||{}, n=e.new_row||{};
   return Object.keys(n).filter(function(k){ return AUDIT_SKIP.indexOf(k)<0&&JSON.stringify(o[k])!==JSON.stringify(n[k]); });
 }
-function auditField(k){ return k.replace(/_/g,' '); }
+function auditField(k){ return k.replace(/^alt_/,'second formation ').replace(/_/g,' '); }
 function auditSignIn(e){
   var r=e.new_row||{}, how=r.changing_pin?' while changing the PIN':'';
   return e.op==='LOGIN'?'Signed in with the PIN':e.op==='LOCKED'?'5 wrong PINs'+how+', locked for 15 minutes':'Wrong PIN for this account'+how+', try '+(r.attempt||1)+' of 5';
@@ -6654,7 +6659,7 @@ function logsField(k,html){
 }
 function openAuditDetail(g){
   var val=function(e,k,v){
-    if(/^hero[123]$/.test(k)&&v) return escHtml(WAR_HEROES.some(function(h){ return h.id===v; })?warHeroName(v):'a deleted hero');
+    if(/^(alt_)?hero[123]$/.test(k)&&v) return escHtml(WAR_HEROES.some(function(h){ return h.id===v; })?warHeroName(v):'a deleted hero');
     if(e.table_name==='library_entries'&&k==='content'&&v) v=libText({content:v});
     return auditVal(v,2000);
   };
@@ -6863,7 +6868,7 @@ function renderLibraryGuideContent(rc){
 function renderWarTeamGuideContent(rc){
   var html=
     guideSection('How it works')+
-    guideStep(1,'Each <strong>Team</strong> represents a rally: a leader, a single formation (either Attack <em>or</em> Defense, never both), and a squad of other members.')+
+    guideStep(1,'Each <strong>Team</strong> represents a rally: a leader, a formation and a squad of other members. The same squad can have two formations, <strong>Attack</strong> and <strong>Defense</strong>; switch between them at the top of the team.')+
     guideStep(2,'A formation is 3 hero slots locked one-per-troop-class — slot 1 is always an <strong>Infantry</strong> hero, slot 2 <strong>Lancer</strong>, slot 3 <strong>Marksman</strong> — plus the troop-type percentages that must add up to 100%.')+
     guideStep(3,'A squad member needs only the <strong>first hero</strong>, of any class. The other two do not matter in a rally. Only the best 4 joiner heroes of a rally count. Members automatically follow the leader\'s troop-percentage ratio, so you only set it once per team.')+
     guideStep(4,'The <strong>Teams</strong> tab shows the teams of your own alliance, view only. Super Admins see every alliance. The copy button on a team, or <strong>Copy all</strong> for an alliance, gives a short text to paste into the game.')+
@@ -6873,6 +6878,7 @@ function renderWarTeamGuideContent(rc){
     html+=guideStep('•','Create, edit, and delete the teams of your own alliance in the <strong>Admin</strong> tab. <strong>Add players</strong> opens the player list: tap several, then add them at once. Tap Inf, Lan or Mar to sort by that level. The <strong>Hero</strong> box next to a name opens the heroes with the stars of the new joiners; choosing one picks the player too. <strong>Sort: hero</strong> puts the most stars of a hero on top. It shows who is coming; <strong>Everyone</strong> opens your whole alliance. For somebody from <strong>another alliance</strong>, tap that alliance at the top. A name that is not on the list can be typed in the search box.');
     html+=guideStep('•','Mark in the <strong>SvS</strong> tab who can fight: Yes, Maybe or No. After the battle, <strong>Clear answers</strong> starts over.');
     html+=guideStep('•','Enter the stars of the new joiner heroes in the <strong>Stars</strong> tab: choose the hero and the stars, then tap the players. Stars that come from the game cannot be changed. Which heroes are tracked is set in <strong>Heroes</strong> (edit a hero); every other joiner hero counts as 5★.');
+    html+=guideStep('•','<strong>+ Add defense</strong> (or attack) in the team form gives the team a second formation with its own heroes and percentages. Players and order are shared. In the second one every player brings the same hero as in the first until you choose another.');
     html+=guideStep('•','You set the order of the squad: the arrows move a player one place, a tap on the number opens the list of places. The site never changes the order.');
     html+=guideStep('•','Use <strong>Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
     html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). All alliances share it. Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
@@ -10218,8 +10224,9 @@ function warHeroOptsForClass(cls, selId){
   return '<option value="">'+cls+' hero</option>'+warHeroOpts(warHeroList(cls,selId),selId);
 }
 // Options for a squad member's only hero, of any class (see renderMemberHeroFields).
-function warHeroOptsAll(selId, x){
-  return '<option value="">First hero</option>'+['Infantry','Lancer','Marksman','Support'].map(function(c){
+// none: the text of the empty choice
+function warHeroOptsAll(selId, x, none){
+  return '<option value="">'+(none||'First hero')+'</option>'+['Infantry','Lancer','Marksman','Support'].map(function(c){
     var list=warHeroList(c,selId);
     return list.length?'<optgroup label="'+c+'">'+warHeroOpts(list,selId,x)+'</optgroup>':'';
   }).join('');
@@ -10231,6 +10238,20 @@ function warTypeBadgeHtml(team){
     (isAtk?'rgba(181,85,74,.18)':'rgba(163,179,194,.18)')+';color:'+(isAtk?'var(--red-t)':'var(--steel)')+';">'+
     ico(isAtk?'warteam':'shield')+(isAtk?'Attack':'Defense')+'</span>';
 }
+
+// ── Attack and defense with one squad (step16) ──
+// A team has one formation (formation_type, hero1-3, the percentages) and maybe a second one of the other type (alt_*).
+// Leader, players and order are shared. A member brings hero1, in the second formation alt_hero; empty = the same.
+function warOther(type){ return type==='Defense'?'Attack':'Defense'; }
+function warHas2(t){ return t.alt_infantry_pct!=null; }
+function warHero2(m){ return m.alt_hero||m.hero1; }
+// One formation as if it were a team of its own, for the card and the copied text
+function warView(t,alt){ return !alt||!warHas2(t)?t:Object.assign({},t,{formation_type:warOther(t.formation_type),hero1:t.alt_hero1,hero2:t.alt_hero2,hero3:t.alt_hero3,
+  infantry_pct:t.alt_infantry_pct,lancer_pct:t.alt_lancer_pct,marksman_pct:t.alt_marksman_pct}); }
+function warSquadView(t,alt){ var l=warSquad(t.id); return !alt||!warHas2(t)?l:l.map(function(m){ return Object.assign({},m,{hero1:warHero2(m),own:!!m.alt_hero&&m.alt_hero!==m.hero1}); }); }
+// Attack always on the left. cur: the type on screen; attr: the data attribute the page listens to
+function warSeg(types,cur,attr){ return '<div class="war-sg" role="group" aria-label="Formation">'+['Attack','Defense'].map(function(t){
+  return types.indexOf(t)>=0?'<button type="button" class="'+(t==='Attack'?'atk':'def')+'" aria-pressed="'+(t===cur)+'" '+attr+'="'+t+'">'+t+'</button>':'<button type="button" class="add" '+attr+'="'+t+'">+ Add '+t.toLowerCase()+'</button>'; }).join('')+'</div>'; }
 
 // Concise in-game announcement text — team formation ratio is stated once
 // (squad members follow it, so no per-member percentages are repeated).
@@ -10261,12 +10282,13 @@ function warStarCell(x,id){
   return v?'<span class="wp-lv'+(v.s===5?' hi':'')+(v.h?' hand':'')+'"'+(v.h?' title="Entered by hand"':'')+'>'+v.s+'<i>★</i></span>':'<span class="wp-lv">–</span>';
 }
 function warSquad(teamId){ return WAR_MEMBERS.filter(function(m){ return m.team_id===teamId; }).sort(function(a,b){ return a.position-b.position; }); }
-function copyWarTeam(teamId){
+function copyWarTeam(teamId,alt){
   var team=WAR_TEAMS.find(function(t){ return t.id===teamId; });
-  if(team) btCopy(buildWarTeamCopyText(team,warSquad(teamId)));
+  if(team) btCopy(buildWarTeamCopyText(warView(team,alt),warSquadView(team,alt)));
 }
 function copyWarAlliance(al){
-  btCopy(WAR_TEAMS.filter(function(t){ return t.alliance===al; }).map(function(t){ return buildWarTeamCopyText(t,warSquad(t.id)); }).join('\n\n'));
+  btCopy(WAR_TEAMS.filter(function(t){ return t.alliance===al; }).map(function(t){
+    return [false].concat(warHas2(t)?[true]:[]).map(function(alt){ return buildWarTeamCopyText(warView(t,alt),warSquadView(t,alt)); }).join('\n\n'); }).join('\n\n'));
 }
 
 function renderWarBoard(el, isAdm){
@@ -10287,34 +10309,41 @@ function renderWarBoard(el, isAdm){
     }
     html+='<div class="team-grid">';
     grouped[al].forEach(function(team){
-      var members=warSquad(team.id);
-      var heroes=[team.hero1,team.hero2,team.hero3].filter(Boolean).map(warHeroName).map(escHtml).join(' · ');
+      var two=warHas2(team), alt=two&&!!WAR_SIDE[team.id], v=warView(team,alt), members=warSquadView(team,alt);
+      var heroes=[v.hero1,v.hero2,v.hero3].filter(Boolean).map(warHeroName).map(escHtml).join(' · ');
       html+=
-        '<div class="team-card"><div class="team-hdr" style="align-items:center;"><span class="team-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+escHtml(team.team_name)+warTypeBadgeHtml(team)+'</span>'+
+        '<div class="team-card"><div class="team-hdr" style="align-items:center;"><span class="team-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+escHtml(team.team_name)+(two?'':warTypeBadgeHtml(team))+'</span>'+
           (isAdm?'<button class="link-btn warDupBoard" data-id="'+team.id+'">Duplicate</button>':'')+
-          '<button class="icon-btn warCopyTeam" data-id="'+team.id+'" aria-label="Copy '+escHtml(team.team_name)+'">'+icon('copy')+'</button>'+
-        '</div>'+
+          (two?'':'<button class="icon-btn warCopyTeam" data-id="'+team.id+'" aria-label="Copy '+escHtml(team.team_name)+'">'+icon('copy')+'</button>')+
+        '</div>'+(two?warSeg(['Attack','Defense'],v.formation_type,'data-team="'+team.id+'" data-side'):'')+
         '<div class="group" style="margin-bottom:14px;">'+
           '<div class="war-lead">'+
             '<div class="war-lead-top"><span class="war-lead-lbl">Leader</span><span class="war-lead-name">'+escHtml(team.leader_name||'—')+warFrom(team.leader_alliance)+(isAdm?warOut(team.leader_name,team.leader_alliance||team.alliance):'')+'</span></div>'+
             (heroes?'<div class="war-lead-heroes">'+heroes+'</div>':'')+
-            '<div class="war-pcts"><span>Inf <b>'+(team.infantry_pct||0)+'%</b></span><span>Lan <b>'+(team.lancer_pct||0)+'%</b></span><span>Mar <b>'+(team.marksman_pct||0)+'%</b></span></div>'+
+            '<div class="war-pcts"><span>Inf <b>'+(v.infantry_pct||0)+'%</b></span><span>Lan <b>'+(v.lancer_pct||0)+'%</b></span><span>Mar <b>'+(v.marksman_pct||0)+'%</b></span></div>'+
           '</div>'+
           (members.length?
             members.map(function(m,i){
               return '<div class="ord-row"><span class="ord-n">'+(i+1)+'</span>'+
                 '<span class="ord-kind" style="color:var(--t);font-size:15px;font-weight:600;">'+escHtml(m.player_name)+warFrom(m.alliance)+(isAdm?warOut(m.player_name,m.alliance||team.alliance):'')+'</span>'+
-                '<span class="ord-st">'+(m.hero1?escHtml(warHeroName(m.hero1)+warKnownStar(m,team.alliance)):'')+'</span></div>';
+                '<span class="ord-st'+(m.own?' df':'')+'">'+(m.hero1?escHtml(warHeroName(m.hero1)+warKnownStar(m,team.alliance)):'')+'</span></div>';
             }).join('')
             :'<div class="ord-row"><span class="ord-kind" style="color:var(--t3);">No squad members yet</span></div>')+
-        '</div></div>';
+        '</div>'+(two?'<button class="btn btn-g warCopyTeam" data-id="'+team.id+'"'+(alt?' data-alt="1"':'')+' style="margin:-4px 0 14px;">'+ico('copy')+'Copy '+v.formation_type.toLowerCase()+'</button>':'')+'</div>';
     });
     html+='</div>';
   });
   el.innerHTML=html;
 
+  el.querySelectorAll('[data-side]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var t=WAR_TEAMS.find(function(x){ return x.id===btn.dataset.team; }); if(!t) return;
+      WAR_SIDE[t.id]=btn.dataset.side!==t.formation_type; renderWarBoard(el,isAdm);
+      var b=el.querySelector('[data-team="'+t.id+'"][data-side="'+btn.dataset.side+'"]'); if(b) b.focus({preventScroll:true});
+    });
+  });
   el.querySelectorAll('.warCopyTeam').forEach(function(btn){
-    btn.addEventListener('click',function(){ copyWarTeam(btn.dataset.id); });
+    btn.addEventListener('click',function(){ copyWarTeam(btn.dataset.id,!!btn.dataset.alt); });
   });
   el.querySelectorAll('.warCopyAll').forEach(function(btn){
     btn.addEventListener('click',function(){ copyWarAlliance(btn.dataset.al); });
@@ -10349,7 +10378,10 @@ function renderFormationFields(prefix, values){
 
 // Only a squad member's first hero matters in the game, so that is all we ask for.
 function renderMemberHeroFields(prefix, values, x){
-  return '<select class="sel war-h" id="'+prefix+'Hero1" aria-label="First hero">'+warHeroOptsAll(values.hero1||'',x)+'</select>';
+  if(!WAR_F||!WAR_F.alt) return '<select class="sel war-h" id="'+prefix+'Hero1" aria-label="First hero">'+warHeroOptsAll(values.hero1||'',x)+'</select>';
+  // The empty choice shows the hero of the first formation; the line below says that it is the same
+  var first=values.hero1?warHeroStar(values.hero1,warStar(x,values.hero1)):'', own=values.alt_hero&&values.alt_hero!==values.hero1;
+  return '<select class="sel war-h'+(own?' df':'')+'" id="'+prefix+'Hero1" aria-label="First hero in '+warOther(WAR_F.type).toLowerCase()+'">'+warHeroOptsAll(own?values.alt_hero:'',x,escHtml(first))+'</select>';
 }
 
 // Live-caps each percent field against the other two so their sum can
@@ -10396,12 +10428,11 @@ function readFormation(prefix){
   };
 }
 
-function readMemberHeroes(prefix){
-  return {
-    hero1: document.getElementById(prefix+'Hero1').value||null,
-    hero2: null,
-    hero3: null
-  };
+// Only the formation on screen is read; in the second one the same hero counts as "same"
+function readMemberHeroes(prefix,m){
+  var v=document.getElementById(prefix+'Hero1').value||null;
+  if(WAR_F&&WAR_F.alt) return {alt_hero:v===m.hero1?null:v};
+  return {hero1:v,hero2:null,hero3:null,alt_hero:m.alt_hero===v?null:m.alt_hero||null};
 }
 
 function setFormationFields(prefix, values){
@@ -10415,15 +10446,42 @@ function setFormationFields(prefix, values){
   bindFormationFields(prefix);
 }
 
-// Recolors/relabels the formation section header to match the selected
-// Attack/Defense type.
-function updateFormationTypeStyle(){
-  var sel=document.getElementById('warTypeSel');
-  var lbl=document.getElementById('warFormationLabel');
-  if(!sel||!lbl) return;
-  var isAtk=sel.value==='Attack';
-  lbl.style.color=isAtk?'var(--red-t)':'var(--steel)';
-  lbl.textContent=(isAtk?'Attack':'Defense')+' Formation';
+// A hero chosen in the picker is for the formation on screen
+function warGive(hero){ return !hero?{}:WAR_F&&WAR_F.alt?{alt_hero:hero}:{hero1:hero}; }
+var WAR_FK=['hero1','hero2','hero3','infantry_pct','lancer_pct','marksman_pct'];
+function warFormStart(team){
+  WAR_F={type:team&&team.formation_type||'Attack',alt:false,main:{},second:null};
+  if(!team) return;
+  WAR_FK.forEach(function(k){ WAR_F.main[k]=team[k]; });
+  if(warHas2(team)){ WAR_F.second={}; WAR_FK.forEach(function(k){ WAR_F.second[k]=team['alt_'+k]; }); }
+}
+// The formation on screen goes into WAR_F before another one is shown or the team is saved
+function warFormKeep(){ WAR_F[WAR_F.alt?'second':'main']=readFormation('warTeam'); warKeepRows(); }
+function warFormType(){ return WAR_F.alt?warOther(WAR_F.type):WAR_F.type; }
+function warFormSides(){
+  var t=warFormType(), isAtk=t==='Attack', lbl=document.getElementById('warFormationLabel'), two=!!WAR_F.second;
+  document.getElementById('warSides').innerHTML=warSeg(two?['Attack','Defense']:[t],t,'data-form')+
+    '<button type="button" class="link-btn" id="warSideOff">'+(two?'Remove '+t.toLowerCase():'Make it '+(isAtk?'a defense':'an attack')+' team')+'</button>';
+  lbl.style.color=isAtk?'var(--red-t)':'var(--steel)'; lbl.textContent=t+' Formation';
+  document.getElementById('warSquadNote').textContent=two?'(the same players in attack and defense, only their first hero can differ)':'(first hero only, everyone follows the ratio above)';
+  setFormationFields('warTeam',WAR_F[WAR_F.alt?'second':'main']); renderWarMemberRows();
+}
+// Show a formation; the first time it starts as a copy of the other one
+function warFormShow(type){
+  warFormKeep(); WAR_F.alt=type!==WAR_F.type;
+  if(WAR_F.alt&&!WAR_F.second) WAR_F.second=Object.assign({},WAR_F.main);
+  warFormSides();
+}
+function warFormOff(){
+  warFormKeep();
+  if(!WAR_F.second) WAR_F.type=warOther(WAR_F.type);
+  else {
+    if(!WAR_F.alt){ // the first formation goes, the second takes its place
+      WAR_F.type=warOther(WAR_F.type); WAR_F.main=WAR_F.second; WAR_EDIT_MEMBERS.forEach(function(m){ m.hero1=warHero2(m); });
+    }
+    WAR_F.second=null; WAR_F.alt=false; WAR_EDIT_MEMBERS.forEach(function(m){ m.alt_hero=null; });
+  }
+  warFormSides();
 }
 
 // Renders the dynamic (add/remove) squad-member rows from WAR_EDIT_MEMBERS
@@ -10457,14 +10515,17 @@ function renderWarMemberRows(moved){
         renderMemberHeroFields('warMem_'+idx, m, warFind(m.player_name,m.alliance||warFormAl())||{})+
         '<button type="button" class="btn btn-g war-up" data-idx="'+idx+'" aria-label="Move '+escHtml(m.player_name)+' up"'+(idx?'':' disabled')+'>'+icon('up')+'</button>'+
         '<button type="button" class="btn btn-g war-dn" data-idx="'+idx+'" aria-label="Move '+escHtml(m.player_name)+' down"'+(idx<n-1?'':' disabled')+'>'+icon('down')+'</button></div>'+
+      (!WAR_F||!WAR_F.alt?'':'<div class="war-same">'+(!m.alt_hero||m.alt_hero===m.hero1?'Same as '+WAR_F.type.toLowerCase():WAR_F.type+': '+(m.hero1?escHtml(warHeroStar(m.hero1,warStar(warFind(m.player_name,m.alliance||warFormAl()),m.hero1))):'no hero yet'))+'</div>')+
     '</div>';
   }).join('');
   wrap.querySelectorAll('.war-who').forEach(function(btn){
     btn.addEventListener('click',function(){
       var m=WAR_EDIT_MEMBERS[+btn.dataset.idx];
-      warPicker({title:'Change player',joiners:true,cur:m.player_name,done:function(p){ warKeepRows(); m.player_name=p[0].name; m.alliance=p[0].alliance; if(p[0].hero) m.hero1=p[0].hero; renderWarMemberRows(); }});
+      warPicker({title:'Change player',joiners:true,cur:m.player_name,done:function(p){ warKeepRows(); m.player_name=p[0].name; m.alliance=p[0].alliance; if(p[0].hero) Object.assign(m,warGive(p[0].hero)); renderWarMemberRows(); }});
     });
   });
+  // The line under a second hero follows the choice
+  wrap.querySelectorAll('.war-h').forEach(function(sel,i){ sel.addEventListener('change',function(){ if(!WAR_F||!WAR_F.alt) return; warKeepRows(); renderWarMemberRows(); document.getElementById('warMem_'+i+'Hero1').focus({preventScroll:true}); }); });
   function move(from,to,again){
     warKeepRows(); var y=wrap.children[from].getBoundingClientRect().top, m=WAR_EDIT_MEMBERS.splice(from,1)[0]; WAR_EDIT_MEMBERS.splice(to,0,m);
     renderWarMemberRows(m);
@@ -10500,12 +10561,10 @@ function loadWarTeamIntoForm(team){
   document.getElementById('warTeamName').value=team.team_name;
   setWarAlliance(team.alliance);
   setWarLeader(team.leader_name,team.leader_alliance);
-  document.getElementById('warTypeSel').value=team.formation_type||'Attack';
-  updateFormationTypeStyle();
-  setFormationFields('warTeam', {hero1:team.hero1,hero2:team.hero2,hero3:team.hero3,infantry_pct:team.infantry_pct,lancer_pct:team.lancer_pct,marksman_pct:team.marksman_pct});
+  warFormStart(team); warFormSides();
   var members=WAR_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
   WAR_EDIT_MEMBERS=members.map(function(m){
-    return {player_name:m.player_name,alliance:m.alliance||null,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3};
+    return {player_name:m.player_name,alliance:m.alliance||null,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3,alt_hero:m.alt_hero||null};
   });
   renderWarMemberRows(); warFormPlayers();
   document.getElementById('warCancelEdit').style.display='';
@@ -10525,7 +10584,7 @@ function duplicateWarTeam(teamId){
   WAR_TAB='admin';
   WAR_EDIT_TEAM=null; // null => Save will INSERT a new row, not UPDATE
   WAR_EDIT_MEMBERS=members.map(function(m){
-    return {player_name:m.player_name,alliance:m.alliance||null,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3};
+    return {player_name:m.player_name,alliance:m.alliance||null,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3,alt_hero:m.alt_hero||null};
   });
   render(); // rebuild the module DOM with a fresh (empty) admin form
 
@@ -10533,9 +10592,7 @@ function duplicateWarTeam(teamId){
   document.getElementById('warTeamName').value=team.team_name+' (Copy)';
   setWarAlliance(team.alliance);
   setWarLeader(team.leader_name,team.leader_alliance);
-  document.getElementById('warTypeSel').value=team.formation_type||'Attack';
-  updateFormationTypeStyle();
-  setFormationFields('warTeam', {hero1:team.hero1,hero2:team.hero2,hero3:team.hero3,infantry_pct:team.infantry_pct,lancer_pct:team.lancer_pct,marksman_pct:team.marksman_pct});
+  warFormStart(team); warFormSides();
   renderWarMemberRows(); warFormPlayers();
   document.getElementById('warFormCard').scrollIntoView({behavior:'smooth',block:'start'});
   toast('Duplicated — rename and Save to create the new team.');
@@ -10543,7 +10600,7 @@ function duplicateWarTeam(teamId){
 
 function renderWarAdmin(el, isAdm){
   // The form starts empty, so an edit that was left by changing tabs must not be saved over by a new team
-  if(WAR_EDIT_TEAM){ WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; } WAR_LEAD=null; WAR_FORM_AL='';
+  if(WAR_EDIT_TEAM){ WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; } WAR_LEAD=null; WAR_FORM_AL=''; warFormStart(null);
   var teamListHtml = WAR_TEAMS.length===0
     ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">'+icon('warteam')+'</div><p>No teams yet. Create your first team below.</p></div>'
     : WAR_TEAMS.map(function(team){
@@ -10552,12 +10609,13 @@ function renderWarAdmin(el, isAdm){
           '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 8px;margin-bottom:6px;">'+
             '<div style="flex:1 1 200px;min-width:0;">'+
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">'+
-                '<div style="font-size:13px;font-weight:800;">'+escHtml(team.team_name)+'</div>'+warTypeBadgeHtml(team)+
+                '<div style="font-size:13px;font-weight:800;">'+escHtml(team.team_name)+'</div>'+warTypeBadgeHtml(team)+(warHas2(team)?warTypeBadgeHtml(warView(team,true)):'')+
               '</div>'+
               '<div style="font-size:12px;color:var(--t3);">'+escHtml(team.alliance)+' · Leader: '+escHtml(team.leader_name)+warFrom(team.leader_alliance)+warOut(team.leader_name,team.leader_alliance||team.alliance)+'</div>'+
             '</div>'+
-            '<div style="display:flex;gap:6px;flex-shrink:0;">'+
-              '<button class="btn btn-g btn-sm warCopyTeam" data-id="'+team.id+'">'+icon('copy')+'</button>'+
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+              '<button class="btn btn-g btn-sm warCopyTeam" data-id="'+team.id+'" aria-label="Copy '+(warHas2(team)?team.formation_type.toLowerCase():'the team')+'">'+icon('copy')+(warHas2(team)?icon(team.formation_type==='Attack'?'warteam':'shield'):'')+'</button>'+
+              (warHas2(team)?'<button class="btn btn-g btn-sm warCopyTeam" data-id="'+team.id+'" data-alt="1" aria-label="Copy '+warOther(team.formation_type).toLowerCase()+'">'+icon('copy')+icon(team.formation_type==='Attack'?'shield':'warteam')+'</button>':'')+
               '<button class="btn btn-g btn-sm warEditTeamBtn" data-id="'+team.id+'">'+icon('edit')+'</button>'+
               '<button class="btn btn-g btn-sm warDupTeamBtn" data-id="'+team.id+'">'+icon('dup')+'</button>'+
               '<button class="btn btn-d btn-sm warDelTeamBtn" data-id="'+team.id+'">'+icon('trash')+'</button>'+
@@ -10585,15 +10643,10 @@ function renderWarAdmin(el, isAdm){
       '<div class="field"><span class="lbl">Rally Leader</span>'+
         '<button type="button" class="war-who" id="warLeaderBtn"></button>'+
       '</div>'+
-      '<div class="field"><label class="lbl">Team Type</label>'+
-        '<select class="sel" id="warTypeSel">'+
-          '<option value="Attack">Attack</option>'+
-          '<option value="Defense">Defense</option>'+
-        '</select>'+
-      '</div>'+
+      '<div class="field"><span class="lbl">Attack and defense</span><div id="warSides"></div></div>'+
       '<div class="field"><label class="lbl" id="warFormationLabel" style="color:var(--red-t);">Attack Formation</label>'+renderFormationFields('warTeam',{})+'</div>'+
       '<div class="field">'+
-        '<label class="lbl">Squad <span style="font-size:12px;color:var(--t3);font-weight:500;">(first hero only, everyone follows the ratio above)</span></label>'+
+        '<label class="lbl">Squad <span id="warSquadNote" style="font-size:12px;color:var(--t3);font-weight:500;"></span></label>'+
         '<div id="warMemberRows"></div>'+
         '<button class="btn btn-g btn-sm" id="warAddMemberBtn" style="margin-top:6px;">'+ico('plus')+'Add players</button>'+
       '</div>'+
@@ -10605,7 +10658,12 @@ function renderWarAdmin(el, isAdm){
     '</div>';
 
   bindFormationFields('warTeam');
-  document.getElementById('warTypeSel').addEventListener('change', updateFormationTypeStyle);
+  document.getElementById('warSides').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.id==='warSideOff') warFormOff(); else warFormShow(b.dataset.form);
+    var f=document.querySelector('#warSides [aria-pressed=true]'); if(f) f.focus({preventScroll:true});
+  });
+  warFormSides();
   document.getElementById('warLeaderBtn').addEventListener('click',function(){
     warPicker({title:'Rally leader',cur:WAR_LEAD&&WAR_LEAD.name,done:function(p){ setWarLeader(p[0].name,p[0].alliance); }});
   });
@@ -10613,7 +10671,7 @@ function renderWarAdmin(el, isAdm){
   warFormPlayers();
 
   el.querySelectorAll('.warCopyTeam').forEach(function(btn){
-    btn.addEventListener('click',function(){ copyWarTeam(btn.dataset.id); });
+    btn.addEventListener('click',function(){ copyWarTeam(btn.dataset.id,!!btn.dataset.alt); });
   });
 
   el.querySelectorAll('.warEditTeamBtn').forEach(function(btn){
@@ -10650,7 +10708,7 @@ function renderWarAdmin(el, isAdm){
 
   document.getElementById('warAddMemberBtn').addEventListener('click',function(){
     warPicker({title:'Add players',joiners:true,multi:true,done:function(list){
-      warKeepRows(); list.forEach(function(p){ WAR_EDIT_MEMBERS.push({player_name:p.name,alliance:p.alliance,hero1:p.hero||null,hero2:null,hero3:null}); });
+      warKeepRows(); list.forEach(function(p){ WAR_EDIT_MEMBERS.push(Object.assign({player_name:p.name,alliance:p.alliance,hero1:null,hero2:null,hero3:null,alt_hero:null},warGive(p.hero))); });
       renderWarMemberRows();
     }});
   });
@@ -10660,26 +10718,29 @@ function renderWarAdmin(el, isAdm){
     var teamName=document.getElementById('warTeamName').value.trim();
     var alliance=document.getElementById('warFormAlliance').value.trim().toUpperCase();
     var leaderName=WAR_LEAD?WAR_LEAD.name:'';
-    var formationType=document.getElementById('warTypeSel').value;
     var errEl=document.getElementById('warFormErr');
     errEl.textContent='';
 
     if(!teamName){ errEl.textContent='Team name is required.'; return; }
     if(!alliance){ errEl.textContent='Alliance is required.'; return; }
     if(!leaderName){ errEl.textContent='Rally leader is required.'; return; }
-    if(formationSum('warTeam')!==100){ errEl.textContent='Formation percentages must sum to 100%.'; return; }
-
-    warKeepRows();
-    var members=WAR_EDIT_MEMBERS.map(function(m,i){ return {player_name:m.player_name,alliance:m.alliance||null,position:i+1,hero1:m.hero1||null,hero2:null,hero3:null}; });
+    warFormKeep();
+    var bad=[WAR_F.main,WAR_F.second].findIndex(function(f){ return f&&f.infantry_pct+f.lancer_pct+f.marksman_pct!==100; });
+    if(bad>=0){
+      if(WAR_F.alt!==(bad===1)) warFormShow(bad?warOther(WAR_F.type):WAR_F.type);
+      errEl.textContent=(WAR_F.second?warFormType():'Formation')+' percentages must sum to 100%.'; return;
+    }
+    var members=WAR_EDIT_MEMBERS.map(function(m,i){ return {player_name:m.player_name,alliance:m.alliance||null,position:i+1,hero1:m.hero1||null,hero2:null,hero3:null,alt_hero:WAR_F.second&&m.alt_hero!==m.hero1?m.alt_hero||null:null}; });
 
     saveBtn.disabled=true; saveBtn.textContent='Saving...';
     try{
-      var f=readFormation('warTeam');
+      var f=WAR_F.main;
       var teamRow={
-        team_name:teamName, alliance:alliance, leader_name:leaderName, leader_alliance:WAR_LEAD.alliance, formation_type:formationType,
+        team_name:teamName, alliance:alliance, leader_name:leaderName, leader_alliance:WAR_LEAD.alliance, formation_type:WAR_F.type,
         hero1:f.hero1, hero2:f.hero2, hero3:f.hero3,
         infantry_pct:f.infantry_pct, lancer_pct:f.lancer_pct, marksman_pct:f.marksman_pct
       };
+      WAR_FK.forEach(function(k){ teamRow['alt_'+k]=WAR_F.second?WAR_F.second[k]:null; });
       var teamId;
       if(WAR_EDIT_TEAM){
         var upd=await sb.from('war_teams').update(teamRow).eq('id',WAR_EDIT_TEAM.id).select().single();
@@ -10699,7 +10760,7 @@ function renderWarAdmin(el, isAdm){
       if(members.length){
         var mRows=members.map(function(m){
           return {team_id:teamId, player_name:m.player_name, alliance:m.alliance, position:m.position,
-            hero1:m.hero1, hero2:m.hero2, hero3:m.hero3};
+            hero1:m.hero1, hero2:m.hero2, hero3:m.hero3, alt_hero:m.alt_hero};
         });
         var mIns=await sb.from('war_team_members').insert(mRows).select();
         if(mIns.error) throw mIns.error;
@@ -10866,7 +10927,7 @@ function warFormAl(){ var f=document.getElementById('warFormAlliance'); return f
 // The heroes on screen go into WAR_EDIT_MEMBERS before the rows are drawn again
 function warKeepRows(){
   document.querySelectorAll('#warMemberRows [data-mem-idx]').forEach(function(row){
-    var i=+row.dataset.memIdx, m=WAR_EDIT_MEMBERS[i]; if(m) Object.assign(m,readMemberHeroes('warMem_'+i));
+    var i=+row.dataset.memIdx, m=WAR_EDIT_MEMBERS[i]; if(m) Object.assign(m,readMemberHeroes('warMem_'+i,m));
   });
 }
 // The form again after new lists or another team alliance; who was picked stays
@@ -10961,13 +11022,13 @@ function renderWarStars(el){
 }
 
 function heroInUse(heroId){
-  return WAR_TEAMS.some(function(t){ return [t.hero1,t.hero2,t.hero3].indexOf(heroId)>=0; })
-    || WAR_MEMBERS.some(function(m){ return [m.hero1,m.hero2,m.hero3].indexOf(heroId)>=0; });
+  return WAR_TEAMS.some(function(t){ return [t.hero1,t.hero2,t.hero3,t.alt_hero1,t.alt_hero2,t.alt_hero3].indexOf(heroId)>=0; })
+    || WAR_MEMBERS.some(function(m){ return [m.hero1,m.hero2,m.hero3,m.alt_hero].indexOf(heroId)>=0; });
 }
 function countHeroUsage(heroId){
   var count=0;
-  WAR_TEAMS.forEach(function(t){ if([t.hero1,t.hero2,t.hero3].indexOf(heroId)>=0) count++; });
-  WAR_MEMBERS.forEach(function(m){ if([m.hero1,m.hero2,m.hero3].indexOf(heroId)>=0) count++; });
+  WAR_TEAMS.forEach(function(t){ if([t.hero1,t.hero2,t.hero3,t.alt_hero1,t.alt_hero2,t.alt_hero3].indexOf(heroId)>=0) count++; });
+  WAR_MEMBERS.forEach(function(m){ if([m.hero1,m.hero2,m.hero3,m.alt_hero].indexOf(heroId)>=0) count++; });
   return count;
 }
 
