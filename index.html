@@ -156,6 +156,12 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 #warContent .btn-g{background:rgba(159,199,235,.12);}#warContent .btn-d{border-color:rgba(221,138,127,.55);}
 .war-sg{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:13px;border:1px solid var(--b);background:var(--surface2);}.war-sg button{flex:1;min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--t2);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
 .war-sg .atk[aria-pressed=true]{background:rgba(181,85,74,.28);color:var(--red-t);box-shadow:inset 0 0 0 1px var(--red-t);}.war-sg .def[aria-pressed=true]{background:rgba(163,179,194,.2);color:var(--steel);box-shadow:inset 0 0 0 1px var(--steel);}.war-sg .add{border:1px dashed var(--b2);color:var(--gold);}
+/* War teams: the warm colour is only for the leader and the stars, so they stand out from the blue and white */
+#app{--lead:#f3c66b;}.team-card .team-name{font-size:19px;}.team-card .war-lead{padding:14px;background:linear-gradient(90deg,rgba(243,198,107,.09),rgba(243,198,107,0) 75%);border-left:4px solid var(--lead);}
+.team-card .war-lead-top{flex-wrap:wrap;}.team-card .war-lead-lbl{color:var(--lead);}.team-card .war-lead-name{font-size:23px;line-height:1.2;color:var(--lead);overflow-wrap:anywhere;}.team-card .war-lead-heroes{font-size:15px;font-weight:700;color:var(--t);}.team-card .war-pcts{font-size:13.5px;color:var(--t2);}
+.team-card .ord-st,.team-card .ord-st.df{flex-shrink:0;font-size:14px;font-weight:700;color:#bcd9f2;}.team-card .ord-n{color:var(--t2);font-weight:700;}.war-star{color:var(--lead);white-space:nowrap;}
+#warContent .team-card.atk>.group{border-color:rgba(221,138,127,.72);}.war-cp{display:flex;gap:8px;margin:-4px 0 30px;}.war-cp .btn{flex:1;min-width:0;padding-left:6px;padding-right:6px;}
+.war-lead-in{color:var(--lead);font-weight:800;}#warLeaderBtn .war-who-n{color:var(--lead);font-size:18px;}
 .war-mem .war-h.df{border-color:var(--gold);font-weight:700;}.war-same{grid-column:1/-1;font-size:12px;color:var(--t2);margin-top:-2px;}.ord-st.df{color:var(--t);font-weight:800;}
 .war-mem.mv{background:rgba(127,166,201,.18);}.war-mem .war-pos{min-height:44px;padding:0 20px 0 10px;background-position:right 5px center;font-size:16px;font-weight:800;}.war-mem .war-h{padding-left:10px;padding-right:24px;background-position:right 7px center;text-overflow:ellipsis;}.war-mv{grid-column:1/-1;display:grid;grid-template-columns:52px minmax(0,1fr) 44px 44px;gap:6px;}.war-mv .btn:disabled{opacity:.3;}.war-mv .btn{min-height:44px;padding:0;display:grid;place-items:center;}
 /* The same table on a page: State Roster, SvS tab, Member data */
@@ -3618,7 +3624,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v104'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v105'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -6937,7 +6943,7 @@ function renderWarTeamGuideContent(rc){
     guideStep(1,'Each <strong>Team</strong> represents a rally: a leader, a formation and a squad of other members. The same squad can have two formations, <strong>Attack</strong> and <strong>Defense</strong>; switch between them at the top of the team.')+
     guideStep(2,'A formation is 3 hero slots locked one-per-troop-class — slot 1 is always an <strong>Infantry</strong> hero, slot 2 <strong>Lancer</strong>, slot 3 <strong>Marksman</strong> — plus the troop-type percentages that must add up to 100%.')+
     guideStep(3,'A squad member needs only the <strong>first hero</strong>, of any class. The other two do not matter in a rally. Only the best 4 joiner heroes of a rally count. Members automatically follow the leader\'s troop-percentage ratio, so you only set it once per team.')+
-    guideStep(4,'The <strong>Teams</strong> tab shows the teams of your own alliance, view only. Super Admins see every alliance. The copy button on a team, or <strong>Copy all</strong> for an alliance, gives a short text to paste into the game.')+
+    guideStep(4,'The <strong>Teams</strong> tab shows the teams of your own alliance, view only. Super Admins see every alliance. <strong>Copy team</strong> copies only the leader and the players, to ask who can come. <strong>Copy attack</strong> or <strong>Copy defense</strong> adds the heroes and percentages, <strong>Copy all</strong> does that for a whole alliance.')+
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
   if(isWarAdmin(SESSION.name)){
     html+=guideSection('As a War Team Admin, you can:','var(--green)');
@@ -10335,6 +10341,11 @@ function buildWarTeamCopyText(team, members){
   }
   return lines.join('\n');
 }
+// Only who is in the team, to ask in the game before a battle whether they can come
+function buildWarNamesText(team, members){
+  return [team.team_name+' ('+team.alliance+')','Leader: '+team.leader_name+(team.leader_alliance?' ['+team.leader_alliance+']':'')]
+    .concat(members.map(function(m,i){ return (i+1)+'. '+m.player_name+(m.alliance?' ['+m.alliance+']':''); })).join('\n');
+}
 // ── Joiner stars (step15) ──
 // In a rally only the first hero of a joiner counts, and of all joiners the best 4. Stars are kept for the tracked heroes
 // only (war_heroes.joiner); every other joiner hero is old and counts as 5. The site shows the stars and never sorts or
@@ -10380,9 +10391,8 @@ function renderWarBoard(el, isAdm){
       var two=warHas2(team), alt=two&&!!WAR_SIDE[team.id], v=warView(team,alt), members=warSquadView(team,alt);
       var heroes=[v.hero1,v.hero2,v.hero3].filter(Boolean).map(warHeroName).map(escHtml).join(' · ');
       html+=
-        '<div class="team-card" data-team-card="'+team.id+'"><div class="team-hdr" style="align-items:center;"><span class="team-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+escHtml(team.team_name)+(two?'':warTypeBadgeHtml(team))+'</span>'+
+        '<div class="team-card'+(v.formation_type==='Attack'?' atk':'')+'" data-team-card="'+team.id+'"><div class="team-hdr" style="align-items:center;"><span class="team-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+escHtml(team.team_name)+(two?'':warTypeBadgeHtml(team))+'</span>'+
           (isAdm?'<button class="link-btn warEditBoard" data-id="'+team.id+'" aria-label="Edit '+escHtml(team.team_name)+'">'+ico('edit')+'Edit</button>':'')+
-          (two?'':'<button class="icon-btn warCopyTeam" data-id="'+team.id+'" aria-label="Copy '+escHtml(team.team_name)+'">'+icon('copy')+'</button>')+
         '</div>'+(two?warSeg(['Attack','Defense'],v.formation_type,'data-team="'+team.id+'" data-side'):'')+
         '<div class="group" style="margin-bottom:14px;">'+
           '<div class="war-lead">'+
@@ -10394,10 +10404,11 @@ function renderWarBoard(el, isAdm){
             members.map(function(m,i){
               return '<div class="ord-row"><span class="ord-n">'+(i+1)+'</span>'+
                 '<span class="ord-kind" style="color:var(--t);font-size:15px;font-weight:600;">'+escHtml(m.player_name)+warFrom(m.alliance)+(isAdm?warOut(m.player_name,m.alliance||team.alliance):'')+'</span>'+
-                '<span class="ord-st'+(m.own?' df':'')+'">'+(m.hero1?escHtml(warHeroName(m.hero1)+warKnownStar(m,team.alliance)):'')+'</span></div>';
+                '<span class="ord-st'+(m.own?' df':'')+'">'+(m.hero1?escHtml(warHeroName(m.hero1))+'<span class="war-star">'+warKnownStar(m,team.alliance)+'</span>':'')+'</span></div>';
             }).join('')
             :'<div class="ord-row"><span class="ord-kind" style="color:var(--t3);">No squad members yet</span></div>')+
-        '</div>'+(two?'<button class="btn btn-g warCopyTeam" data-id="'+team.id+'"'+(alt?' data-alt="1"':'')+' style="margin:-4px 0 14px;">'+ico('copy')+'Copy '+v.formation_type.toLowerCase()+'</button>':'')+'</div>';
+        '</div><div class="war-cp"><button class="btn btn-g warCopyNames" data-id="'+team.id+'">'+ico('copy')+'Copy team</button>'+
+          '<button class="btn btn-g warCopyTeam" data-id="'+team.id+'"'+(alt?' data-alt="1"':'')+'>'+ico('copy')+'Copy '+v.formation_type.toLowerCase()+'</button></div></div>';
     });
     html+='</div>';
   });
@@ -10412,6 +10423,9 @@ function renderWarBoard(el, isAdm){
   });
   el.querySelectorAll('.warCopyTeam').forEach(function(btn){
     btn.addEventListener('click',function(){ copyWarTeam(btn.dataset.id,!!btn.dataset.alt); });
+  });
+  el.querySelectorAll('.warCopyNames').forEach(function(btn){
+    btn.addEventListener('click',function(){ var t=WAR_TEAMS.find(function(x){ return x.id===btn.dataset.id; }); if(t) btCopy(buildWarNamesText(t,warSquad(t.id))); });
   });
   el.querySelectorAll('.warCopyAll').forEach(function(btn){
     btn.addEventListener('click',function(){ copyWarAlliance(btn.dataset.al); });
@@ -10713,7 +10727,7 @@ function renderWarAdmin(el, isAdm){
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">'+
                 '<div style="font-size:13px;font-weight:800;">'+escHtml(team.team_name)+'</div>'+warTypeBadgeHtml(team)+(warHas2(team)?warTypeBadgeHtml(warView(team,true)):'')+
               '</div>'+
-              '<div style="font-size:12px;color:var(--t3);">'+escHtml(team.alliance)+' · Leader: '+escHtml(team.leader_name)+warFrom(team.leader_alliance)+warOut(team.leader_name,team.leader_alliance||team.alliance)+'</div>'+
+              '<div style="font-size:12px;color:var(--t3);">'+escHtml(team.alliance)+' · Leader: <span class="war-lead-in">'+escHtml(team.leader_name)+'</span>'+warFrom(team.leader_alliance)+warOut(team.leader_name,team.leader_alliance||team.alliance)+'</div>'+
             '</div>'+
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+
               '<button class="btn btn-p btn-sm warEditTeamBtn" data-id="'+team.id+'">'+ico('edit')+'Edit</button>'+
@@ -10912,7 +10926,7 @@ function warLvCols(x){
 function warWho(p,ph){
   if(!p||!p.name) return '<span class="ph">'+(ph||'Pick a player')+'</span>'+icon('chevR');
   var al=p.alliance||warFormAl(), x=warFind(p.name,al), u=warUsed()[p.name];
-  return '<span>'+escHtml(p.name)+warFrom(p.alliance)+warOut(p.name,al)+(x?warLvCols(x):'')+(u?'<small class="w">already in '+escHtml(u)+'</small>':'')+'</span>'+icon('chevR');
+  return '<span><span class="war-who-n">'+escHtml(p.name)+'</span>'+warFrom(p.alliance)+warOut(p.name,al)+(x?warLvCols(x):'')+(u?'<small class="w">already in '+escHtml(u)+'</small>':'')+'</span>'+icon('chevR');
 }
 function warPool(al){ return (WAR_ROSTER||[]).filter(function(x){ return !al||x.alliance===al; }); }
 // The team form: everybody of the team's own alliance, from the others only who said yes or maybe
