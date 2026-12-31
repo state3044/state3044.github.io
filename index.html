@@ -110,7 +110,7 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .svs-b button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
 .svs-b button.on{color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);}
 .rs-item+.rs-item{border-top:1px solid var(--b);}.rs-act{display:flex;gap:16px;}
-.war-mem{display:grid;grid-template-columns:22px minmax(0,1fr) 44px;align-items:center;gap:8px;}.war-mem .war-h{grid-column:1/-1;font-size:13px;}
+.war-mem{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;}.war-mem .war-h{font-size:13px;}
 .war-who{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:7px 12px;border-radius:12px;border:1px solid var(--b2);background:var(--input);color:var(--t);font-family:inherit;text-align:left;cursor:pointer;}
 .war-who>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14.5px;font-weight:700;line-height:1.3;}.war-who small{display:block;font-size:11.5px;font-weight:500;color:var(--t2);font-variant-numeric:tabular-nums;margin-top:1px;}.war-who small.w,.wp-n small.w{color:var(--orange);}
 .war-l{display:grid;grid-template-columns:repeat(3,minmax(0,58px));gap:4px;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--t);font-variant-numeric:tabular-nums;line-height:1.25;}.war-l i{display:block;font-style:normal;font-weight:500;color:var(--t3);}
@@ -120,7 +120,7 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .wp .modal-title,.wp-top,.wp-foot{padding-left:16px;padding-right:16px;}.wp .modal-body{flex:1;min-height:0;display:flex;flex-direction:column;line-height:1.35;}
 .wp-top{display:grid;gap:8px;}.wp-ch{display:flex;gap:6px;overflow-x:auto;}.wp-ch button{flex:1 0 64px;min-height:44px;padding:0 4px;border-radius:11px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
 .wp-ch button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#04101b;}.wp-note{font-size:12px;color:var(--t2);}
-.wp-h,.wp-r{display:grid;grid-template-columns:22px minmax(0,1fr) repeat(3,48px);align-items:center;gap:4px;width:100%;padding:0 14px;text-align:center;}.wp.one .wp-h,.wp.one .wp-r{grid-template-columns:minmax(0,1fr) repeat(3,48px);}
+.wp-h,.wp-r{display:grid;grid-template-columns:22px minmax(0,1fr) repeat(var(--wp,3),48px);align-items:center;gap:4px;width:100%;padding:0 14px;text-align:center;}.wp.one .wp-h,.wp.one .wp-r{grid-template-columns:minmax(0,1fr) repeat(var(--wp,3),48px);}
 .wp-h{border-bottom:1px solid var(--b2);}.wp-h button{min-height:42px;background:none;border:0;color:var(--t2);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}.wp-h button[aria-pressed=true]{color:var(--t);box-shadow:inset 0 -2px var(--gold);}
 .wp-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
 .wp-r{min-height:50px;padding-top:5px;padding-bottom:5px;border:0;border-bottom:1px solid var(--b);background:none;color:var(--t);font-family:inherit;cursor:pointer;}.wp-r[aria-pressed=true]{background:rgba(127,166,201,.18);}.wp-r:disabled{opacity:.45;cursor:default;}
@@ -128,6 +128,18 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .wp-n{text-align:left;font-size:14.5px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;}.wp-n small{display:block;font-size:11.5px;font-weight:600;color:var(--t2);}
 .wp-lv{font-size:14px;font-weight:800;line-height:1.15;color:var(--t3);font-variant-numeric:tabular-nums;}.wp-lv small{display:block;font-size:11.5px;font-weight:500;}.wp-lv.hi{color:#fff;}.wp-lv.hi small{color:var(--gold);}.wp-lv.hand{text-decoration:underline dashed 1px;text-underline-offset:3px;}
 .wp-lv.ask{justify-self:center;width:34px;min-height:34px;display:grid;place-items:center;border:1px dashed var(--b2);border-radius:9px;}
+/* Joiner stars (step15): the picker, the Stars tab, the squad of a team */
+.wp-nm{display:block;font-weight:700;}.wp-nm.one{white-space:nowrap;}
+.wp.jo .wp-h{grid-template-columns:minmax(0,1fr) repeat(3,36px);gap:3px;padding:0 10px;}.wp-h select{justify-self:start;min-height:42px;max-width:100%;padding:0 4px;border:0;background:#0b1a27;color:var(--t2);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;}.wp-h select.on{color:var(--t);box-shadow:inset 0 -2px var(--gold);}
+.wp.jo .wp-r{grid-template-columns:20px minmax(0,1fr) 66px repeat(3,36px);gap:3px;padding:4px 10px;}.wp.jo.one .wp-r{grid-template-columns:minmax(0,1fr) 66px repeat(3,36px);}.wp.jo .wp-r.on{background:rgba(127,166,201,.18);}.wp.jo .wp-r.off{opacity:.45;cursor:default;}
+.wp-who{display:grid;grid-column:1/3;grid-template-columns:20px minmax(0,1fr);gap:7px;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer;}.wp.one .wp-who{grid-column:1;grid-template-columns:minmax(0,1fr);}.wp-who[aria-pressed=true] .wp-x{background:var(--gold);border-color:var(--gold);}
+.wp-hb{display:flex;align-items:center;gap:1px;min-height:44px;padding:2px 3px 2px 5px;border-radius:10px;border:1px solid var(--b2);background:var(--input);color:var(--t2);font-family:inherit;font-size:12px;white-space:nowrap;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;}.wp-hb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;}.wp-hb.set{color:var(--t);font-weight:800;border-color:var(--gold);}.wp-hb i,.wp-mn i{font-style:normal;color:var(--gold);}.wp-hb .i{flex:none;width:10px;height:10px;}.wp-hb[aria-expanded=true] .i{transform:rotate(180deg);}
+.wp-mn{margin:4px 10px 10px;border:1px solid var(--b2);border-radius:12px;background:var(--surface2);max-height:246px;overflow-y:auto;overscroll-behavior:contain;}.wp-mn button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 14px;border:0;border-bottom:1px solid var(--b);background:none;color:var(--t);font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;}.wp-mn button[aria-pressed=true]{background:var(--gold);color:#04101b;}.wp-mn button[aria-pressed=true] i{color:#04101b;}.wp-mn p{margin:0;padding:9px 14px 5px;font-size:12px;color:var(--t2);}.wp-mn .hand{text-decoration:underline dashed 1px;text-underline-offset:3px;}
+.wp-lv i{font-style:normal;color:var(--gold);}
+.js-top{display:grid;gap:8px;margin-bottom:8px;}.js-top .js-n button{flex:1 1 0;}.js-list{border-radius:14px;overflow:hidden;border:1px solid var(--b);}.js-list .wp-r:last-child{border-bottom:0;}
+.js-list .wp-r:disabled{opacity:.7;}
+.js-now{position:sticky;top:calc(46px + var(--safe-t));z-index:20;padding:9px 14px;font-size:13px;font-weight:600;color:var(--t2);background:var(--bg);border-bottom:1px solid var(--b2);}.js-now b{color:var(--t);}.modal-panel .js-now{top:0;background:#0b1a27;}
+.war-mem.mv{background:rgba(127,166,201,.18);}.war-mem .war-pos{min-height:44px;padding:0 20px 0 10px;background-position:right 5px center;font-size:16px;font-weight:800;}.war-mem .war-h{padding-left:10px;padding-right:24px;background-position:right 7px center;text-overflow:ellipsis;}.war-mv{grid-column:1/-1;display:grid;grid-template-columns:52px minmax(0,1fr) 44px 44px;gap:6px;}.war-mv .btn:disabled{opacity:.3;}.war-mv .btn{min-height:44px;padding:0;display:grid;place-items:center;}
 /* The same table on a page: State Roster, SvS tab, Member data */
 .lv-h,.lv-r{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--lv,3),46px);align-items:center;gap:3px;width:100%;padding:0 12px;text-align:center;}
 .lv-h{position:sticky;top:calc(46px + var(--safe-t));z-index:20;margin-bottom:6px;background:var(--bg);border-bottom:1px solid var(--b2);}
@@ -3338,13 +3350,14 @@ var WAR_TAKEN={};        // war_picks(): {player: 'PHX: Rally 1'} for teams this
 var WAR_AWAY=[];         // war_picks(): players of other alliances in my teams who now say no
 var WAR_LEAD=null;       // team form: {name, alliance} of the rally leader; alliance null = the team's own
 var WAR_FORM_AL='';      // team form: the alliance chosen last, to notice a change
-var WAR_SORT='inf';      // player picker: troop type it is sorted by
+var WAR_SORT='inf';      // player picker: troop type or joiner hero (id) it is sorted by
+var JS_F={al:'',h:'',v:5,f:'miss',q:''}; // Joiner stars page: alliance, hero, stars to give, miss | all, search
 var WAR_PICK=null;       // player picker while open: draws it again when the lists arrive
 var WAR_SVS={al:'',f:'',q:'',sort:''}; // sort: '' power, else a troop type
 var WAR_HEROES  = []; // war_heroes
 var WAR_TEAMS   = []; // war_teams
 var WAR_MEMBERS = []; // war_team_members
-var WAR_TAB     = 'board'; // board | admin | heroes
+var WAR_TAB     = 'board'; // board | svs | stars | admin | heroes
 var WAR_EDIT_TEAM    = null; // null=new, obj=editing (war_teams row)
 var WAR_EDIT_MEMBERS = []; // in-memory squad rows while editing/creating a team
 var WAR_EDIT_HERO    = undefined; // undefined=hidden, {}=new, obj=editing
@@ -3584,7 +3597,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v74'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v100'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -5984,6 +5997,7 @@ function renderAdminRoster(ac){
     rows=rsRows();
     document.getElementById('rsList').innerHTML='<div class="glabel-row"><span class="glabel">Players<span class="glabel-n">'+rows.length+'</span></span><span class="rs-act">'+
         (canMark?(RS_F.mark?'<button class="link-btn" id="rsClear">Clear answers</button>':'')+'<button class="link-btn" id="rsMark" aria-pressed="'+RS_F.mark+'">'+(RS_F.mark?'Done':'Mark SvS')+'</button>':'')+
+        (chief&&RS_F.al!=='-'&&warJoiners().length?'<button class="link-btn" id="rsStars">Stars</button>':'')+
         '<button class="link-btn" id="rsCsv">CSV</button></span></div>'+
       lvHead(RS_F.sort==='troops'?t:'','data-rs="type"')+
       (rows.length?'<div class="group">'+rows.map(function(x){
@@ -5992,6 +6006,11 @@ function renderAdminRoster(ac){
           '<span class="md-sub">'+formatPower(x.power)+(Math.abs(d)>=1e5?' <b class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+formatPower(Math.abs(d))+'</b>':'')+'</span></span>'+lvCells(x,chief)+'</button>'+(marking(x)?svsBtns(x):'')+'</div>';
       }).join('')+'</div>':'<div class="empty"><p>Nobody matches.</p></div>');
     document.getElementById('rsCsv').addEventListener('click',function(){ rsCsv(rows); });
+    var sb2=document.getElementById('rsStars');
+    if(sb2) sb2.addEventListener('click',function(){
+      JS_F.al=RS_F.al; var m=openModal({title:'Joiner stars',size:'lg',focus:'.modal-close',bodyHtml:'<div></div>'});
+      starsPage(m.body.firstElementChild,function(){ return all.filter(function(x){ return !x.left_at; }); });
+    });
     var mk=document.getElementById('rsMark'), cl=document.getElementById('rsClear');
     if(mk) mk.addEventListener('click',function(){ RS_F.mark=!RS_F.mark; list(); });
     if(cl) cl.addEventListener('click',function(){ var a=RS_F.al||(chief?'':btMyAlliance()); svsClear(a,all.filter(function(x){ return x.svs&&(!a||x.alliance===a); }).length,rsLoad); });
@@ -6846,13 +6865,15 @@ function renderWarTeamGuideContent(rc){
     guideSection('How it works')+
     guideStep(1,'Each <strong>Team</strong> represents a rally: a leader, a single formation (either Attack <em>or</em> Defense, never both), and a squad of other members.')+
     guideStep(2,'A formation is 3 hero slots locked one-per-troop-class — slot 1 is always an <strong>Infantry</strong> hero, slot 2 <strong>Lancer</strong>, slot 3 <strong>Marksman</strong> — plus the troop-type percentages that must add up to 100%.')+
-    guideStep(3,'A squad member needs only the <strong>first hero</strong>, of any class. The other two do not matter in a rally. Members automatically follow the leader\'s troop-percentage ratio, so you only set it once per team.')+
+    guideStep(3,'A squad member needs only the <strong>first hero</strong>, of any class. The other two do not matter in a rally. Only the best 4 joiner heroes of a rally count. Members automatically follow the leader\'s troop-percentage ratio, so you only set it once per team.')+
     guideStep(4,'The <strong>Teams</strong> tab shows the teams of your own alliance, view only. Super Admins see every alliance. The copy button on a team, or <strong>Copy all</strong> for an alliance, gives a short text to paste into the game.')+
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
   if(isWarAdmin(SESSION.name)){
     html+=guideSection('As a War Team Admin, you can:','var(--green)');
-    html+=guideStep('•','Create, edit, and delete the teams of your own alliance in the <strong>Admin</strong> tab. <strong>Add players</strong> opens the player list: tap several, then add them at once. Tap Inf, Lan or Mar to sort by that level. It shows who is coming; <strong>Everyone</strong> opens your whole alliance. For somebody from <strong>another alliance</strong>, tap that alliance at the top. A name that is not on the list can be typed in the search box.');
+    html+=guideStep('•','Create, edit, and delete the teams of your own alliance in the <strong>Admin</strong> tab. <strong>Add players</strong> opens the player list: tap several, then add them at once. Tap Inf, Lan or Mar to sort by that level. The <strong>Hero</strong> box next to a name opens the heroes with the stars of the new joiners; choosing one picks the player too. <strong>Sort: hero</strong> puts the most stars of a hero on top. It shows who is coming; <strong>Everyone</strong> opens your whole alliance. For somebody from <strong>another alliance</strong>, tap that alliance at the top. A name that is not on the list can be typed in the search box.');
     html+=guideStep('•','Mark in the <strong>SvS</strong> tab who can fight: Yes, Maybe or No. After the battle, <strong>Clear answers</strong> starts over.');
+    html+=guideStep('•','Enter the stars of the new joiner heroes in the <strong>Stars</strong> tab: choose the hero and the stars, then tap the players. Stars that come from the game cannot be changed. Which heroes are tracked is set in <strong>Heroes</strong> (edit a hero); every other joiner hero counts as 5★.');
+    html+=guideStep('•','You set the order of the squad: the arrows move a player one place, a tap on the number opens the list of places. The site never changes the order.');
     html+=guideStep('•','Use <strong>Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
     html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). All alliances share it. Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
   }
@@ -8878,10 +8899,11 @@ function renderWarTeamApp(app){
     document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
     return;
   }
-  if(!isAdm && WAR_TAB!=='board') WAR_TAB='board';
+  if((!isAdm&&WAR_TAB!=='board')||(WAR_TAB==='stars'&&!warJoiners().length)) WAR_TAB='board';
 
   var tabs = [{id:'board',icon:'🛡️',label:'Teams'}];
   if(isAdm) tabs.push({id:'svs',icon:'✅',label:'SvS'});
+  if(isAdm&&warJoiners().length) tabs.push({id:'stars',icon:'⭐',label:'Stars'});
   if(isAdm) tabs.push({id:'admin',icon:'⚙️',label:'Admin'});
   if(isAdm) tabs.push({id:'heroes',icon:'🦸',label:'Heroes'});
 
@@ -8913,6 +8935,7 @@ function renderWarTeamApp(app){
     if(WAR_TAB==='admin' && isAdm) renderWarAdmin(warEl, isAdm);
     if(WAR_TAB==='heroes' && isAdm) renderWarHeroesAdmin(warEl);
     if(WAR_TAB==='svs' && isAdm) renderWarSvs(warEl);
+    if(WAR_TAB==='stars' && isAdm) renderWarStars(warEl);
   }
   renderWarContent();
 }
@@ -10184,9 +10207,10 @@ function warHeroList(cls, keepId){
   return WAR_HEROES.filter(function(h){ return h.class===cls&&(!WAR_GEN||!h.gen||h.gen<=WAR_GEN||h.id===keepId); })
     .sort(function(a,b){ return (b.gen||0)-(a.gen||0)||a.name.localeCompare(b.name); });
 }
-function warHeroOpts(list, selId){
+// x: the player, to show the stars of the tracked joiner heroes instead of the generation
+function warHeroOpts(list, selId, x){
   return list.map(function(h){
-    return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+'>'+escHtml(h.name)+(h.gen?' · Gen '+h.gen:'')+'</option>';
+    return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+'>'+(x&&h.joiner?escHtml(warHeroStar(h.id,warStar(x,h.id))):escHtml(h.name)+(h.gen?' · Gen '+h.gen:''))+'</option>';
   }).join('');
 }
 // Options for one class-locked hero slot (see renderFormationFields).
@@ -10194,10 +10218,10 @@ function warHeroOptsForClass(cls, selId){
   return '<option value="">'+cls+' hero</option>'+warHeroOpts(warHeroList(cls,selId),selId);
 }
 // Options for a squad member's only hero, of any class (see renderMemberHeroFields).
-function warHeroOptsAll(selId){
+function warHeroOptsAll(selId, x){
   return '<option value="">First hero</option>'+['Infantry','Lancer','Marksman','Support'].map(function(c){
     var list=warHeroList(c,selId);
-    return list.length?'<optgroup label="'+c+'">'+warHeroOpts(list,selId)+'</optgroup>':'';
+    return list.length?'<optgroup label="'+c+'">'+warHeroOpts(list,selId,x)+'</optgroup>':'';
   }).join('');
 }
 
@@ -10221,6 +10245,20 @@ function buildWarTeamCopyText(team, members){
     });
   }
   return lines.join('\n');
+}
+// ── Joiner stars (step15) ──
+// In a rally only the first hero of a joiner counts, and of all joiners the best 4. Stars are kept for the tracked heroes
+// only (war_heroes.joiner); every other joiner hero is old and counts as 5. The site shows the stars and never sorts or
+// chooses by itself: the order of a squad and the heroes are set by hand (user, 31 Dec 2026).
+function warJoiners(){ return WAR_HEROES.filter(function(h){ return h.joiner; }).sort(function(a,b){ return (b.gen||0)-(a.gen||0)||a.name.localeCompare(b.name); }).slice(0,4); }
+function warTracked(id){ return warJoiners().some(function(h){ return h.id===id; }); }
+function warStar(x,id){ var v=x&&x.stars&&x.stars[id]; return v?v.s:null; }
+function warHeroStar(id,v){ return warHeroName(id)+(!warTracked(id)?'':v==null?' –':' '+v+'★'); }
+// ' 5★' for those who may read the list, else nothing
+function warKnownStar(m,al){ var v=warStar(warFind(m.player_name,m.alliance||al),m.hero1); return v==null?'':' '+v+'★'; }
+function warStarCell(x,id){
+  var v=x.stars&&x.stars[id];
+  return v?'<span class="wp-lv'+(v.s===5?' hi':'')+(v.h?' hand':'')+'"'+(v.h?' title="Entered by hand"':'')+'>'+v.s+'<i>★</i></span>':'<span class="wp-lv">–</span>';
 }
 function warSquad(teamId){ return WAR_MEMBERS.filter(function(m){ return m.team_id===teamId; }).sort(function(a,b){ return a.position-b.position; }); }
 function copyWarTeam(teamId){
@@ -10249,7 +10287,7 @@ function renderWarBoard(el, isAdm){
     }
     html+='<div class="team-grid">';
     grouped[al].forEach(function(team){
-      var members=WAR_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
+      var members=warSquad(team.id);
       var heroes=[team.hero1,team.hero2,team.hero3].filter(Boolean).map(warHeroName).map(escHtml).join(' · ');
       html+=
         '<div class="team-card"><div class="team-hdr" style="align-items:center;"><span class="team-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+escHtml(team.team_name)+warTypeBadgeHtml(team)+'</span>'+
@@ -10266,7 +10304,7 @@ function renderWarBoard(el, isAdm){
             members.map(function(m,i){
               return '<div class="ord-row"><span class="ord-n">'+(i+1)+'</span>'+
                 '<span class="ord-kind" style="color:var(--t);font-size:15px;font-weight:600;">'+escHtml(m.player_name)+warFrom(m.alliance)+(isAdm?warOut(m.player_name,m.alliance||team.alliance):'')+'</span>'+
-                '<span class="ord-st">'+(m.hero1?escHtml(warHeroName(m.hero1)):'')+'</span></div>';
+                '<span class="ord-st">'+(m.hero1?escHtml(warHeroName(m.hero1)+warKnownStar(m,team.alliance)):'')+'</span></div>';
             }).join('')
             :'<div class="ord-row"><span class="ord-kind" style="color:var(--t3);">No squad members yet</span></div>')+
         '</div></div>';
@@ -10310,8 +10348,8 @@ function renderFormationFields(prefix, values){
 }
 
 // Only a squad member's first hero matters in the game, so that is all we ask for.
-function renderMemberHeroFields(prefix, values){
-  return '<select class="sel war-h" id="'+prefix+'Hero1" aria-label="First hero">'+warHeroOptsAll(values.hero1||'')+'</select>';
+function renderMemberHeroFields(prefix, values, x){
+  return '<select class="sel war-h" id="'+prefix+'Hero1" aria-label="First hero">'+warHeroOptsAll(values.hero1||'',x)+'</select>';
 }
 
 // Live-caps each percent field against the other two so their sum can
@@ -10404,24 +10442,39 @@ var WAR_MEMBER_ROW_COLORS=[
   {hex:'#b5554a',rgb:'181,85,74'}
 ];
 
-function renderWarMemberRows(){
+// The order is set by hand: the arrows move one place, the number opens a list of places. moved: the row that just moved
+function renderWarMemberRows(moved){
   var wrap=document.getElementById('warMemberRows');
   if(!wrap) return;
+  var n=WAR_EDIT_MEMBERS.length;
   wrap.innerHTML=WAR_EDIT_MEMBERS.map(function(m,idx){
     var c=WAR_MEMBER_ROW_COLORS[idx%WAR_MEMBER_ROW_COLORS.length];
-    return '<div class="card war-mem" style="margin-bottom:8px;padding:10px;border-left:3px solid '+c.hex+';" data-mem-idx="'+idx+'">'+
-      '<span style="font-size:12px;font-weight:800;color:'+c.hex+';background:rgba('+c.rgb+',.18);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;">'+(idx+1)+'</span>'+
+    return '<div class="card war-mem'+(m===moved?' mv':'')+'" style="margin-bottom:8px;padding:10px;border-left:3px solid '+c.hex+';" data-mem-idx="'+idx+'">'+
       '<button type="button" class="war-who" data-idx="'+idx+'">'+warWho({name:m.player_name,alliance:m.alliance})+'</button>'+
       '<button type="button" class="btn btn-d btn-sm warRemoveMember" data-idx="'+idx+'" aria-label="Remove '+escHtml(m.player_name)+'">'+icon('x')+'</button>'+
-      renderMemberHeroFields('warMem_'+idx, m)+
+      '<div class="war-mv">'+
+        '<select class="sel war-pos" data-idx="'+idx+'" aria-label="Place of '+escHtml(m.player_name)+'">'+WAR_EDIT_MEMBERS.map(function(_,j){ return '<option value="'+j+'"'+(j===idx?' selected':'')+'>'+(j+1)+'</option>'; }).join('')+'</select>'+
+        renderMemberHeroFields('warMem_'+idx, m, warFind(m.player_name,m.alliance||warFormAl())||{})+
+        '<button type="button" class="btn btn-g war-up" data-idx="'+idx+'" aria-label="Move '+escHtml(m.player_name)+' up"'+(idx?'':' disabled')+'>'+icon('up')+'</button>'+
+        '<button type="button" class="btn btn-g war-dn" data-idx="'+idx+'" aria-label="Move '+escHtml(m.player_name)+' down"'+(idx<n-1?'':' disabled')+'>'+icon('down')+'</button></div>'+
     '</div>';
   }).join('');
   wrap.querySelectorAll('.war-who').forEach(function(btn){
     btn.addEventListener('click',function(){
       var m=WAR_EDIT_MEMBERS[+btn.dataset.idx];
-      warPicker({title:'Change player',cur:m.player_name,done:function(p){ warKeepRows(); m.player_name=p[0].name; m.alliance=p[0].alliance; renderWarMemberRows(); }});
+      warPicker({title:'Change player',joiners:true,cur:m.player_name,done:function(p){ warKeepRows(); m.player_name=p[0].name; m.alliance=p[0].alliance; if(p[0].hero) m.hero1=p[0].hero; renderWarMemberRows(); }});
     });
   });
+  function move(from,to,again){
+    warKeepRows(); var y=wrap.children[from].getBoundingClientRect().top, m=WAR_EDIT_MEMBERS.splice(from,1)[0]; WAR_EDIT_MEMBERS.splice(to,0,m);
+    renderWarMemberRows(m);
+    var row=wrap.children[to], b=row.querySelector(again); if(b.disabled) b=row.querySelector('.war-pos');
+    if(Math.abs(to-from)===1) window.scrollBy(0,row.getBoundingClientRect().top-y); else row.scrollIntoView({block:'center'}); // the button stays under the finger
+    b.focus({preventScroll:true});
+  }
+  wrap.querySelectorAll('.war-pos').forEach(function(sel){ sel.addEventListener('change',function(){ move(+sel.dataset.idx,+sel.value,'.war-pos'); }); });
+  wrap.querySelectorAll('.war-up').forEach(function(b){ b.addEventListener('click',function(){ move(+b.dataset.idx,+b.dataset.idx-1,'.war-up'); }); });
+  wrap.querySelectorAll('.war-dn').forEach(function(b){ b.addEventListener('click',function(){ move(+b.dataset.idx,+b.dataset.idx+1,'.war-dn'); }); });
   wrap.querySelectorAll('.warRemoveMember').forEach(function(btn){
     btn.addEventListener('click',function(){
       warKeepRows(); WAR_EDIT_MEMBERS.splice(+btn.dataset.idx,1);
@@ -10494,7 +10547,7 @@ function renderWarAdmin(el, isAdm){
   var teamListHtml = WAR_TEAMS.length===0
     ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">'+icon('warteam')+'</div><p>No teams yet. Create your first team below.</p></div>'
     : WAR_TEAMS.map(function(team){
-        var members=WAR_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
+        var members=warSquad(team.id);
         return '<div class="card" style="margin-bottom:10px;">'+
           '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 8px;margin-bottom:6px;">'+
             '<div style="flex:1 1 200px;min-width:0;">'+
@@ -10596,8 +10649,8 @@ function renderWarAdmin(el, isAdm){
   });
 
   document.getElementById('warAddMemberBtn').addEventListener('click',function(){
-    warPicker({title:'Add players',multi:true,done:function(list){
-      warKeepRows(); list.forEach(function(p){ WAR_EDIT_MEMBERS.push({player_name:p.name,alliance:p.alliance,hero1:null,hero2:null,hero3:null}); });
+    warPicker({title:'Add players',joiners:true,multi:true,done:function(list){
+      warKeepRows(); list.forEach(function(p){ WAR_EDIT_MEMBERS.push({player_name:p.name,alliance:p.alliance,hero1:p.hero||null,hero2:null,hero3:null}); });
       renderWarMemberRows();
     }});
   });
@@ -10702,65 +10755,110 @@ function warPool(al){ return (WAR_ROSTER||[]).filter(function(x){ return !al||x.
 function warFormPool(al){ if(WAR_ROSTER===null) return []; return al===warFormAl()?(WAR_ROSTER&&WAR_ROSTER.length?warPool(al):ALL_PLAYERS.filter(function(p){ return p.alliance===al&&p.status!=='pending'; })):warPool(al).concat(WAR_GUESTS.filter(function(x){ return x.alliance===al; })).filter(function(x){ return x.svs==='yes'||x.svs==='maybe'; }); }
 function warFrom(al){ return al?' <span class="war-from" style="color:'+(ALLIANCE_COLORS[al]||'var(--t2)')+';">['+escHtml(al)+']</span>':''; }
 function warAnswered(al){ return warPool(al).some(function(x){ return x.svs==='yes'||x.svs==='maybe'; }); }
-// Player picker. o: {title, multi, cur, done([{name, alliance}])}; alliance null = the team's own.
+// Player picker. o: {title, multi, cur, joiners, done([{name, alliance, hero}])}; alliance null = the team's own.
+// joiners: every player gets a box to choose the first hero in, with the stars of the tracked heroes; hero = the one chosen or null.
+var WAR_FIT=null;
+// A long name gets smaller letters, down to 11px, so that it stays on one line; only what is longer than that wraps.
+function warFitNames(list){
+  var els=list.querySelectorAll('.wp-nm'), w=els.length&&els[0].parentNode.clientWidth; if(!w) return;
+  if(!WAR_FIT) WAR_FIT=document.createElement('canvas').getContext('2d');
+  WAR_FIT.font='700 14.5px '+getComputedStyle(els[0]).fontFamily;
+  els.forEach(function(e){ var x=Math.floor(14.5*(w-1)/WAR_FIT.measureText(e.textContent).width*4)/4; e.style.fontSize=Math.max(11,Math.min(14.5,x))+'px'; e.classList.toggle('one',x>=11); });
+}
 function warPicker(o){
   var own=warFormAl(), multi=!!o.multi, picks=[], q='', al=own;
   if(!own){ toast('Choose the alliance of the team first'); return; }
   var tabs=[own].concat(getAllAlliances().filter(function(a){ return a!==own; }));
   var here=[WAR_LEAD&&WAR_LEAD.name].concat(WAR_EDIT_MEMBERS.map(function(m){ return m.player_name; })).filter(function(n){ return n&&n!==o.cur; });
   var n=function(a,v){ return warFormPool(a).filter(function(x){ return x.svs===v; }).length; };
+  var jo=o.joiners?warJoiners():[], open='';
+  var give=function(name,hero){ return {name:name,alliance:al===own?null:al,hero:hero||null}; };
   var start=function(){ return n(al,'yes')?'yes':n(al,'maybe')?'maybe':al===own?'all':'yes'; }, f=start();
   var m=openModal({title:o.title,focus:'.modal-close',onClose:function(){ WAR_PICK=null; },bodyHtml:
-    '<div class="wp-top"><div class="wp-ch" id="wpAl" role="group" aria-label="Alliance"></div><div class="wp-ch" id="wpF" role="group" aria-label="SvS answer"></div>'+
+    '<div class="wp-top"><div class="wp-ch" id="wpAl" role="group" aria-label="Alliance"></div>'+'<div class="wp-ch" id="wpF" role="group" aria-label="SvS answer"></div>'+
       '<input class="inp" id="wpQ" type="search" placeholder="Search or type a name" aria-label="Search or type a name" autocomplete="off"><div class="wp-note" id="wpNote"></div></div>'+
     '<div class="wp-h" id="wpH"></div><div class="wp-list" id="wpList"></div>'+
     (multi?'<div class="wp-foot"><div class="wp-sel" id="wpSel"></div><button type="button" class="btn btn-p" id="wpAdd"></button></div>':'')});
-  m.panel.classList.add('wp'); if(!multi) m.panel.classList.add('one');
+  m.panel.classList.add('wp'); if(o.joiners) m.panel.classList.add('jo'); if(!multi) m.panel.classList.add('one');
   var el=function(id){ return m.body.querySelector('#'+id); };
   var at=function(name,a){ return picks.findIndex(function(p){ return p.name===name&&(p.alliance||own)===a; }); };
   function chip(on,k,v,t){ return '<button type="button" aria-pressed="'+on+'" data-'+k+'="'+escHtml(v)+'">'+t+'</button>'; }
   function take(name){
-    if(!multi){ m.close(); o.done([{name:name,alliance:al===own?null:al}]); return; }
-    var i=at(name,al); if(i>=0) picks.splice(i,1); else picks.push({name:name,alliance:al===own?null:al});
+    if(!multi){ m.close(); o.done([give(name)]); return; }
+    var i=at(name,al); if(i>=0) picks.splice(i,1); else picks.push(give(name));
+  }
+  // Choosing a hero picks the player too; the same hero again takes only the hero away
+  function takeHero(name,hero){
+    if(!multi){ m.close(); o.done([give(name,hero)]); return; }
+    var p=picks[at(name,al)]; if(!p) picks.push(give(name,hero)); else p.hero=p.hero===hero?null:hero;
+  }
+  function heroOf(name){ var p=picks[at(name,al)]; return p&&p.hero||''; }
+  function starTxt(x,id){ var v=x.stars&&x.stars[id]; return v?'<span'+(v.h?' class="hand"':'')+'>'+v.s+'<i>★</i></span>':'–'; }
+  function short(id){ return escHtml(warHeroName(id).slice(0,3)); }
+  function boxTxt(x){ var h=heroOf(x.name), k=h||(jo.some(function(j){ return j.id===WAR_SORT; })?WAR_SORT:''); return !k?'Hero':warTracked(k)?short(k)+' '+starTxt(x,k):escHtml(warHeroName(k)); }
+  function menu(x){
+    var h=heroOf(x.name), nm=escHtml(x.name), b=function(id,t){ return '<button type="button" data-hero="'+id+'" data-who="'+nm+'" aria-pressed="'+(h===id)+'"><span>'+escHtml(warHeroName(id))+'</span>'+t+'</button>'; };
+    var rest=['Infantry','Lancer','Marksman','Support'].reduce(function(l,c){ return l.concat(warHeroList(c)); },[]).filter(function(y){ return !warTracked(y.id); });
+    return '<div class="wp-mn" role="group" aria-label="First hero of '+nm+'">'+jo.map(function(y){ return b(y.id,starTxt(x,y.id)); }).join('')+(rest.length?(jo.length?'<p>Other heroes</p>':'')+rest.map(function(y){ return b(y.id,'<small>'+y.class+'</small>'); }).join(''):'')+'</div>';
+  }
+  function rowJ(x,used){
+    var on=at(x.name,al)>=0, inn=here.indexOf(x.name)>=0, u=used[x.name], nm=escHtml(x.name), o1=open===x.name, h=heroOf(x.name);
+    return '<div class="wp-r'+(on?' on':'')+(inn?' off':'')+'" data-p="'+nm+'"><button type="button" class="wp-who"'+(multi?' aria-pressed="'+on+'"':'')+(inn?' disabled':'')+'>'+(multi?'<span class="wp-x">'+(on?icon('check'):'')+'</span>':'')+
+      '<span class="wp-n"><span class="wp-nm">'+nm+'</span>'+((q.trim()||f==='all')&&x.svs?svsTag(x.svs):'')+(inn?'<small>in this team</small>':u?'<small class="w">in '+escHtml(u)+'</small>':'')+'</span></button>'+
+      '<button type="button" class="wp-hb'+(h?' set':'')+'" data-hb="'+nm+'" aria-expanded="'+o1+'" aria-label="First hero of '+nm+(h?': '+escHtml(warHeroName(h)):'')+'"'+(inn?' disabled':'')+'><span>'+boxTxt(x)+'</span>'+icon('down')+'</button>'+lvCells(x)+'</div>'+(o1?menu(x):'');
   }
   function draw(){
     var pool=warFormPool(al), used=warUsed(), t=WAR_SORT, want=rsFold(q.trim()), lvl=function(x,k){ return rsLv(x,k)||0; };
     if(f==='all'&&al!==own) f=start();
+    var js=jo.some(function(h){ return h.id===t; }); if(!js&&!TROOP_TYPES.some(function(k){ return k[0]===t; })) t='inf';
+    var key=function(x){ if(!js) return lvl(x,t); var v=warStar(x,t); return v==null?-1:v; };
     el('wpAl').innerHTML=tabs.map(function(a){ return chip(a===al,'al',a,escHtml(a)); }).join('');
     el('wpF').innerHTML=[['yes','Coming '+n(al,'yes')],['maybe','Maybe '+n(al,'maybe')]].concat(al===own?[['all','Everyone '+pool.length]]:[]).map(function(x){ return chip(f===x[0],'f',x[0],x[1]); }).join('');
     // A search looks at everybody who may be picked, whatever the filter
     var rows=pool.filter(function(x){ return want?rsFold(x.name).indexOf(want)>=0||(x.player_id||'').indexOf(want)>=0:f==='all'||x.svs===f; }).sort(function(a,b){
-      return lvl(b,t)-lvl(a,t)||TROOP_TYPES.reduce(function(s,k){ return s+lvl(b,k[0])-lvl(a,k[0]); },0)||a.name.localeCompare(b.name); });
+      return (o.joiners?(here.indexOf(a.name)>=0)-(here.indexOf(b.name)>=0):0)||key(b)-key(a)||TROOP_TYPES.reduce(function(s,k){ return s+lvl(b,k[0])-lvl(a,k[0]); },0)||a.name.localeCompare(b.name); });
     el('wpNote').textContent=WAR_ROSTER===null?'':al===own&&!warAnswered(al)?'Nobody is marked for SvS yet. Mark them in the SvS tab.':'';
-    el('wpH').innerHTML=(multi?'<span></span>':'')+'<span></span>'+TROOP_TYPES.map(function(k){ return '<button type="button" aria-label="Sort by '+k[1]+'" aria-pressed="'+(t===k[0])+'" data-s="'+k[0]+'">'+k[1].slice(0,3)+'</button>'; }).join('');
+    el('wpH').innerHTML=(o.joiners?(jo.length?'<select id="wpHs" class="'+(js?'on':'')+'" aria-label="Sort by the stars of a hero"><option value="">Sort: hero</option>'+jo.map(function(h){ return '<option value="'+h.id+'"'+(t===h.id?' selected':'')+'>'+escHtml(h.name)+' ★</option>'; }).join('')+'</select>':'<span></span>'):(multi?'<span></span>':'')+'<span></span>')+
+      TROOP_TYPES.map(function(k){ return '<button type="button" aria-label="Sort by '+k[1]+'" aria-pressed="'+(t===k[0])+'" data-s="'+k[0]+'">'+k[1].slice(0,3)+'</button>'; }).join('');
     el('wpList').innerHTML=(WAR_ROSTER===null?'<div class="empty"><p>Loading…</p></div>':rows.map(function(x){
+      if(o.joiners) return rowJ(x,used);
       var on=at(x.name,al)>=0, inn=here.indexOf(x.name)>=0, u=used[x.name];
       return '<button type="button" class="wp-r" data-p="'+escHtml(x.name)+'"'+(multi?' aria-pressed="'+on+'"':'')+(inn?' disabled':'')+'>'+(multi?'<span class="wp-x">'+(on?icon('check'):'')+'</span>':'')+
-        '<span class="wp-n">'+escHtml(x.name)+((want||f==='all')&&x.svs?' '+svsTag(x.svs):'')+(inn?'<small>in this team</small>':u?'<small class="w">in '+escHtml(u)+'</small>':'')+'</span>'+
+        '<span class="wp-n"><span class="wp-nm">'+escHtml(x.name)+'</span>'+((want||f==='all')&&x.svs?svsTag(x.svs):'')+(inn?'<small>in this team</small>':u?'<small class="w">in '+escHtml(u)+'</small>':'')+'</span>'+
         lvCells(x)+'</button>';
     }).join('')||(want?'':'<div class="empty"><p>'+(al===own?'Nobody here.':'Nobody from '+escHtml(al)+' is marked as '+(f==='maybe'?'maybe':'coming')+' yet. You can type a name.')+'</p></div>'))+
       (want&&here.indexOf(q.trim())<0&&!pool.some(function(x){ return x.name===q.trim(); })?'<button type="button" class="wp-typed" id="wpTyped">'+icon('plus')+'<span>Use “'+escHtml(q.trim())+'” as typed</span></button>':'');
-    if(multi) foot();
+    warFitNames(el('wpList')); if(multi) foot();
   }
   function foot(){
-    el('wpSel').innerHTML=picks.map(function(p,i){ return '<button type="button" data-out="'+i+'" aria-label="Take '+escHtml(p.name)+' off">'+escHtml(p.name)+warFrom(p.alliance)+' ✕</button>'; }).join('');
+    el('wpSel').innerHTML=picks.map(function(p,i){ return '<button type="button" data-out="'+i+'" aria-label="Take '+escHtml(p.name)+' off">'+escHtml(p.name)+warFrom(p.alliance)+(p.hero?' · '+escHtml(warHeroName(p.hero)):'')+' ✕</button>'; }).join('');
     el('wpAdd').disabled=!picks.length; el('wpAdd').textContent=picks.length?'Add '+picks.length+' player'+(picks.length===1?'':'s'):'Tap players to pick';
   }
   m.body.addEventListener('click',function(e){
-    var b=e.target.closest('button'); if(!b) return;
-    var d=b.dataset, top=el('wpList').scrollTop, keep=false;
+    var b=e.target.closest('button:not(.wp-who),[data-p]'); if(!b||b.classList.contains('off')||b.disabled) return;
+    var d=b.dataset, list=el('wpList'), top=list.scrollTop, keep=false, back='';
     if(b.id==='wpAdd'){ m.close(); o.done(picks); return; }
     if(d.al!=null){ al=d.al; f=start(); }
     else if(d.f){ f=d.f; q=el('wpQ').value=''; }
     else if(d.s) WAR_SORT=d.s;
+    else if(d.hb!=null){ open=open===d.hb?'':d.hb; keep=true; back=d.hb; }
+    else if(d.hero){ takeHero(d.who,d.hero); if(!multi) return; open=''; keep=true; back=d.who; }
     else if(d.out){ picks.splice(+d.out,1); keep=true; }
     else if(b.id==='wpTyped'){ take(q.trim()); if(!multi) return; q=el('wpQ').value=''; }
     else if(d.p!=null){ // one row and the foot, the list stays as it is
       take(d.p); if(!multi) return;
+      if(o.joiners){ open=''; draw(); list.scrollTop=top; var w=row(d.p); if(w) w.querySelector('.wp-who').focus({preventScroll:true}); return; }
       var on=at(d.p,al)>=0; b.setAttribute('aria-pressed',on); b.querySelector('.wp-x').innerHTML=on?icon('check'):''; foot(); return;
     }
-    draw(); el('wpList').scrollTop=keep?top:0;
+    if(!keep) open='';
+    draw(); list.scrollTop=keep?top:0;
+    var r=back&&row(back); if(!r) return;
+    r.querySelector('.wp-hb').focus({preventScroll:true});
+    // an opened menu is seen as a whole
+    var mn=open&&list.querySelector('.wp-mn'), low=mn?mn.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom:0; if(low>0) list.scrollTop+=low+8;
   });
+  function row(name){ return [].find.call(m.body.querySelectorAll('.wp-r'),function(x){ return x.dataset.p===name; }); }
+  m.body.addEventListener('change',function(e){ if(e.target.id==='wpHs'){ WAR_SORT=e.target.value||'inf'; open=''; draw(); el('wpList').scrollTop=0; } });
   el('wpQ').addEventListener('input',function(){ q=this.value; draw(); el('wpList').scrollTop=0; });
   WAR_PICK=draw; draw();
 }
@@ -10811,6 +10909,57 @@ function renderWarSvs(el){
   };
 }
 
+// Joiner stars: choose the hero and the number, then tap the players. The poll in the game lists its voters the same way.
+// el: where to draw; all(): the players this person may enter stars for (from war_roster or roster_list)
+function starsPage(el,all){
+  var jo=warJoiners(), pool=all(), als=getAllAlliances().filter(function(a){ return pool.some(function(x){ return x.alliance===a; }); }), many=als.length>1, keep={};
+  if(!many||als.indexOf(JS_F.al)<0) JS_F.al=''; if(!warTracked(JS_F.h)) JS_F.h=jo[0].id;
+  var chip=function(on,k,v,t){ return '<button type="button" aria-pressed="'+on+'" data-'+k+'="'+escHtml(String(v))+'">'+t+'</button>'; }, q=function(s){ return el.querySelector(s); };
+  el.innerHTML='<div class="js-top">'+(many?'<div class="wp-ch js-a" role="group" aria-label="Alliance"></div>':'')+'<div class="wp-ch js-h" role="group" aria-label="Hero"></div><div class="wp-ch js-n" role="group" aria-label="Stars"></div><div class="wp-ch js-f" role="group" aria-label="Who to show"></div>'+
+    '<input class="inp js-q" type="search" placeholder="Search name or ID" aria-label="Search players" autocomplete="off" value="'+escHtml(JS_F.q)+'"><div class="wp-note"></div></div><div class="js-now" aria-live="polite"></div><div class="js-list" style="--wp:1"></div>';
+  function draw(){
+    var h=JS_F.h, name=warHeroName(h), base=pool.filter(function(x){ return !JS_F.al||x.alliance===JS_F.al; }), want=rsFold(JS_F.q.trim()), ans={yes:0,maybe:1};
+    if(many) q('.js-a').innerHTML=chip(!JS_F.al,'a','','All')+als.map(function(a){ return chip(JS_F.al===a,'a',a,escHtml(a)); }).join('');
+    q('.js-h').innerHTML=jo.map(function(x){ return chip(x.id===h,'h',x.id,escHtml(x.name)); }).join('');
+    q('.js-n').innerHTML=[5,4,3,2,1,0].map(function(v){ return chip(JS_F.v===v,'n',v,v+'★'); }).join('');
+    q('.js-f').innerHTML=chip(JS_F.f==='miss','f','miss','No stars yet '+base.filter(function(x){ return warStar(x,h)==null; }).length)+chip(JS_F.f==='all','f','all','Everyone '+base.length);
+    q('.wp-note').textContent='Tap everybody whose '+name+' has '+JS_F.v+'★. Another tap takes it back. Who is coming to SvS is on top.';
+    q('.js-now').innerHTML='Tapping gives <b>'+escHtml(name)+' '+JS_F.v+'★</b>';
+    var rows=base.filter(function(x){ return want?rsFold(x.name).indexOf(want)>=0||x.player_id.indexOf(want)>=0:JS_F.f==='all'||warStar(x,h)==null||keep[x.player_id]; }).sort(function(a,b){
+      var A=a.svs in ans?ans[a.svs]:2, B=b.svs in ans?ans[b.svs]:2; return A-B||b.power-a.power; });
+    q('.js-list').innerHTML=rows.map(row).join('')||'<div class="empty"><p>'+(want?'Nobody matches.':'Everybody has '+escHtml(name)+' stars.')+'</p></div>';
+  }
+  function row(x){
+    var v=x.stars&&x.stars[JS_F.h], game=v&&!v.h;
+    return '<button type="button" class="wp-r" data-p="'+x.player_id+'" aria-pressed="'+!!(v&&v.h)+'"'+(game?' disabled':'')+'><span class="wp-x">'+(v&&v.h?icon('check'):'')+'</span><span class="wp-n">'+escHtml(x.name)+(many&&!JS_F.al?' '+allianceChip(x.alliance):'')+(x.svs?' '+svsTag(x.svs):'')+(game?'<small>from the game</small>':'')+'</span>'+warStarCell(x,JS_F.h)+'</button>';
+  }
+  // Shows at once and takes it back when the server says no
+  async function set(x){
+    var h=JS_F.h, old=x.stars&&x.stars[h], v=old&&old.s===JS_F.v?null:JS_F.v, put=function(s){ x.stars=Object.assign({},x.stars); if(s) x.stars[h]=s; else delete x.stars[h]; if(el.isConnected&&JS_F.h===h) paint(x); };
+    keep[x.player_id]=true; put(v==null?null:{s:v,h:true});
+    var r=await sb.rpc('roster_set_stars',{p_ids:[x.player_id],p_hero:h,p_stars:v});
+    if(r.error){ put(old); toast('Error: '+r.error.message); }
+  }
+  // One row and the count; the list stays where it is
+  function paint(x){
+    var b=q('[data-p="'+x.player_id+'"]'); if(b){ var f=document.activeElement===b; b.outerHTML=row(x); if(f) q('[data-p="'+x.player_id+'"]').focus({preventScroll:true}); }
+    q('[data-f="miss"]').textContent='No stars yet '+pool.filter(function(y){ return (!JS_F.al||y.alliance===JS_F.al)&&warStar(y,JS_F.h)==null; }).length;
+  }
+  el.onclick=function(e){
+    var b=e.target.closest('button'), d=b&&b.dataset; if(!b||!q('.js-top')) return;
+    if(d.p){ set(pool.find(function(x){ return x.player_id===d.p; })); return; }
+    if(d.n!=null) JS_F.v=+d.n; else if(d.h) JS_F.h=d.h; else if(d.f) JS_F.f=d.f; else if(d.a!=null) JS_F.al=d.a; else return;
+    keep={}; draw();
+  };
+  q('.js-q').addEventListener('input',function(){ JS_F.q=this.value; draw(); });
+  draw();
+}
+function renderWarStars(el){
+  if(WAR_ROSTER===null){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; return; }
+  if(!WAR_ROSTER.length){ renderWarSvs(el); return; }
+  starsPage(el,function(){ return WAR_ROSTER; });
+}
+
 function heroInUse(heroId){
   return WAR_TEAMS.some(function(t){ return [t.hero1,t.hero2,t.hero3].indexOf(heroId)>=0; })
     || WAR_MEMBERS.some(function(m){ return [m.hero1,m.hero2,m.hero3].indexOf(heroId)>=0; });
@@ -10835,7 +10984,7 @@ function renderWarHeroesAdmin(el){
             '<span>'+escHtml(h.name)+'</span>'+(used?'<small>In a team</small>':h.gen?'<small>Gen '+h.gen+'</small>':'')+'</label>';
         }
         return '<div class="card" style="margin-bottom:6px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">'+
-          '<span style="font-size:13px;font-weight:600;">'+escHtml(h.name)+(h.gen?'<small class="war-gen">Gen '+h.gen+'</small>':'')+'</span>'+
+          '<span style="font-size:13px;font-weight:600;">'+escHtml(h.name)+(h.gen?'<small class="war-gen">Gen '+h.gen+'</small>':'')+(h.joiner?' <span class="svs-t" style="--c:var(--gold);">Joiner ★</span>':'')+'</span>'+
           '<div style="display:flex;gap:6px;flex-shrink:0;">'+
             '<button class="btn btn-g btn-sm warHeroEditBtn" data-id="'+h.id+'">'+icon('edit')+'</button>'+
             '<button class="btn btn-d btn-sm warHeroDelBtn" data-id="'+h.id+'">'+icon('trash')+'</button>'+
@@ -10857,6 +11006,8 @@ function renderWarHeroesAdmin(el){
         '</select>'+
       '</div>'+
       '<div class="field"><label class="lbl" for="warHeroGen">Generation (empty = always shown)</label><input class="inp" id="warHeroGen" type="number" inputmode="numeric" min="1" max="99" value="'+(isNew?WAR_GEN||'':e.gen||'')+'"></div>'+
+      '<label class="war-pick" style="margin-bottom:12px;"><input type="checkbox" id="warHeroJoiner"'+(e.joiner?' checked':'')+'><span>Track the joiner stars</span></label>'+
+      '<p class="sh-note" style="margin:-4px 0 12px;">For new joiner heroes, 4 at most. A joiner hero that is not tracked counts as 5★ for everybody.</p>'+
       '<div style="display:flex;gap:8px;">'+
         '<button class="btn btn-p" id="warHeroSaveBtn" style="flex:1;">'+(isNew?'Add Hero':'Save Changes')+'</button>'+
         '<button class="btn btn-g btn-sm" id="warHeroCancelBtn" style="width:auto;padding:13px 18px;">Cancel</button>'+
@@ -10921,18 +11072,20 @@ function renderWarHeroesAdmin(el){
     var errEl=document.getElementById('warHeroFormErr');
     var gen=document.getElementById('warHeroGen').value.trim(); gen=gen===''?null:Number(gen);
     if(!name){ errEl.textContent='Name is required.'; return; }
+    var jo=document.getElementById('warHeroJoiner').checked, others=WAR_HEROES.filter(function(h){ return h.joiner&&h.id!==(WAR_EDIT_HERO&&WAR_EDIT_HERO.id); });
+    if(jo&&others.length>=4){ errEl.textContent='Stars are tracked for 4 heroes already: '+others.map(function(h){ return h.name; }).join(', ')+'. Untick one of them first.'; return; }
     if(gen!==null&&!(Number.isInteger(gen)&&gen>=1&&gen<=99)){ errEl.textContent='Generation must be a number from 1 to 99.'; return; }
     saveBtn.disabled=true; saveBtn.textContent='Saving...';
     if(WAR_EDIT_HERO&&WAR_EDIT_HERO.id){
-      var r=await sb.from('war_heroes').update({name:name,class:cls,gen:gen}).eq('id',WAR_EDIT_HERO.id).select().single();
+      var r=await sb.from('war_heroes').update({name:name,class:cls,gen:gen,joiner:jo}).eq('id',WAR_EDIT_HERO.id).select().single();
       if(r.error){ errEl.textContent='Error: '+r.error.message; saveBtn.disabled=false; saveBtn.textContent='Save Changes'; return; }
       WAR_HEROES=WAR_HEROES.map(function(x){ return x.id===r.data.id?r.data:x; });
     } else {
-      var r=await sb.from('war_heroes').insert({name:name,class:cls,gen:gen}).select().single();
+      var r=await sb.from('war_heroes').insert({name:name,class:cls,gen:gen,joiner:jo}).select().single();
       if(r.error){ errEl.textContent='Error: '+r.error.message; saveBtn.disabled=false; saveBtn.textContent='Add Hero'; return; }
       WAR_HEROES.push(r.data);
     }
-    WAR_EDIT_HERO=undefined; toast(WAR_GEN&&gen>WAR_GEN?'✅ Saved! Shows from Gen '+gen:'✅ Saved!'); renderWarHeroesAdmin(el);
+    WAR_EDIT_HERO=undefined; WAR_ROSTER=null; toast(WAR_GEN&&gen>WAR_GEN?'✅ Saved! Shows from Gen '+gen:'✅ Saved!'); render();
   });
 
   el.querySelectorAll('.warHeroEditBtn').forEach(function(btn){
