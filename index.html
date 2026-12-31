@@ -3618,7 +3618,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v103'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v104'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -6944,7 +6944,7 @@ function renderWarTeamGuideContent(rc){
     html+=guideStep('•','Create, edit, and delete the teams of your own alliance in the <strong>Admin</strong> tab. <strong>Add players</strong> opens the player list: tap several, then add them at once. Tap Inf, Lan or Mar to sort by that level. The <strong>Hero</strong> box next to a name opens the heroes with the stars of the new joiners; choosing one picks the player too. <strong>Sort: hero</strong> puts the most stars of a hero on top. It shows who is coming; <strong>Everyone</strong> opens your whole alliance. For somebody from <strong>another alliance</strong>, tap that alliance at the top. A name that is not on the list can be typed in the search box.');
     html+=guideStep('•','Mark in the <strong>SvS</strong> tab who can fight: Yes, Maybe or No. After the battle, <strong>Clear answers</strong> starts over.');
     html+=guideStep('•','Enter the stars of the new joiner heroes in the <strong>Stars</strong> tab: choose the hero and the stars, then tap the players. Stars that come from the game cannot be changed. Which heroes are tracked is set in <strong>Heroes</strong> (edit a hero); every other joiner hero counts as 5★.');
-    html+=guideStep('•','<strong>+ Add defense</strong> (or attack) in the team form gives the team a second formation with its own heroes and percentages. Players and order are shared. In the second one every player brings the same hero as in the first until you choose another.');
+    html+=guideStep('•','<strong>+ Add defense</strong> (or attack) in the team form gives the team a second formation with its own heroes and percentages. Players and order are shared. The second one starts as a copy; after that the heroes of attack and defense are separate, a change in one never changes the other. <strong>Edit</strong> opens the formation that the card shows.');
     html+=guideStep('•','You set the order of the squad: the arrows move a player one place, a tap on the number opens the list of places. The site never changes the order.');
     html+=guideStep('•','<strong>Edit</strong> changes a team, <strong>New team</strong> (Admin tab) makes one. After saving you are back in the Teams tab, at that team. <strong>Duplicate</strong> (Admin tab, two pages with a plus) makes a new team from it and leaves the old one as it is.');
     html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). All alliances share it. Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
@@ -10499,11 +10499,12 @@ function readFormation(prefix){
   };
 }
 
-// Only the formation on screen is read; in the second one the same hero counts as "same"
+// Only the formation on screen is read and the other one is never changed: a hero of the second formation is always
+// stored as its own, also when it is the same. An empty second one starts with the hero of the first
 function readMemberHeroes(prefix,m){
   var v=document.getElementById(prefix+'Hero1').value||null;
-  if(WAR_F&&WAR_F.alt) return {alt_hero:v===m.hero1?null:v};
-  return {hero1:v,hero2:null,hero3:null,alt_hero:m.alt_hero===v?null:m.alt_hero||null};
+  if(WAR_F&&WAR_F.alt) return {alt_hero:v||m.hero1||null};
+  return {hero1:v,hero2:null,hero3:null,alt_hero:m.alt_hero||(WAR_F&&WAR_F.second?v:null)};
 }
 
 function setFormationFields(prefix, values){
@@ -10534,13 +10535,13 @@ function warFormSides(){
   document.getElementById('warSides').innerHTML=warSeg(two?['Attack','Defense']:[t],t,'data-form')+
     '<button type="button" class="link-btn" id="warSideOff">'+(two?'Remove '+t.toLowerCase():'Make it '+(isAtk?'a defense':'an attack')+' team')+'</button>';
   lbl.style.color=isAtk?'var(--red-t)':'var(--steel)'; lbl.textContent=t+' Formation';
-  document.getElementById('warSquadNote').textContent=two?'(the same players in attack and defense, only their first hero can differ)':'(first hero only, everyone follows the ratio above)';
+  document.getElementById('warSquadNote').innerHTML=two?'<b style="color:'+lbl.style.color+'">· '+t+' heroes</b> (same players in both, each with an own hero)':'(first hero only, everyone follows the ratio above)';
   setFormationFields('warTeam',WAR_F[WAR_F.alt?'second':'main']); renderWarMemberRows();
 }
 // Show a formation; the first time it starts as a copy of the other one
 function warFormShow(type){
   warFormKeep(); WAR_F.alt=type!==WAR_F.type;
-  if(WAR_F.alt&&!WAR_F.second) WAR_F.second=Object.assign({},WAR_F.main);
+  if(WAR_F.alt&&!WAR_F.second){ WAR_F.second=Object.assign({},WAR_F.main); WAR_EDIT_MEMBERS.forEach(function(m){ m.alt_hero=m.hero1; }); }
   warFormSides();
 }
 function warFormOff(){
@@ -10571,6 +10572,13 @@ var WAR_MEMBER_ROW_COLORS=[
   {hex:'#b5554a',rgb:'181,85,74'}
 ];
 
+// Under each player: the hero of the formation that is not on screen
+function warOtherHero(m){
+  if(!WAR_F||!WAR_F.second) return '';
+  var h=WAR_F.alt?m.hero1:m.alt_hero, o=WAR_F.alt?WAR_F.type:warOther(WAR_F.type);
+  return '<div class="war-same">'+o+': '+(h?escHtml(warHeroStar(h,warStar(warFind(m.player_name,m.alliance||warFormAl()),h))):WAR_F.alt?'no hero yet':'starts with the same hero')+'</div>';
+}
+
 // The order is set by hand: the arrows move one place, the number opens a list of places. moved: the row that just moved
 function renderWarMemberRows(moved){
   var wrap=document.getElementById('warMemberRows');
@@ -10586,7 +10594,7 @@ function renderWarMemberRows(moved){
         renderMemberHeroFields('warMem_'+idx, m, warFind(m.player_name,m.alliance||warFormAl())||{})+
         '<button type="button" class="btn btn-g war-up" data-idx="'+idx+'" aria-label="Move '+escHtml(m.player_name)+' up"'+(idx?'':' disabled')+'>'+icon('up')+'</button>'+
         '<button type="button" class="btn btn-g war-dn" data-idx="'+idx+'" aria-label="Move '+escHtml(m.player_name)+' down"'+(idx<n-1?'':' disabled')+'>'+icon('down')+'</button></div>'+
-      (!WAR_F||!WAR_F.alt?'':'<div class="war-same">'+(!m.alt_hero||m.alt_hero===m.hero1?'Same as '+WAR_F.type.toLowerCase():WAR_F.type+': '+(m.hero1?escHtml(warHeroStar(m.hero1,warStar(warFind(m.player_name,m.alliance||warFormAl()),m.hero1))):'no hero yet'))+'</div>')+
+      warOtherHero(m)+
     '</div>';
   }).join('');
   wrap.querySelectorAll('.war-who').forEach(function(btn){
@@ -10649,10 +10657,11 @@ function loadWarTeamIntoForm(team,back){
   document.getElementById('warTeamName').value=team.team_name;
   setWarAlliance(team.alliance);
   setWarLeader(team.leader_name,team.leader_alliance);
-  warFormStart(team); warFormSides();
+  warFormStart(team); WAR_F.alt=back==='board'&&warHas2(team)&&!!WAR_SIDE[team.id]; // the formation that the card shows
+  warFormSides();
   var members=WAR_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
   WAR_EDIT_MEMBERS=members.map(function(m){
-    return {player_name:m.player_name,alliance:m.alliance||null,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3,alt_hero:m.alt_hero||null};
+    return {player_name:m.player_name,alliance:m.alliance||null,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3,alt_hero:warHas2(team)?warHero2(m)||null:null};
   });
   renderWarMemberRows(); warFormPlayers();
   warFormOpen(back);
@@ -10678,7 +10687,7 @@ function duplicateWarTeam(teamId){
   WAR_TAB='admin';
   WAR_EDIT_TEAM=null; // null => Save will INSERT a new row, not UPDATE
   WAR_EDIT_MEMBERS=members.map(function(m){
-    return {player_name:m.player_name,alliance:m.alliance||null,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3,alt_hero:m.alt_hero||null};
+    return {player_name:m.player_name,alliance:m.alliance||null,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3,alt_hero:warHas2(team)?warHero2(m)||null:null};
   });
   render(); // rebuild the module DOM with a fresh (empty) admin form
 
@@ -10824,7 +10833,7 @@ function renderWarAdmin(el, isAdm){
       if(WAR_F.alt!==(bad===1)) warFormShow(bad?warOther(WAR_F.type):WAR_F.type);
       errEl.textContent=(WAR_F.second?warFormType():'Formation')+' percentages must sum to 100%.'; return;
     }
-    var members=WAR_EDIT_MEMBERS.map(function(m,i){ return {player_name:m.player_name,alliance:m.alliance||null,position:i+1,hero1:m.hero1||null,hero2:null,hero3:null,alt_hero:WAR_F.second&&m.alt_hero!==m.hero1?m.alt_hero||null:null}; });
+    var members=WAR_EDIT_MEMBERS.map(function(m,i){ return {player_name:m.player_name,alliance:m.alliance||null,position:i+1,hero1:m.hero1||null,hero2:null,hero3:null,alt_hero:WAR_F.second?warHero2(m)||null:null}; });
 
     var saveLbl=saveBtn.textContent, side=WAR_F.alt&&!!WAR_F.second; saveBtn.disabled=true; saveBtn.textContent='Saving...';
     try{
