@@ -139,9 +139,20 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 .js-top{display:grid;gap:8px;margin-bottom:8px;}.js-top .js-n button{flex:1 1 0;}.js-list{border-radius:14px;overflow:hidden;border:1px solid var(--b);}.js-list .wp-r:last-child{border-bottom:0;}
 .js-list .wp-r:disabled{opacity:.7;}
 .js-now{position:sticky;top:calc(46px + var(--safe-t));z-index:20;padding:9px 14px;font-size:13px;font-weight:600;color:var(--t2);background:var(--bg);border-bottom:1px solid var(--b2);}.js-now b{color:var(--t);}.modal-panel .js-now{top:0;background:#0b1a27;}
+/* The site's own menu instead of the phone's list (selectMenu). The closed box stays a select; taps go past it */
+#warContent select,.modal-panel.wp select{pointer-events:none;}
+@media(pointer:coarse){#warContent,.modal-panel.wp{cursor:pointer;}} /* iPhones send a tap on plain boxes to the page only then */
+.modal-overlay.sm-ov{display:block;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;touch-action:none;padding:0;animation:none;}
+.sm-box{position:fixed;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:13px;border:1.5px solid rgba(159,199,235,.62);background:#0c1d2b;box-shadow:0 16px 40px rgba(0,0,0,.6);}
+.sm-box button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 14px;border:0;border-bottom:1px solid rgba(150,186,220,.2);background:none;color:var(--t);font-family:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer;}.sm-box button:last-child{border-bottom:0;}
+.sm-box button span{min-width:0;overflow-wrap:anywhere;}.sm-box small{flex:none;font-size:13px;font-weight:600;color:var(--t2);}.sm-box small.st{font-size:14.5px;font-weight:800;color:var(--t);}.sm-box i{font-style:normal;color:var(--gold);}.sm-box .hand{text-decoration:underline dashed 1px;text-underline-offset:3px;}
+.sm-box button[aria-selected=true]{background:var(--gold);color:#04101b;}.sm-box button[aria-selected=true] small,.sm-box button[aria-selected=true] i{color:#04101b;}.sm-box button:focus-visible{outline-offset:-3px;}
+.sm-box p{position:sticky;top:0;margin:0;padding:9px 14px 6px;font-size:12px;font-weight:700;color:var(--gold);background:#0c1d2b;}
 /* War Team Builder: clearer edges, so that boxes next to and inside each other can be told apart (user, 1 Jan 2027) */
 #warContent,.modal-panel.wp{--b:rgba(150,186,220,.3);--b2:rgba(150,186,220,.48);}
-#warContent .card,#warContent .group{border:1.5px solid var(--b2);}#warContent>.card,#warContent .team-card>.group{border:2px solid rgba(159,199,235,.62);}#warContent>.card{margin-bottom:18px!important;}
+#warContent .card,#warContent .group{border:1.5px solid var(--b2);}#warContent>.card,#warListWrap>.card,#warFormCard,#warContent .team-card>.group{border:2px solid rgba(159,199,235,.62);}#warContent>.card,#warListWrap>.card{margin-bottom:18px!important;}
+#warContent .team-card,#warListWrap>.card,#warFormWrap{scroll-margin-top:calc(64px + var(--safe-t));}.war-form-t{font-size:19px;font-weight:700;line-height:1.3;color:var(--t);margin:2px 0 12px;overflow-wrap:anywhere;}
+#warContent .team-card.just-saved>.group{animation:warSaved 2.4s ease-out;}@keyframes warSaved{0%,45%{border-color:var(--green);box-shadow:0 0 0 3px rgba(127,190,140,.38);}100%{box-shadow:0 0 0 3px transparent;}}
 #warContent .btn-g{background:rgba(159,199,235,.12);}#warContent .btn-d{border-color:rgba(221,138,127,.55);}
 .war-sg{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:13px;border:1px solid var(--b);background:var(--surface2);}.war-sg button{flex:1;min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--t2);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
 .war-sg .atk[aria-pressed=true]{background:rgba(181,85,74,.28);color:var(--red-t);box-shadow:inset 0 0 0 1px var(--red-t);}.war-sg .def[aria-pressed=true]{background:rgba(163,179,194,.2);color:var(--steel);box-shadow:inset 0 0 0 1px var(--steel);}.war-sg .add{border:1px dashed var(--b2);color:var(--gold);}
@@ -3368,6 +3379,7 @@ var WAR_TEAMS   = []; // war_teams
 var WAR_MEMBERS = []; // war_team_members
 var WAR_TAB     = 'board'; // board | svs | stars | admin | heroes
 var WAR_EDIT_TEAM    = null; // null=new, obj=editing (war_teams row)
+var WAR_BACK         = 'admin'; // where Cancel goes: board | admin
 var WAR_EDIT_MEMBERS = []; // in-memory squad rows while editing/creating a team
 var WAR_EDIT_HERO    = undefined; // undefined=hidden, {}=new, obj=editing
 var WAR_GEN          = null; // current generation (war_settings), null = show all heroes
@@ -3606,7 +3618,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v102'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v103'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -3695,6 +3707,56 @@ function openModal(opts){
   setTimeout(function(){ var f=panel.querySelector(opts.focus||'input:not([type=hidden]),textarea,button.btn,.modal-close'); if(f) f.focus(); },0);
   return {close:close,panel:panel,body:bodyEl};
 }
+
+// ── MENU OF A SELECT ─────────────────────────────────────
+// War Team Builder opens the site's own menu where the phone would show its list (user, 1 Jan 2027). The select stays in
+// place and keeps its value, a choice sends the usual change event, so the pages do not know the difference.
+// On an option: data-menu = other words for the menu, data-hand = stars entered by hand. 5★, – and Gen 8 go to the right.
+function selectMenu(sel){
+  if(document.querySelector('.sm-ov')) return;
+  var ov=document.createElement('div'); ov.className='modal-overlay sm-ov';
+  function row(o){
+    var t=o.dataset.menu||o.textContent, m=/^(.*?)(?: · (Gen \d+|[^·]+)| (\d)★| (–))$/.exec(t);
+    var end=!m?'':m[3]?'<small class="st'+(o.hasAttribute('data-hand')?' hand':'')+'">'+m[3]+'<i>★</i></small>':'<small>'+escHtml(m[2]||m[4])+'</small>';
+    return '<button type="button" role="option" aria-selected="'+o.selected+'" data-i="'+[].indexOf.call(sel.options,o)+'"'+(o.disabled?' disabled':'')+'><span>'+escHtml(m?m[1]:t)+'</span>'+end+'</button>';
+  }
+  ov.innerHTML='<div class="sm-box" role="listbox" aria-label="'+escHtml(sel.getAttribute('aria-label')||(sel.labels&&sel.labels[0]&&sel.labels[0].textContent)||'Choose')+'">'+[].map.call(sel.children,function(c){
+    return c.tagName==='OPTGROUP'?'<p>'+escHtml(c.label)+'</p>'+[].map.call(c.children,row).join(''):row(c); }).join('')+'</div>';
+  document.body.appendChild(ov);
+  var box=ov.firstElementChild, a=sel.getBoundingClientRect(), W=document.documentElement.clientWidth, H=window.innerHeight, w=Math.min(W-20,Math.max(a.width,sel.options.length>1&&sel.classList.contains('war-pos')?96:240));
+  // Below the box, or above it when there is more room
+  var under=H-a.bottom-14, over=a.top-14, up=under<Math.min(box.scrollHeight,280)&&over>under;
+  box.style.width=w+'px'; box.style.left=Math.max(10,Math.min(a.left,W-10-w))+'px'; box.style.maxHeight=Math.min(up?over:under,380)+'px';
+  if(up) box.style.bottom=(H-a.top+4)+'px'; else box.style.top=(a.bottom+4)+'px';
+  var cur=box.querySelector('[aria-selected=true]')||box.querySelector('button');
+  if(cur){ box.scrollTop=cur.offsetTop-box.clientHeight/2+cur.offsetHeight/2; cur.focus({preventScroll:true}); }
+  function close(){ document.removeEventListener('keydown',key,true); window.removeEventListener('resize',close); ov.remove(); if(sel.isConnected) sel.focus({preventScroll:true}); }
+  function key(e){
+    if(['Escape','Tab','ArrowDown','ArrowUp'].indexOf(e.key)<0) return;
+    e.preventDefault(); e.stopImmediatePropagation(); // not for the dialog below
+    if(e.key==='Escape'||e.key==='Tab'){ close(); return; }
+    var l=[].slice.call(box.querySelectorAll('button:not([disabled])')), n=l[l.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1)]; if(n) n.focus();
+  }
+  document.addEventListener('keydown',key,true); window.addEventListener('resize',close);
+  ov.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b){ if(e.target===ov) close(); return; }
+    var i=+b.dataset.i, same=sel.selectedIndex===i; close(); if(same||!sel.isConnected) return;
+    sel.selectedIndex=i; sel.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+}
+(function(){
+  var IN='#warContent,.modal-panel.wp';
+  // The selects let taps through (CSS), so the tap is found by its place
+  document.addEventListener('click',function(e){
+    var root=e.isTrusted&&e.detail&&e.target.closest&&e.target.closest(IN); if(!root||e.target.closest('button,a,input')) return;
+    var s=[].find.call(root.querySelectorAll('select'),function(x){ var r=x.getBoundingClientRect(); return !x.disabled&&r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; });
+    if(s) selectMenu(s);
+  });
+  document.addEventListener('keydown',function(e){
+    if([' ','Enter','ArrowDown','ArrowUp'].indexOf(e.key)<0||!e.target.matches||!e.target.matches('select')||!e.target.closest(IN)) return;
+    e.preventDefault(); selectMenu(e.target);
+  });
+})();
 
 // Styled replacement for window.confirm(). Resolves true only on the confirm button.
 // opts: { title, confirmLabel, cancelLabel, requireTyped:'WORD', danger (default true) }
@@ -6884,7 +6946,7 @@ function renderWarTeamGuideContent(rc){
     html+=guideStep('•','Enter the stars of the new joiner heroes in the <strong>Stars</strong> tab: choose the hero and the stars, then tap the players. Stars that come from the game cannot be changed. Which heroes are tracked is set in <strong>Heroes</strong> (edit a hero); every other joiner hero counts as 5★.');
     html+=guideStep('•','<strong>+ Add defense</strong> (or attack) in the team form gives the team a second formation with its own heroes and percentages. Players and order are shared. In the second one every player brings the same hero as in the first until you choose another.');
     html+=guideStep('•','You set the order of the squad: the arrows move a player one place, a tap on the number opens the list of places. The site never changes the order.');
-    html+=guideStep('•','<strong>Edit</strong> changes a team. <strong>Duplicate</strong> (Admin tab, two pages with a plus) makes a new team from it and leaves the old one as it is.');
+    html+=guideStep('•','<strong>Edit</strong> changes a team, <strong>New team</strong> (Admin tab) makes one. After saving you are back in the Teams tab, at that team. <strong>Duplicate</strong> (Admin tab, two pages with a plus) makes a new team from it and leaves the old one as it is.');
     html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). All alliances share it. Set the <strong>current generation</strong> there: heroes of later generations stay hidden until you raise it. <strong>Select</strong> deletes several at once. A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
   }
   rc.innerHTML=html;
@@ -10220,19 +10282,21 @@ function warHeroList(cls, keepId){
 // x: the player, to show the stars of the tracked joiner heroes instead of the generation
 function warHeroOpts(list, selId, x){
   return list.map(function(h){
-    return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+'>'+(x&&h.joiner?escHtml(warHeroStar(h.id,warStar(x,h.id))):escHtml(h.name)+(h.gen?' · Gen '+h.gen:''))+'</option>';
+    return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+(x&&x.stars&&x.stars[h.id]&&x.stars[h.id].h?' data-hand':'')+'>'+(x&&h.joiner?escHtml(warHeroStar(h.id,warStar(x,h.id))):escHtml(h.name)+(h.gen?' · Gen '+h.gen:''))+'</option>';
   }).join('');
 }
 // Options for one class-locked hero slot (see renderFormationFields).
 function warHeroOptsForClass(cls, selId){
-  return '<option value="">'+cls+' hero</option>'+warHeroOpts(warHeroList(cls,selId),selId);
+  return '<option value="" data-menu="No hero">'+cls+' hero</option>'+warHeroOpts(warHeroList(cls,selId),selId);
 }
 // Options for a squad member's only hero, of any class (see renderMemberHeroFields).
 // none: the text of the empty choice
 function warHeroOptsAll(selId, x, none){
-  return '<option value="">'+(none||'First hero')+'</option>'+['Infantry','Lancer','Marksman','Support'].map(function(c){
-    var list=warHeroList(c,selId);
-    return list.length?'<optgroup label="'+c+'">'+warHeroOpts(list,selId,x)+'</optgroup>':'';
+  // The heroes with stars first, like the Hero box of the picker
+  var jo=!x?[]:warJoiners().filter(function(h){ return !WAR_GEN||!h.gen||h.gen<=WAR_GEN||h.id===selId; }), groups=[['With stars',jo]].concat(['Infantry','Lancer','Marksman','Support'].map(function(c){
+    return [c,warHeroList(c,selId).filter(function(h){ return jo.indexOf(h)<0; })]; }));
+  return '<option value="" data-menu="'+(none==null?'No hero':'Same as '+WAR_F.type.toLowerCase()+(none?' · '+none:''))+'">'+(none||'First hero')+'</option>'+groups.map(function(g){
+    return g[1].length?'<optgroup label="'+g[0]+'">'+warHeroOpts(g[1],selId,x)+'</optgroup>':'';
   }).join('');
 }
 
@@ -10316,7 +10380,7 @@ function renderWarBoard(el, isAdm){
       var two=warHas2(team), alt=two&&!!WAR_SIDE[team.id], v=warView(team,alt), members=warSquadView(team,alt);
       var heroes=[v.hero1,v.hero2,v.hero3].filter(Boolean).map(warHeroName).map(escHtml).join(' · ');
       html+=
-        '<div class="team-card"><div class="team-hdr" style="align-items:center;"><span class="team-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+escHtml(team.team_name)+(two?'':warTypeBadgeHtml(team))+'</span>'+
+        '<div class="team-card" data-team-card="'+team.id+'"><div class="team-hdr" style="align-items:center;"><span class="team-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+escHtml(team.team_name)+(two?'':warTypeBadgeHtml(team))+'</span>'+
           (isAdm?'<button class="link-btn warEditBoard" data-id="'+team.id+'" aria-label="Edit '+escHtml(team.team_name)+'">'+ico('edit')+'Edit</button>':'')+
           (two?'':'<button class="icon-btn warCopyTeam" data-id="'+team.id+'" aria-label="Copy '+escHtml(team.team_name)+'">'+icon('copy')+'</button>')+
         '</div>'+(two?warSeg(['Attack','Defense'],v.formation_type,'data-team="'+team.id+'" data-side'):'')+
@@ -10357,7 +10421,7 @@ function renderWarBoard(el, isAdm){
     el.querySelectorAll('.warEditBoard').forEach(function(btn){
       btn.addEventListener('click',function(){
         var team=WAR_TEAMS.find(function(t){ return t.id===btn.dataset.id; }); if(!team) return;
-        WAR_TAB='admin'; WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; render(); loadWarTeamIntoForm(team);
+        WAR_TAB='admin'; WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; render(); loadWarTeamIntoForm(team,'board');
       });
     });
   }
@@ -10562,9 +10626,26 @@ function setWarLeader(name,al){
   document.getElementById('warLeaderBtn').innerHTML=warWho(WAR_LEAD,'Pick the rally leader');
 }
 
-function loadWarTeamIntoForm(team){
+// The form takes the place of the list, so it is always clear whether a team is changed or a new one is made
+function warFormOpen(back){
+  WAR_BACK=back||'admin';
+  document.getElementById('warListWrap').hidden=true;
+  document.getElementById('warFormWrap').hidden=false;
+  document.getElementById('warFormTitle').textContent=WAR_EDIT_TEAM?'Editing: '+WAR_EDIT_TEAM.team_name:'New team';
+  document.getElementById('warSaveTeam').textContent=WAR_EDIT_TEAM?'Save changes':'Create team';
+  document.getElementById('warFormWrap').scrollIntoView({block:'start'});
+}
+// Leaves the form for the Teams or the Admin tab, at the card of that team
+function warFormLeave(tab,id,saved){
+  WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_LEAD=null; WAR_TAB=tab; render();
+  var c=id&&document.querySelector('[data-team-card="'+id+'"]');
+  if(!c){ window.scrollTo(0,0); return; }
+  c.scrollIntoView({block:'start'});
+  if(saved) c.classList.add('just-saved');
+}
+
+function loadWarTeamIntoForm(team,back){
   WAR_EDIT_TEAM=team;
-  document.getElementById('warFormTitle').textContent='Edit Team';
   document.getElementById('warTeamName').value=team.team_name;
   setWarAlliance(team.alliance);
   setWarLeader(team.leader_name,team.leader_alliance);
@@ -10574,8 +10655,7 @@ function loadWarTeamIntoForm(team){
     return {player_name:m.player_name,alliance:m.alliance||null,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3,alt_hero:m.alt_hero||null};
   });
   renderWarMemberRows(); warFormPlayers();
-  document.getElementById('warCancelEdit').style.display='';
-  document.getElementById('warFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+  warFormOpen(back);
 }
 
 // Duplicate Team: source rows are already in memory (loaded via loadAll()),
@@ -10602,13 +10682,12 @@ function duplicateWarTeam(teamId){
   });
   render(); // rebuild the module DOM with a fresh (empty) admin form
 
-  document.getElementById('warFormTitle').textContent='Add New Team';
   document.getElementById('warTeamName').value=warCopyName(team);
   setWarAlliance(team.alliance);
   setWarLeader(team.leader_name,team.leader_alliance);
   warFormStart(team); warFormSides();
   renderWarMemberRows(); warFormPlayers();
-  document.getElementById('warFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+  warFormOpen();
   toast('This will be a new team. To change the old one, use Edit.');
 }
 
@@ -10616,10 +10695,10 @@ function renderWarAdmin(el, isAdm){
   // The form starts empty, so an edit that was left by changing tabs must not be saved over by a new team
   if(WAR_EDIT_TEAM){ WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; } WAR_LEAD=null; WAR_FORM_AL=''; warFormStart(null);
   var teamListHtml = WAR_TEAMS.length===0
-    ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">'+icon('warteam')+'</div><p>No teams yet. Create your first team below.</p></div>'
+    ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">'+icon('warteam')+'</div><p>No teams yet. Tap New team to create the first one.</p></div>'
     : WAR_TEAMS.map(function(team){
         var members=warSquad(team.id);
-        return '<div class="card" style="margin-bottom:10px;">'+
+        return '<div class="card" data-team-card="'+team.id+'" style="margin-bottom:10px;">'+
           '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 8px;margin-bottom:6px;">'+
             '<div style="flex:1 1 200px;min-width:0;">'+
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">'+
@@ -10642,10 +10721,11 @@ function renderWarAdmin(el, isAdm){
       }).join('');
 
   el.innerHTML=
-    '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:10px;">Current Teams</div>'+
-    teamListHtml+
-    '<div style="height:1px;background:rgba(255,255,255,.07);margin:16px 0;"></div>'+
-    '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:10px;" id="warFormTitle">Add New Team</div>'+
+    '<div id="warListWrap"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">'+
+      '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);">Current Teams</div>'+
+      '<button class="btn btn-p btn-sm" id="warNewTeam" style="width:auto;">'+ico('plus')+'New team</button></div>'+
+    teamListHtml+'</div>'+
+    '<div id="warFormWrap" hidden><div class="war-form-t" id="warFormTitle" role="heading" aria-level="2">New team</div>'+
     '<div id="warFormCard" class="card" style="margin-bottom:12px;">'+
       '<div class="field"><label class="lbl">Team Name</label>'+
         '<input class="inp" id="warTeamName" placeholder="e.g. Rally Alpha" autocomplete="off">'+
@@ -10665,13 +10745,14 @@ function renderWarAdmin(el, isAdm){
         '<button class="btn btn-g btn-sm" id="warAddMemberBtn" style="margin-top:6px;">'+ico('plus')+'Add players</button>'+
       '</div>'+
       '<div style="display:flex;gap:8px;margin-top:10px;">'+
-        '<button class="btn btn-p" id="warSaveTeam" style="flex:1;">Save Team</button>'+
-        '<button class="btn btn-g" id="warCancelEdit" style="display:none;flex:1;">Cancel</button>'+
+        '<button class="btn btn-p" id="warSaveTeam" style="flex:1;">Create team</button>'+
+        '<button class="btn btn-g" id="warCancelEdit" style="flex:1;">Cancel</button>'+
       '</div>'+
       '<div class="err" id="warFormErr"></div>'+
-    '</div>';
+    '</div></div>';
 
   bindFormationFields('warTeam');
+  document.getElementById('warNewTeam').addEventListener('click',function(){ warFormOpen(); });
   document.getElementById('warSides').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     if(b.id==='warSideOff') warFormOff(); else warFormShow(b.dataset.form);
@@ -10716,8 +10797,7 @@ function renderWarAdmin(el, isAdm){
   });
 
   document.getElementById('warCancelEdit').addEventListener('click',function(){
-    WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_LEAD=null;
-    renderWarAdmin(el, isAdm);
+    warFormLeave(WAR_BACK,WAR_EDIT_TEAM&&WAR_EDIT_TEAM.id);
   });
 
   document.getElementById('warAddMemberBtn').addEventListener('click',function(){
@@ -10746,7 +10826,7 @@ function renderWarAdmin(el, isAdm){
     }
     var members=WAR_EDIT_MEMBERS.map(function(m,i){ return {player_name:m.player_name,alliance:m.alliance||null,position:i+1,hero1:m.hero1||null,hero2:null,hero3:null,alt_hero:WAR_F.second&&m.alt_hero!==m.hero1?m.alt_hero||null:null}; });
 
-    saveBtn.disabled=true; saveBtn.textContent='Saving...';
+    var saveLbl=saveBtn.textContent, side=WAR_F.alt&&!!WAR_F.second; saveBtn.disabled=true; saveBtn.textContent='Saving...';
     try{
       var f=WAR_F.main;
       var teamRow={
@@ -10781,13 +10861,13 @@ function renderWarAdmin(el, isAdm){
         WAR_MEMBERS=WAR_MEMBERS.concat(mIns.data);
       }
 
-      WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_LEAD=null;
       toast('✅ Team saved!');
-      renderWarAdmin(el, isAdm);
+      // Whoever went to another page while it was saving stays there
+      if(document.body.contains(saveBtn)){ WAR_SIDE[teamId]=side; warFormLeave('board',teamId,true); }
     } catch(e){
       errEl.textContent='Error: '+(e.message||'Unknown error');
     } finally {
-      saveBtn.disabled=false; saveBtn.textContent='Save Team';
+      saveBtn.disabled=false; saveBtn.textContent=saveLbl;
     }
   });
 }
