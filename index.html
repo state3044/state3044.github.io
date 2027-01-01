@@ -163,6 +163,8 @@ input[type=checkbox]:not(.sw):checked{border-color:#9fc7eb;background:#9fc7eb ur
 #warContent .team-card.atk>.group{border-color:rgba(221,138,127,.72);}.war-cp{display:flex;gap:8px;margin:-4px 0 30px;}.war-cp .btn{flex:1;min-width:0;padding-left:6px;padding-right:6px;}
 .war-tl{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;color:var(--t2);font-variant-numeric:tabular-nums;}.war-tl b{color:var(--t);font-weight:700;}.war-tl b.low{color:#f2935c;}.war-tl .no{color:var(--t3);}
 .war-tl>span:not(.no),.team-card .war-pcts>span{min-width:80px;}.team-card .war-pcts{gap:10px;}.war-lead .war-tl{margin-top:3px;}.team-card .ord-row:has(.war-tl){flex-wrap:wrap;row-gap:3px;}.ord-row .war-tl{flex:0 0 100%;padding-left:32px;}
+.war-sug{padding:12px 14px 14px;border-top:1px solid var(--b2);background:rgba(122,156,114,.1);}.war-sug-h{margin-bottom:8px;font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#a6cf9c;}
+.war-sug-r{display:grid;gap:3px;font-size:13px;color:var(--t2);overflow-wrap:anywhere;}.war-sug-r+.war-sug-r{margin-top:10px;padding-top:10px;border-top:1px solid var(--b);}.war-sug-n{font-size:15px;}.war-sug-n strong{color:var(--t);font-weight:700;}.war-sug-r b{color:#a6cf9c;font-weight:700;}
 .war-lead-in{color:var(--lead);font-weight:800;}#warLeaderBtn .war-who-n{color:var(--lead);font-size:18px;}
 .war-mem .war-h.df{border-color:var(--gold);font-weight:700;}.war-same{grid-column:1/-1;font-size:12px;color:var(--t2);margin-top:-2px;}.ord-st.df{color:var(--t);font-weight:800;}
 .war-mem.mv{background:rgba(127,166,201,.18);}.war-mem .war-pos{min-height:44px;padding:0 20px 0 10px;background-position:right 5px center;font-size:16px;font-weight:800;}.war-mem .war-h{padding-left:10px;padding-right:24px;background-position:right 7px center;text-overflow:ellipsis;}.war-mv{grid-column:1/-1;display:grid;grid-template-columns:52px minmax(0,1fr) 44px 44px;gap:6px;}.war-mv .btn:disabled{opacity:.3;}.war-mv .btn{min-height:44px;padding:0;display:grid;place-items:center;}
@@ -3626,7 +3628,7 @@ function isHashed(pin){ return /^[a-f0-9]{64}$/i.test(pin); }
 // Client error reporting: uncaught errors and known silent failures go to the
 // client_errors table through the log_client_error RPC. Deduped by message and
 // capped per page load; can never throw itself.
-var APP_VERSION = 'v106'; // keep in step with sw.js CACHE
+var APP_VERSION = 'v107'; // keep in step with sw.js CACHE
 var _errSeen = {}, _errCount = 0;
 function reportError(message, extra){
   try{
@@ -6946,7 +6948,7 @@ function renderWarTeamGuideContent(rc){
     guideStep(2,'A formation is 3 hero slots locked one-per-troop-class — slot 1 is always an <strong>Infantry</strong> hero, slot 2 <strong>Lancer</strong>, slot 3 <strong>Marksman</strong> — plus the troop-type percentages that must add up to 100%.')+
     guideStep(3,'A squad member needs only the <strong>first hero</strong>, of any class. The other two do not matter in a rally. Only the best 4 joiner heroes of a rally count. Members automatically follow the leader\'s troop-percentage ratio, so you only set it once per team.')+
     guideStep(4,'The <strong>Teams</strong> tab shows the teams of your own alliance, view only. Super Admins see every alliance. <strong>Copy team</strong> copies only the leader and the players, to ask who can come. <strong>Copy attack</strong> or <strong>Copy defense</strong> adds the heroes and percentages, <strong>Copy all</strong> does that for a whole alliance.')+
-    (isWarAdmin(SESSION.name)?guideStep('•','Under every name you see the troop levels, only of the types that the formation uses. Below T11 they are orange. Members do not see them and they are never copied.'):'')+
+    (isWarAdmin(SESSION.name)?guideStep('•','Under every name you see the troop levels, only of the types that the formation uses. Below T11 they are orange. Members do not see them and they are never copied. <strong>Stronger players available</strong> lists up to two players of the alliance who said Yes or Maybe, are in no team and have higher troops than somebody in this one. Look at the hero too, for the first 4 it counts more; you decide, nothing changes by itself.'):'')+
     '<div style="background:rgba(127,166,201,.08);border:1px solid rgba(127,166,201,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#a4bacd;">'+ico('tip')+'While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
   if(isWarAdmin(SESSION.name)){
     html+=guideSection('As a War Team Admin, you can:','var(--green)');
@@ -10411,6 +10413,7 @@ function renderWarBoard(el, isAdm){
                 '<span class="ord-st'+(m.own?' df':'')+'">'+(m.hero1?escHtml(warHeroName(m.hero1))+'<span class="war-star">'+warKnownStar(m,team.alliance)+'</span>':'')+'</span>'+(isAdm?warCardLevels(v,m.player_name,m.alliance||team.alliance):'')+'</div>';
             }).join('')
             :'<div class="ord-row"><span class="ord-kind" style="color:var(--t3);">No squad members yet</span></div>')+
+          (isAdm?warSuggestHtml(team,v,members):'')+
         '</div><div class="war-cp"><button class="btn btn-g warCopyNames" data-id="'+team.id+'">'+ico('copy')+'Copy team</button>'+
           '<button class="btn btn-g warCopyTeam" data-id="'+team.id+'"'+(alt?' data-alt="1"':'')+'>'+ico('copy')+'Copy '+v.formation_type.toLowerCase()+'</button></div></div>';
     });
@@ -10922,6 +10925,34 @@ function warCardLevels(v,name,al,plain){
   var x=warFind(name,al), use=TROOP_TYPES.filter(function(t){ return v[t[1].toLowerCase()+'_pct']>0; });
   if(!x||use.every(function(t){ return rsLv(x,t[0])==null; })) return '<div class="war-tl"><span class="no">no troop data</span></div>';
   return '<div class="war-tl">'+use.map(function(t){ var l=rsLv(x,t[0]); return '<span>'+(plain?'':t[1].slice(0,3)+' ')+'<b'+(l!=null&&l<1100?' class="low"':'')+'>'+(l==null?'–':rsLvTxt(l))+'</b></span>'; }).join('')+'</div>';
+}
+// Who is free and stronger than somebody in the team: same alliance, answered Yes or Maybe, in no team at all, in no troop
+// type of this formation lower and in one higher. At most two, Yes first. Only a hint: the site never changes a team
+function warSuggest(team,v,members){
+  if(!WAR_ROSTER||!WAR_ROSTER.length) return [];
+  var use=TROOP_TYPES.filter(function(t){ return v[t[1].toLowerCase()+'_pct']>0; }), busy={};
+  WAR_TEAMS.forEach(function(t){ busy[t.leader_name]=1; }); WAR_MEMBERS.forEach(function(m){ busy[m.player_name]=1; });
+  var score=function(x){ return use.reduce(function(a,t){ return a+(rsLv(x,t[0])||0)*v[t[1].toLowerCase()+'_pct']; },0); };
+  var better=function(a,b){ var up=false; return use.every(function(t){ var p=rsLv(a,t[0]), q=rsLv(b,t[0]); if(p>q) up=true; return p!=null&&q!=null&&p>=q; })&&up; };
+  var squad=members.map(function(m){ return {m:m,x:warFind(m.player_name,m.alliance||team.alliance)}; }).filter(function(o){ return o.x; });
+  var free=WAR_ROSTER.filter(function(x){ return x.alliance===team.alliance&&(x.svs==='yes'||x.svs==='maybe')&&!busy[x.name]&&!WAR_TAKEN[x.name]; })
+    .map(function(x){ return {x:x,over:squad.filter(function(o){ return better(x,o.x); })}; }).filter(function(c){ return c.over.length; })
+    .sort(function(a,b){ return (a.x.svs==='yes'?0:1)-(b.x.svs==='yes'?0:1)||score(b.x)-score(a.x); }).slice(0,2);
+  // Who can replace the fewest chooses first, each the weakest one that is left
+  var gone=[];
+  return free.slice().sort(function(a,b){ return a.over.length-b.over.length; }).map(function(c){
+    var o=c.over.filter(function(y){ return gone.indexOf(y)<0; }).sort(function(a,b){ return score(a.x)-score(b.x); })[0];
+    if(o) gone.push(o);
+    return o&&{x:c.x,m:o.m,old:o.x,up:use.filter(function(t){ return rsLv(c.x,t[0])>rsLv(o.x,t[0]); })};
+  }).filter(Boolean);
+}
+function warSuggestHtml(team,v,members){
+  var l=warSuggest(team,v,members); if(!l.length) return '';
+  var hero=function(x,id){ var n=warStar(x,id); return escHtml(warHeroName(id))+(warTracked(id)?' <span class="war-star">'+(n==null?'–':n+'★')+'</span>':''); };
+  return '<div class="war-sug"><div class="war-sug-h">Stronger players available</div>'+l.map(function(s){
+    return '<div class="war-sug-r"><div class="war-sug-n"><strong>'+escHtml(s.x.name)+'</strong> '+svsTag(s.x.svs)+' for <strong>'+escHtml(s.m.player_name)+'</strong></div>'+
+      s.up.map(function(t){ return '<div>'+t[1].slice(0,3)+' <b>'+rsLvTxt(rsLv(s.x,t[0]))+'</b> instead of '+rsLvTxt(rsLv(s.old,t[0]))+'</div>'; }).join('')+
+      (s.m.hero1?'<div>Hero: '+hero(s.old,s.m.hero1)+(warTracked(s.m.hero1)?' · '+escHtml(s.x.name)+' has '+hero(s.x,s.m.hero1):'')+'</div>':'')+'</div>'; }).join('')+'</div>';
 }
 // Names already in another team: {player: team}
 function warUsed(){
